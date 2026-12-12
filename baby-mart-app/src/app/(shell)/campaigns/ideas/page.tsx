@@ -12,6 +12,7 @@ import type { IdeaBlock } from "@/components/agent/AgentCards";
 import type { Turn } from "@/components/agent/useAgentRun";
 import { CHANNEL_LABEL, type ChannelCode } from "@/lib/campaign/config";
 import { num, toNum, isoDateTime } from "@/lib/campaign/format";
+import { readMode } from "@/lib/sample/config";
 
 type Signals = { due: Row[]; rfm: Row[]; supply: Row[]; intent: Row[]; brandVoice: Row[]; praise: Row[]; anomalies: Row[]; competitor: Row[]; learnings: Row[]; rejected: Row[]; nbp: Row[] };
 type Guard = { level: "BLOCK" | "CAUTION"; message: string };
@@ -46,6 +47,8 @@ export default function IdeasPage() {
     setMsg(null);
     if (!t.run?.runId) return setMsg({ tone: "error", text: t.error ?? "The run was not logged, so its ideas cannot be saved." });
     if (!t.run.hasBlock) return setMsg({ tone: "warn", text: "The agent answered without an ideas block, so nothing was added to the board. Ask it again, or ask for ideas explicitly." });
+    // Sample mode saves nothing, so the board stays as it was recorded.
+    if (readMode() === "sample") return setMsg({ tone: "ok", text: "Sample mode: these ideas are not saved to the board. Switch to Live to save them." });
     const r = await save.run({ runId: t.run.runId });
     if (!r.ok) return setMsg({ tone: "error", text: r.error });
     setMsg({ tone: t.run.verified === false ? "warn" : "ok",

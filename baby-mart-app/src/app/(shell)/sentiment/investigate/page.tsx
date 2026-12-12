@@ -13,7 +13,7 @@ import { Radar } from "lucide-react";
 // cause against the data: stores short of a brand, a campaign promoting what
 // they cannot sell, the supplier behind it, DC inbound, competitor prices, the
 // website, product quality. Every figure in its answer is checked against the
-// tool results. A confirmed stockout hands off to Stockout Recovery.
+// tool results.
 //
 // ?q=<question> asks on arrival (Pulse, the map and Store 360 link here).
 

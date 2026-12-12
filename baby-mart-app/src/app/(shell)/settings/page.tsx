@@ -5,8 +5,12 @@ import {
   Save, Plus, Trash2, History, Star, RotateCcw, FileText, ListOrdered,
   AlertTriangle, Check, Loader2, X,
 } from "lucide-react";
+// pack:only planning
 import PlanningParametersTab from "./_components/PlanningParametersTab";
+// pack:end
+// pack:only category
 import NegotiationRulesTab from "./_components/NegotiationRulesTab";
+// pack:end
 
 // ─── Settings: SOP and insight templates ──────────────────────────────────────
 //
@@ -54,8 +58,10 @@ type HistoryEntry = {
 };
 
 const SCOPES = [
+  // pack:only planning
   { value: "BOTH", label: "Both", hint: "Planning and category/vendor data" },
   { value: "PLANNING", label: "Planning", hint: "Merchandise plan and open-to-buy" },
+  // pack:end
   { value: "COMMERCIAL", label: "Commercial", hint: "Category, brand and vendor" },
 ];
 
@@ -67,6 +73,41 @@ Your analysis here.
 
 ## Where the risk sits
 Name the department or class, and the metric that shows it.`;
+
+// The page's words. The full app's templates also shape the AI Assessment; a
+// pack without it describes only what its own pages use them for.
+type SettingsCopy = {
+  title: string; subtitle: React.ReactNode; sop: React.ReactNode; template: React.ReactNode;
+  defaultLabel: string | null; noHeadings: string;
+};
+// pack:only planning
+const ASSESSMENT_COPY: SettingsCopy = {
+  title: "Assessment Settings",
+  // pack:full
+  subtitle: <>Standard operating procedures and insight templates used by the AI Assessment, and by the Supplier Meeting (&quot;Supplier negotiation prep&quot;)</>,
+  // pack:replace:planning   subtitle: <>Standard operating procedures and insight templates used by the AI Assessment</>,
+  // pack:end
+  sop: <><em>how</em> the AI assesses: what counts as material, which thresholds matter, and the tone.</>,
+  template: <>Every <code className="font-mono">## </code> heading becomes a section of the assessment, in the order written.</>,
+  defaultLabel: "Default template — used when an assessment is run without choosing one",
+  noHeadings: "the assessment will have no defined structure.",
+};
+// pack:end
+// pack:only category
+const MEETING_COPY: SettingsCopy = {
+  title: "Settings",
+  subtitle: <>The SOP the Supplier Meeting is written to (&quot;Supplier negotiation prep&quot;), and the negotiation rules</>,
+  sop: <><em>how</em> the AI argues: what counts as material, which thresholds matter, and the tone.</>,
+  template: <>Every <code className="font-mono">## </code> heading becomes a section of the meeting approach, in the order written.</>,
+  defaultLabel: null,
+  noHeadings: "the approach will have no defined structure.",
+};
+// pack:end
+// pack:full
+const COPY = ASSESSMENT_COPY;
+// pack:replace:category const COPY = MEETING_COPY;
+// pack:replace:planning const COPY = ASSESSMENT_COPY;
+// pack:end
 
 type SettingsTab = "templates" | "parameters" | "negotiation";
 
@@ -282,8 +323,12 @@ export default function SettingsPage() {
     <div className="flex items-center gap-1 border-b border-slate-200 mb-5">
       {([
         { id: "templates" as const, label: "SOP & Templates" },
+        // pack:only category
         { id: "negotiation" as const, label: "Negotiation rules" },
+        // pack:end
+        // pack:only planning
         { id: "parameters" as const, label: "Planning parameters" },
+        // pack:end
       ]).map((t) => (
         <button
           key={t.id}
@@ -300,6 +345,7 @@ export default function SettingsPage() {
     </div>
   );
 
+  // pack:only planning
   if (tab === "parameters") {
     return (
       <div className="p-6">
@@ -314,7 +360,9 @@ export default function SettingsPage() {
       </div>
     );
   }
+  // pack:end
 
+  // pack:only category
   if (tab === "negotiation") {
     return (
       <div className="p-6">
@@ -329,6 +377,7 @@ export default function SettingsPage() {
       </div>
     );
   }
+  // pack:end
 
   if (loading) {
     return (
@@ -343,11 +392,8 @@ export default function SettingsPage() {
     <div className="p-6">
       <div className="flex items-start justify-between mb-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Assessment Settings</h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Standard operating procedures and insight templates used by the AI Assessment, and by the Supplier Meeting
-            (&quot;Supplier negotiation prep&quot;)
-          </p>
+          <h1 className="text-xl font-bold text-slate-900">{COPY.title}</h1>
+          <p className="text-xs text-slate-500 mt-0.5">{COPY.subtitle}</p>
         </div>
         <div className="flex items-center gap-2">
           {saved && (
@@ -436,14 +482,11 @@ export default function SettingsPage() {
             </div>
             <div className="space-y-2 text-[11px] text-slate-600 leading-relaxed">
               <p>
-                <span className="font-semibold text-slate-800">SOP</span> controls{" "}
-                <em>how</em> the AI assesses: what counts as material, which thresholds
-                matter, and the tone.
+                <span className="font-semibold text-slate-800">SOP</span> controls {COPY.sop}
               </p>
               <p>
                 <span className="font-semibold text-slate-800">Template</span> controls the{" "}
-                <em>shape</em> of the output. Every <code className="font-mono">## </code>
-                heading becomes a section of the assessment, in the order written.
+                <em>shape</em> of the output. {COPY.template}
               </p>
               <p>
                 <span className="font-semibold text-slate-800">Supplier negotiation prep</span> also writes the Supplier
@@ -518,17 +561,17 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
-                  <label className="inline-flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={draft.isDefault}
-                      onChange={(e) => setDraft({ ...draft, isDefault: e.target.checked })}
-                      className="accent-violet-600 cursor-pointer"
-                    />
-                    <span className="text-xs text-slate-700">
-                      Default template — used when an assessment is run without choosing one
-                    </span>
-                  </label>
+                  {COPY.defaultLabel ? (
+                    <label className="inline-flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={draft.isDefault}
+                        onChange={(e) => setDraft({ ...draft, isDefault: e.target.checked })}
+                        className="accent-violet-600 cursor-pointer"
+                      />
+                      <span className="text-xs text-slate-700">{COPY.defaultLabel}</span>
+                    </label>
+                  ) : <span />}
                   <div className="flex items-center gap-2">
                     {!isNew && (
                       <>
@@ -683,8 +726,7 @@ export default function SettingsPage() {
                     </div>
                     {sections.length === 0 ? (
                       <p className="text-[11px] text-amber-700">
-                        No <code className="font-mono">## </code>headings found — the assessment
-                        will have no defined structure.
+                        No <code className="font-mono">## </code>headings found — {COPY.noHeadings}
                       </p>
                     ) : (
                       <ol className="text-[11px] text-slate-600 list-decimal list-inside space-y-0.5">

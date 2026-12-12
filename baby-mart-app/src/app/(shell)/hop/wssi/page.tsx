@@ -133,7 +133,7 @@ export default function WssiPage() {
         title={
           <div className="flex flex-wrap items-center gap-2">
             <Segmented value={grain} onChange={(g) => { setGrain(g); setPicks(new Map()); }} options={GRAINS} />
-            <Segmented value={rbu} onChange={(v) => { setRbu(v); setPicks(new Map()); }} options={[{ value: "ALL", label: "All RBUs" }, { value: "100", label: "Consumables" }, { value: "200", label: "Hardgoods" }]} />
+            <Segmented value={rbu} onChange={(v) => { setRbu(v); setPicks(new Map()); }} options={[{ value: "ALL", label: "All divisions" }, { value: "100", label: "Consumables" }, { value: "200", label: "Hardgoods" }]} />
             <Segmented value={window} onChange={(v) => setWindow(v as typeof window)} options={[{ value: "BOTH", label: "Jan–Dec 2026" }, { value: "PLAN", label: "Plan half only" }]} />
             <Button variant={bulk ? "primary" : "outline"} title="Pick several input or forecast cells and save them under one reason"
               onClick={() => { setBulk(!bulk); setPicks(new Map()); }}>
@@ -213,7 +213,7 @@ export default function WssiPage() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="font-medium text-slate-800">{String(i.MEASURE_CODE).replace(/_/g, " ").toLowerCase()}</span>
                       <Pill tone="teal">{String(i.TYPED_PERIOD_KEY).replace(/^[A-Z]:/, "")}</Pill>
-                      <Pill>{String(i.RBU_SCOPE) === "ALL" ? "all RBUs" : `RBU ${i.RBU_SCOPE}`}</Pill>
+                      <Pill>{String(i.RBU_SCOPE) === "ALL" ? "all divisions" : `Division ${i.RBU_SCOPE}`}</Pill>
                       <span className="font-mono">{rate ? pct(toNum(i.OLD_VALUE), 2) : audM(toNum(i.OLD_VALUE), 2)} → {rate ? pct(toNum(i.TYPED_VALUE), 2) : audM(toNum(i.TYPED_VALUE), 2)}</span>
                       <span className="text-slate-400">{String(i.WEEKS)} weeks</span>
                     </div>
@@ -232,7 +232,7 @@ export default function WssiPage() {
         <EditDialog
           title={`${edit.spec.ROW_LABEL}: ${String(edit.period.PERIOD_LABEL)}`}
           subtitle={edit.mode === "INPUT"
-            ? `${rbu === "ALL" ? "All RBUs" : `RBU ${rbu}`}. Applies to the weeks of this period still to trade, and reads back exactly what you type${edit.period.PERIOD_STATE === "PART_TRADED" ? ": the traded weeks keep their value" : ""}.`
+            ? `${rbu === "ALL" ? "All divisions" : `Division ${rbu}`}. Applies to the weeks of this period still to trade, and reads back exactly what you type${edit.period.PERIOD_STATE === "PART_TRADED" ? ": the traded weeks keep their value" : ""}.`
             : "Pins the displayed forecast figure. The forecast feed underneath is unchanged; the pin is recorded."}
           kind={formatOf(edit.spec) === "rate" ? "rate" : formatOf(edit.spec) === "units" ? "count" : "money"}
           current={edit.cell.value}

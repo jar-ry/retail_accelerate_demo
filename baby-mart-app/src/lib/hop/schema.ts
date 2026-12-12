@@ -2,7 +2,7 @@
 //
 // The planning model lives in its own schema, BABY_MART_DEMO.HEAD_OF_PLANNING,
 // because several of its object names (DIM_MERCH_HIERARCHY, PLANNING_SETTING)
-// already exist in ANALYTICS with a different shape for the Global Planning tab.
+// already exist in ANALYTICS with a different shape for the merchandise plan.
 //
 // Interpolated into every query in ./sql.ts, so it must never carry user input --
 // it is an operator setting. Built from DB so a renamed database still resolves.

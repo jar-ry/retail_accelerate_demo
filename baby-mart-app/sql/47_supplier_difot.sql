@@ -214,7 +214,7 @@ function overrideSized(ls) {
       ordered_units: l.ordered_units, delivered_units: l.delivered_units, fill_pct: r1((100 * l.delivered_units) / l.ordered_units) })) };
 }
 
-// Stock: the campaign's supply position where it exists, else the store inventory (7 May 2026).
+// Stock: the stores' supply position where it exists, else the store inventory (7 May 2026).
 function stock() {
   if (!scopeBrands.length) return null;
   const sp = rows(`SELECT BRAND_NAME, STATUS, COUNT(*) AS STORES, LISTAGG(DISTINCT STATE, ', ') WITHIN GROUP (ORDER BY STATE) AS STATES
@@ -406,7 +406,7 @@ if (dim === "stock") {
   const verdict = st && st.stores_short > 0 ? "SUPPORTED" : "NOT_SUPPORTED";
   return out(verdict, verdict === "SUPPORTED" ? `The misses are emptying shelves: ${st.stores_short} stores SHORT (${st.short_states.join("; ")}).`
     : `Stores still hold stock: ${st ? st.store_sku_out_of_stock_pct : null}% of store-SKUs out on 7 May vs ${st ? st.all_brands_out_of_stock_pct : null}% for every brand.`,
-    st || {}, "SUPPORTED when the campaign's supply position has stores SHORT of the brand; otherwise the store inventory shows whether shelves are holding.");
+    st || {}, "SUPPORTED when the stores' supply position has stores SHORT of the brand; otherwise the store inventory shows whether shelves are holding.");
 }
 if (dim === "attribution") {
   const a = attribution(recent);

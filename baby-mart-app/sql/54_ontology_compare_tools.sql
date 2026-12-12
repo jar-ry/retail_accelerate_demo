@@ -1,5 +1,5 @@
 -- ============================================================
--- Category Manager — "Ontology" compare page: the two context tools
+-- Category Manager — Agent Context compare page: the two context tools
 --
 -- /ontology asks one question of three agents that query the same plain semantic
 -- view (sql/55, SV_CATEGORY_MANAGER_PLAIN: tables and joins, no business rules)
@@ -134,10 +134,14 @@ try {
   const id = Number(rs.getColumnValue(2));
 
   const res = call("CORTEX_AGENT_CORTEX_CONTEXT", { request_structured: {
-    query: String(QUESTION || "").slice(0, 2000), cortex_context_ids: [id], max_results: MAX_DOCS } });
+    query: String(QUESTION || "").slice(0, 2000), cortex_context_ids: [id], max_results: MAX_DOCS * 2 } });
   const body = res.response_structured || {};
   // Some past-query documents come back with no content; they tell the agent nothing.
-  const docs = (body.documents || []).filter((d) => String(d.cam_content || "").trim()).map((d) => ({
+  // Past queries come from the whole account's history, so only those that read
+  // this demo's own tables are kept: anything else is someone else's work.
+  const OWN = ["BABY_MART_DEMO.ANALYTICS", "BABY_MART_DEMO.CURATED"];
+  const ours = (d) => d.doc_type !== "qbe" || OWN.some((s) => String(d.cam_content || "").toUpperCase().includes(s));
+  const docs = (body.documents || []).filter((d) => String(d.cam_content || "").trim() && ours(d)).slice(0, MAX_DOCS).map((d) => ({
     kind: d.doc_type, about: d.entity_key,
     content: String(d.cam_content || "").slice(0, PER_DOC),
   }));

@@ -27,7 +27,7 @@ const GRAINS = new Set(["WEEK", "MONTH", "QUARTER", "HALF", "YEAR"]);
 
 function scopeOf(v: unknown): string {
   const s = String(v ?? "ALL").trim().toUpperCase();
-  if (s !== "ALL" && !/^\d{3}$/.test(s)) throw new HopError(400, "The RBU scope must be ALL or an RBU code.");
+  if (s !== "ALL" && !/^\d{3}$/.test(s)) throw new HopError(400, "The division scope must be ALL or a division code.");
   return s;
 }
 function grainOf(v: unknown): string {

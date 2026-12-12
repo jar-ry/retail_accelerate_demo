@@ -10,8 +10,8 @@ import {
 
 // ─── AI Assessment ────────────────────────────────────────────────────────────
 //
-// Runs one grounded CORTEX.COMPLETE over aggregated Merchandise Planning and
-// Category Manager data, shaped by a stored SOP and insight template.
+// Runs one grounded CORTEX.COMPLETE over aggregated merchandise-plan and
+// category data, shaped by a stored SOP and insight template.
 //
 // A full BOTH-scope run measured at ~52 seconds. That drives two things here:
 // an AbortController with a generous timeout, and a visible elapsed counter so
@@ -57,6 +57,15 @@ type Assessment = {
  *  heading list carries no category or vendor section. */
 const PLANNING_TEMPLATE = "Monthly merchandise review";
 
+// The page's subtitle and the scopes a run can be widened to. A planning pack
+// carries no category or vendor data, so it offers the planning scope only.
+// pack:full
+const SUBTITLE = "A written assessment across the merchandise plan and category performance, shaped by your SOP and insight template";
+const SCOPES: [string, string][] = [["BOTH", "Planning + Commercial"], ["PLANNING", "Planning only"], ["COMMERCIAL", "Commercial only"]];
+// pack:replace:planning const SUBTITLE = "A written assessment of the merchandise plan, shaped by your SOP and insight template";
+// pack:replace:planning const SCOPES: [string, string][] = [["PLANNING", "Planning only"]];
+// pack:end
+
 const SCOPE_LABEL: Record<string, string> = {
   BOTH: "Planning + Commercial",
   PLANNING: "Planning only",
@@ -101,12 +110,14 @@ export default function AssessmentPage() {
   const [templates, setTemplates] = useState<TemplateListItem[]>([]);
   const [templateName, setTemplateName] = useState("");
   const [defaultTemplateName, setDefaultTemplateName] = useState("");
+  // A pack is the planning persona's app: planning scope only.
+  // pack:full
   const [scopeOverride, setScopeOverride] = useState(() => {
-    // The planning persona reports the FORWARD plan at merch-hierarchy grain in
-    // PHP; the category and vendor blocks read HISTORIC category/brand
-    // sell-through in AUD. Running the default BOTH-scope template from the
-    // planning side therefore produced a "Category and vendor performance"
-    // section at the wrong grain, horizon and currency for the report it sits in.
+    // The planning persona reports the FORWARD plan at merch-hierarchy grain;
+    // the category and vendor blocks read HISTORIC category/brand sell-through.
+    // Running the default BOTH-scope template from the planning side therefore
+    // produced a "Category and vendor performance" section at the wrong grain and
+    // horizon for the report it sits in.
     // Default to PLANNING there; the select still allows widening deliberately.
     if (typeof window !== "undefined") {
       const p = new URLSearchParams(window.location.search).get("persona");
@@ -114,6 +125,8 @@ export default function AssessmentPage() {
     }
     return "";
   });
+  // pack:replace:planning const [scopeOverride, setScopeOverride] = useState("PLANNING");
+  // pack:end
   const [result, setResult] = useState<Assessment | null>(null);
   const [runs, setRuns] = useState<RunListItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -141,9 +154,12 @@ export default function AssessmentPage() {
         // A COMMERCIAL-only template has nothing to say about the merchandise
         // plan, and offering it on the planning side invites a run whose every
         // number comes from outside the plan under review.
+        // pack:full
         const planningOnly =
           typeof window !== "undefined" &&
           new URLSearchParams(window.location.search).get("persona") === "planning";
+        // pack:replace:planning const planningOnly = true;
+        // pack:end
         const usable: TemplateListItem[] = planningOnly
           ? body.templates.filter((t: TemplateListItem) => t.scope !== "COMMERCIAL")
           : body.templates;
@@ -253,8 +269,7 @@ export default function AssessmentPage() {
         <div>
           <h1 className="text-xl font-bold text-slate-900">AI Assessment</h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            A written assessment across the merchandise plan and category performance, shaped by
-            your SOP and insight template
+            {SUBTITLE}
           </p>
         </div>
         <button
@@ -301,9 +316,9 @@ export default function AssessmentPage() {
               <option value="">
                 Template default{selected ? ` (${selected.scope})` : ""}
               </option>
-              <option value="BOTH">Planning + Commercial</option>
-              <option value="PLANNING">Planning only</option>
-              <option value="COMMERCIAL">Commercial only</option>
+              {SCOPES.map(([v, label]) => (
+                <option key={v} value={v}>{label}</option>
+              ))}
             </select>
           </div>
           <button

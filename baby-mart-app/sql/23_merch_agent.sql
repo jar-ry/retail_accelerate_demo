@@ -62,17 +62,17 @@ SELECT
     -- Spelled out because "D" is meaningless to a model reading it cold, and the
     -- distinction changes whether a decline is a problem.
     IFF(m.LFL_STRATEGY = 'G', 'Grow', 'Planned decline')     AS STRATEGY_LABEL,
-    m.SLS_LY_PHP, m.SLS_BUD_PHP, m.SLS_FC_PHP,
-    m.VAR_TO_BUD_PHP, m.VAR_TO_BUD_PCT,
+    m.SLS_LY_AUD, m.SLS_BUD_AUD, m.SLS_FC_AUD,
+    m.VAR_TO_BUD_AUD, m.VAR_TO_BUD_PCT,
     m.LFL_GROWTH_PCT,
     m.UNITS_FC,
-    m.ASP_FC_PHP        AS ASP_FC,
-    m.GP_FC_PHP, m.GP_PCT_FC, m.GP_PCT_BUD, m.GP_GAP_PP,
+    m.ASP_FC_AUD        AS ASP_FC,
+    m.GP_FC_AUD, m.GP_PCT_FC, m.GP_PCT_BUD, m.GP_GAP_PP,
     m.OPT_TOTAL_FC      AS OPT_TOTAL,
     m.OPT_NEW_FC        AS OPT_NEW,
-    o.STOCK_PHP, o.ON_ORDER_PHP,
+    o.STOCK_AUD, o.ON_ORDER_AUD,
     o.FORWARD_COVER_WEEKS, o.TOTAL_COVER_WEEKS, o.TARGET_COVER_WEEKS,
-    o.OTB_AVAILABLE_PHP, o.BUY_STATUS
+    o.OTB_AVAILABLE_AUD, o.BUY_STATUS
 FROM BABY_MART_DEMO.ANALYTICS.VW_MFP_SUMMARY m
 LEFT JOIN BABY_MART_DEMO.ANALYTICS.VW_OTB_SUMMARY o
        ON  o.PLAN_LEVEL = m.PLAN_LEVEL
@@ -86,7 +86,8 @@ CALL SYSTEM$CREATE_SEMANTIC_VIEW_FROM_YAML(
 name: MERCH_PLANNING_VIEW
 description: >
   Baby Mart merchandise financial plan and open-to-buy position for fiscal year
-  F27, across the RBU to DEPARTMENT to CLASS hierarchy. Use this to answer
+  F27, across the division (RBU) to DEPARTMENT to CLASS hierarchy. Call the top
+  level a division in answers. Use this to answer
   questions about sales versus budget, margin rate, like-for-like growth, stock
   cover, buy position and option (SKU) productivity.
   CRITICAL RULES: (1) Never average a percentage across rows. Margin rate for any
@@ -96,7 +97,7 @@ description: >
   always filter to exactly one plan_level or figures will be double counted.
   (3) A class with strategy 'Planned decline' is MEANT to shrink, so a negative
   like-for-like there is on-strategy and should be judged against budget.
-  (4) Amounts are Philippine pesos.
+  (4) Amounts are Australian dollars.
 tables:
   - name: MERCH_PLAN
     description: >
@@ -109,7 +110,7 @@ tables:
     dimensions:
       - name: rbu
         expr: RBU
-        description: Retail business unit, the top of the hierarchy
+        description: Division (retail business unit), the top of the hierarchy. Call it a division.
       - name: department
         expr: DEPARTMENT
         description: Department name, e.g. PRAMS & STROLLERS, CAR SEATS, NAPPIES & WIPES
@@ -134,22 +135,22 @@ tables:
           stock against the class target cover.
     measures:
       - name: sales_forecast
-        expr: SLS_FC_PHP
-        description: Forecast sales in PHP. The current view of the year.
+        expr: SLS_FC_AUD
+        description: Forecast sales in AUD. The current view of the year.
         default_aggregation: sum
       - name: sales_budget
-        expr: SLS_BUD_PHP
-        description: Signed-off budget sales in PHP
+        expr: SLS_BUD_AUD
+        description: Signed-off budget sales in AUD
         default_aggregation: sum
       - name: sales_last_year
-        expr: SLS_LY_PHP
-        description: Last year actual sales in PHP
+        expr: SLS_LY_AUD
+        description: Last year actual sales in AUD
         default_aggregation: sum
       - name: variance_to_budget
-        expr: VAR_TO_BUD_PHP
+        expr: VAR_TO_BUD_AUD
         description: >
-          Forecast sales minus budget sales in PHP. Negative is a shortfall. This
-          is additive, so sum it to get a department or RBU shortfall.
+          Forecast sales minus budget sales in AUD. Negative is a shortfall. This
+          is additive, so sum it to get a department or division shortfall.
         default_aggregation: sum
       - name: variance_to_budget_pct
         expr: VAR_TO_BUD_PCT
@@ -172,12 +173,12 @@ tables:
       - name: asp_forecast
         expr: ASP_FC
         description: >
-          Average selling price in PHP. DO NOT AVERAGE across rows; compute
+          Average selling price in AUD. DO NOT AVERAGE across rows; compute
           SUM(sales_forecast) / SUM(units_forecast).
         default_aggregation: avg
       - name: gp_forecast
-        expr: GP_FC_PHP
-        description: Forecast gross profit in PHP. Additive.
+        expr: GP_FC_AUD
+        description: Forecast gross profit in AUD. Additive.
         default_aggregation: sum
       - name: gp_pct_forecast
         expr: GP_PCT_FC
@@ -203,12 +204,12 @@ tables:
         description: Options newly ranged this year
         default_aggregation: sum
       - name: stock_value
-        expr: STOCK_PHP
-        description: Closing stock at the end of the plan horizon, in PHP
+        expr: STOCK_AUD
+        description: Closing stock at the end of the plan horizon, in AUD
         default_aggregation: sum
       - name: on_order_value
-        expr: ON_ORDER_PHP
-        description: Stock already on order but not yet received, in PHP
+        expr: ON_ORDER_AUD
+        description: Stock already on order but not yet received, in AUD
         default_aggregation: sum
       - name: stock_cover_weeks
         expr: FORWARD_COVER_WEEKS
@@ -229,9 +230,9 @@ tables:
         description: Weeks of stock the plan intends to hold for this node
         default_aggregation: avg
       - name: open_to_buy
-        expr: OTB_AVAILABLE_PHP
+        expr: OTB_AVAILABLE_AUD
         description: >
-          Budget remaining to spend on stock, in PHP. Negative means already
+          Budget remaining to spend on stock, in AUD. Negative means already
           overcommitted. Additive.
         default_aggregation: sum
   - name: PLAN_OPTIONS
@@ -272,12 +273,12 @@ tables:
           on gross profit per option per trading week within the class.
     measures:
       - name: option_sales
-        expr: SLS_PHP
-        description: Option sales in PHP for the half
+        expr: SLS_AUD
+        description: Option sales in AUD for the half
         default_aggregation: sum
       - name: option_gp
         expr: POS_GP_AMT
-        description: Option gross profit in PHP for the half
+        description: Option gross profit in AUD for the half
         default_aggregation: sum
       - name: option_units
         expr: SLS_UNITS
@@ -303,8 +304,8 @@ tables:
         description: Units sold as a percentage of units sold plus stock. Do not average across rows.
         default_aggregation: avg
       - name: option_stock
-        expr: STOCK_PHP
-        description: Average stock held on this option in PHP
+        expr: STOCK_AUD
+        description: Average stock held on this option in AUD
         default_aggregation: sum
 # verified_queries are deliberately absent. Cortex Analyst validates them as real
 # SQL against the base tables, and the useful examples here are written against

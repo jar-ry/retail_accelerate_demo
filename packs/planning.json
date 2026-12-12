@@ -1,0 +1,85 @@
+{
+  "id": "planning",
+  "persona": "planning",
+  "repo": "sfguide-merch-plan-scenarios",
+  "title": "Merchandise Planning: Budget Gaps to Costed Scenarios",
+  "home": "/planning",
+  "database": "SFGUIDE_MERCH_PLAN",
+  "warehouse": "SFGUIDE_MERCH_PLAN_WH",
+  "role": "SFGUIDE_MERCH_PLAN_ROLE",
+  "schemas": [
+    "CURATED",
+    "ANALYTICS",
+    "AI",
+    "CAMPAIGN"
+  ],
+  "pages": [
+    "planning",
+    "assessment",
+    "agent",
+    "settings",
+    "demo"
+  ],
+  "appExtra": [],
+  "api": [
+    "planning",
+    "assessment",
+    "agent"
+  ],
+  "agents": [
+    "PLAN_INVESTIGATOR_AGENT",
+    "PLAN_BUILDER_AGENT",
+    "MERCH_PLANNING_AGENT"
+  ],
+  "extraObjects": [
+    "CAMPAIGN.AI_RUN",
+    "ANALYTICS.VW_WEEKLY_RECONCILIATION",
+    "ANALYTICS.VW_OPTION_RECONCILIATION"
+  ],
+  "emptyTables": [
+    "CAMPAIGN.AI_RUN"
+  ],
+  "schemaMap": {
+    "CAMPAIGN": "ANALYTICS"
+  },
+  "rowFilters": {
+    "ANALYTICS.ASSESSMENT_TEMPLATE": "TEMPLATE_NAME = 'Monthly merchandise review'",
+    "ANALYTICS.ASSESSMENT_RUN": "SCOPE = 'PLANNING' AND TEMPLATE_NAME = 'Monthly merchandise review'",
+    "ANALYTICS.ASSESSMENT_TEMPLATE_HISTORY": "TEMPLATE_NAME = 'Monthly merchandise review'"
+  },
+  "ddlCuts": [
+    {
+      "object": "AI.GENERATE_AI_ASSESSMENT",
+      "from": "  -- ---------- 3. Commercial metrics ----------",
+      "to": "  -- ---------- 4. Metric pack ----------"
+    }
+  ],
+  "ddlEdits": [
+    [
+      "IF (v_scope NOT IN (''PLANNING'', ''COMMERCIAL'', ''BOTH'')) THEN",
+      "IF (v_scope <> ''PLANNING'') THEN"
+    ],
+    [
+      "''Scope must be PLANNING, COMMERCIAL or BOTH, got \"",
+      "''This pack assesses the merchandise plan: scope must be PLANNING, got \""
+    ],
+    [
+      "and merchandise business. Two audiences read it: the Global Planning team ''\n    || ''(Head of Central Planning & Inventory, Planning Manager, Merchandise ''\n    || ''Planner) and Category Managers.''",
+      "and merchandise business. It is read by the merchandise planning team ''\n    || ''(Head of Central Planning & Inventory, Planning Manager, Merchandise ''\n    || ''Planner).''"
+    ],
+    [
+      "Every AI call the campaign persona makes -- ideas, audience requests, copy, QA, insights -- verified or not, including failures.",
+      "Every agent run the app logs, verified or not, including failures."
+    ]
+  ],
+  "sampleDrop": [
+    "Monthly trade review",
+    "Pre-buy sign-off",
+    "Supplier negotiation prep"
+  ],
+  "sampleExcludeKeys": [
+    "Monthly%20trade%20review",
+    "Pre-buy%20sign-off",
+    "Supplier%20negotiation%20prep"
+  ]
+}

@@ -2,6 +2,7 @@
 
 import { AlertTriangle, CheckCircle2, Gift, Target } from "lucide-react";
 import { factTiles, overrideWarning, type Battlecard, type Evidence, type KeyArgument } from "@/lib/meeting";
+import { SampleAiBadge } from "@/components/sample/SampleAiBadge";
 
 // ─── The battlecard: the Facts step of the Supplier Meeting ───────────────────
 //
@@ -54,9 +55,10 @@ const GROUPS: { key: keyof NonNullable<Battlecard["key_arguments"]>; title: stri
 export function CheckBadge({ check }: { check?: Battlecard["check"] }) {
   if (!check) return null;
   if (check.verified)
-    return <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700"><CheckCircle2 className="h-3.5 w-3.5" />Every figure matches the evidence</span>;
+    return <span className="inline-flex items-center gap-2"><SampleAiBadge /><span className="inline-flex items-center gap-1 text-[11px] text-emerald-700"><CheckCircle2 className="h-3.5 w-3.5" />Every figure matches the evidence</span></span>;
   return (
     <span className="inline-flex items-center gap-1 text-[11px] text-amber-800" title={check.unmatched.join("\n")}>
+      <SampleAiBadge />
       <AlertTriangle className="h-3.5 w-3.5" />
       {check.unmatched.length} figure{check.unmatched.length > 1 ? "s" : ""} not in the evidence: {check.unmatched.map((u) => u.replace(/^prose: /, "")).join(", ")}
     </span>

@@ -81,7 +81,7 @@ export default function MfpPage() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Tile emphasis label="Store plan (top-down)" value={audM(storePlan, 2)} sub="The budget the product plan has to add up to" />
         <Tile label="Product plan (bottom-up)" value={audM(bottomUp, 2)} sub={<span className={varianceColor(gap)}>{gap >= 0 ? "+" : ""}{audM(gap, 2)} ({pct(storePlan ? gap / storePlan : null, 1, true)}) against the store plan</span>}
-          hint="Units × ASP from the range review, by RBU. The gap is the question for the next range review." />
+          hint="Units × ASP from the range review, by division. The gap is the question for the next range review." />
         <Tile label="Growth breaks" value={String(breaks.length)} sub={breaks.map((b) => `${String(b.ENTITY_NAME).toLowerCase()} ${pts(toNum(b.GROWTH_BREAK_PTS))}`).join(" · ") || "none material"}
           subClass={breaks.length ? "text-red-600" : undefined}
           hint={`The growth stated at range review against the growth the committed buy delivers. Flagged at ${materiality} points (a planning setting).`} />
@@ -90,7 +90,7 @@ export default function MfpPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-5">
-        <Card className="xl:col-span-3" title="From store plan to product plan" subtitle="Each RBU's share of the store plan, against what its range review adds to.">
+        <Card className="xl:col-span-3" title="From store plan to product plan" subtitle="Each division's share of the store plan, against what its range review adds to.">
           <Plot
             data={[{
               type: "waterfall", orientation: "v",
@@ -111,10 +111,10 @@ export default function MfpPage() {
             config={{ displayModeBar: false, responsive: true }} style={{ width: "100%" }}
           />
         </Card>
-        <Card className="xl:col-span-2" title="RBU mix" subtitle="Store plan → RBU budgets. The stored budget goes stale when the store plan moves; the drift is shown."
+        <Card className="xl:col-span-2" title="Division mix" subtitle="Store plan → division budgets. The stored budget goes stale when the store plan moves; the drift is shown."
           right={<Button onClick={() => setMixOpen(true)} disabled={!own.get("PLAN_MIX_PCT_STATED")?.editableInApp}><Pencil className="h-3.5 w-3.5" />Edit</Button>}>
           <table className="w-full text-xs">
-            <thead><tr className="border-b border-slate-200"><Th>RBU</Th><Th align="right">LY mix</Th><Th align="right">Plan mix</Th><Th align="right">Budget</Th><Th align="right">Drift</Th><Th align="right">Bottom-up</Th></tr></thead>
+            <thead><tr className="border-b border-slate-200"><Th>Division</Th><Th align="right">LY mix</Th><Th align="right">Plan mix</Th><Th align="right">Budget</Th><Th align="right">Drift</Th><Th align="right">Bottom-up</Th></tr></thead>
             <tbody>
               {data.mix.map((m) => {
                 const drift = toNum(m.PLAN_SALES_DRIFT_AUD);
@@ -145,7 +145,7 @@ export default function MfpPage() {
       <MfpGrid rows={data.grid} own={own} materiality={materiality} onEdit={(row, col) => setEdit({ row, col })} />
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <Card title="RBU drill" subtitle="Departments against their share, and the product plan phased to month against the WSSI budget."
+        <Card title="Division drill" subtitle="Departments against their share, and the product plan phased to month against the WSSI budget."
           right={<Segmented value={rbu} onChange={setRbu} options={data.grid.filter((r) => r.PLAN_LEVEL === "RBU").map((r) => ({ value: String(r.ENTITY_CODE), label: String(r.ENTITY_NAME) }))} />}>
           {rbuRow && (
             <div className="space-y-3">

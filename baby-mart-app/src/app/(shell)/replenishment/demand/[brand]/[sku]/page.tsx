@@ -135,9 +135,11 @@ export default function DemandDetailPage() {
               </div>
             </div>
           </div>
-          <Link href={`/agent?mode=investigate&q=${encodeURIComponent(`What drove the ${brand} ${sku} spike?`)}`}
+          {/* Orders sized on an override show up as DIFOT misses that are ours, not the
+              supplier's: the DIFOT Investigator says which. */}
+          <Link href={`/replenishment/investigate?q=${encodeURIComponent(`Why is ${brand} missing DIFOT on ${sku}, and is it the supplier or us?`)}`}
             className="flex shrink-0 items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100">
-            <Bot className="h-3.5 w-3.5" />Ask the Brand Investigator
+            <Bot className="h-3.5 w-3.5" />Check the DIFOT impact
           </Link>
         </div>
       )}

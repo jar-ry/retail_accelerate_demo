@@ -5,3 +5,37 @@
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
+
+/* Phone width (the hosted example must work at ~390 px). The pages are laid out
+   for a desktop: fixed multi-column grids, wide tables and charts. Below 640 px,
+   grids collapse to one or two columns, and anything wider than the screen
+   scrolls inside its own box instead of the page. Desktop layouts are
+   untouched. */
+@media (max-width: 639px) {
+  main [class*="grid-cols-3"],
+  main [class*="grid-cols-4"],
+  main [class*="grid-cols-5"],
+  main [class*="grid-cols-6"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  main [class*="grid-cols-2"],
+  main [class*="grid-cols-["] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  main [class*="col-span-"] {
+    grid-column: auto !important;
+  }
+  main table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  main .js-plotly-plot,
+  main pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  main .p-6 {
+    padding: 1rem;
+  }
+}

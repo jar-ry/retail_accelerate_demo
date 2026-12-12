@@ -35,7 +35,7 @@ export function MfpGrid({
   return (
     <Card
       title="Product plan"
-      subtitle={<>Departments are typed; RBUs add them up. Every identity is recomputed from its components on each read.</>}
+      subtitle={<>Departments are typed; divisions add them up. Every identity is recomputed from its components on each read.</>}
       right={
         <div className="flex flex-wrap gap-1">
           {BANDS.map((b) => (

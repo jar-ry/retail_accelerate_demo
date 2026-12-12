@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Loader2, Printer } from "lucide-react";
+// Outside the app shell, so it installs the sample-mode fetch itself.
+import "@/lib/sample/fetch";
 import { cardText, currentBrief, readCard, saveCard, factTiles, overrideWarning, sopLabel, type Battlecard, type BriefRow, type Evidence } from "@/lib/meeting";
 
 // ─── The meeting pack: one printable page to take into the room ───────────────

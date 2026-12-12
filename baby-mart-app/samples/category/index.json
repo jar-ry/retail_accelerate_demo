@@ -1,0 +1,860 @@
+{
+ "version": 1,
+ "persona": "category",
+ "entries": {
+  "1compw90egdtm9": {
+   "key": "GET /api/dashboard",
+   "kind": "json",
+   "ms": 2442
+  },
+  "0wp4i88067y43k": {
+   "key": "GET /api/brand/category/Prams%20%26%20Strollers",
+   "kind": "json",
+   "ms": 3785
+  },
+  "0cpycwd0jxiav9": {
+   "key": "GET /api/brand/category/Car%20Seats",
+   "kind": "json",
+   "ms": 2208
+  },
+  "1hef5pd0936mnd": {
+   "key": "GET /api/brand/category/Nappies%20%26%20Wipes",
+   "kind": "json",
+   "ms": 2513
+  },
+  "06h29m61p3ijqe": {
+   "key": "GET /api/brand/category/Clothing",
+   "kind": "json",
+   "ms": 2387
+  },
+  "0a67evy1bi2k1i": {
+   "key": "GET /api/brand/category/Feeding",
+   "kind": "json",
+   "ms": 1511
+  },
+  "1df59aj06dx1wj": {
+   "key": "GET /api/brand/Huggies/overview",
+   "kind": "json",
+   "ms": 8976
+  },
+  "02fk3bm1tu4qx6": {
+   "key": "GET /api/brand/Bugaboo/overview",
+   "kind": "json",
+   "ms": 3210
+  },
+  "08xj62b0yn0cp7": {
+   "key": "GET /api/brand/Uppababy/overview",
+   "kind": "json",
+   "ms": 3266
+  },
+  "00fnzq1037uvqp": {
+   "key": "GET /api/brand/Rascal%20%2B%20Friends/overview",
+   "kind": "json",
+   "ms": 3280
+  },
+  "1jahizx1th5o1x": {
+   "key": "GET /api/brand/Maxi-Cosi/overview",
+   "kind": "json",
+   "ms": 2538
+  },
+  "0mtvb5r1r0tp93": {
+   "key": "GET /api/vendor/profitability?supplier=Babyzen%20Pacific",
+   "kind": "json",
+   "ms": 2273
+  },
+  "0pxr1xr0vgnbgn": {
+   "key": "GET /api/vendor/suppliers",
+   "kind": "json",
+   "ms": 1051
+  },
+  "026caok03vzpgc": {
+   "key": "GET /api/vendor/scorecard/Babyzen%20Pacific",
+   "kind": "json",
+   "ms": 2192
+  },
+  "0n3wp2300b0543": {
+   "key": "GET /api/vendor/benchmarking",
+   "kind": "json",
+   "ms": 1623
+  },
+  "11nysz818nw0oc": {
+   "key": "GET /api/assessment/templates/Monthly%20trade%20review/history",
+   "kind": "json",
+   "ms": 2152
+  },
+  "0gv41g307ttscb": {
+   "key": "GET /api/assessment/templates/Monthly%20trade%20review",
+   "kind": "json",
+   "ms": 2838
+  },
+  "0ji7hqc0q0hh3w": {
+   "key": "GET /api/negotiation",
+   "kind": "json",
+   "ms": 1462
+  },
+  "16xndk30sqi9yj": {
+   "key": "GET /api/brand/Mountain%20Buggy/overview",
+   "kind": "json",
+   "ms": 3567
+  },
+  "0dfwqct1f09vw5": {
+   "key": "GET /api/brand/Pampers/overview",
+   "kind": "json",
+   "ms": 4060
+  },
+  "1sk7k8p05roeox": {
+   "key": "GET /api/brand/Britax/overview",
+   "kind": "json",
+   "ms": 4392
+  },
+  "1nd1iqc0168t1o": {
+   "key": "GET /api/brand/Bonds%20Baby/overview",
+   "kind": "json",
+   "ms": 3028
+  },
+  "05tkoyl0rj5w0l": {
+   "key": "GET /api/brand/NUK/overview",
+   "kind": "json",
+   "ms": 2895
+  },
+  "1jehl3x1xanyet": {
+   "key": "GET /api/brand/ECO%20by%20Naty/overview",
+   "kind": "json",
+   "ms": 3058
+  },
+  "0lsjnqj1c32grn": {
+   "key": "GET /api/brand/Pigeon/overview",
+   "kind": "json",
+   "ms": 3526
+  },
+  "17x1yy00v771jk": {
+   "key": "GET /api/brand/Infasecure/overview",
+   "kind": "json",
+   "ms": 3000
+  },
+  "13ztqsf042na3b": {
+   "key": "GET /api/brand/Silver%20Cross/overview",
+   "kind": "json",
+   "ms": 1952
+  },
+  "1fhx9301uoeqv8": {
+   "key": "GET /api/brand/Babyzen/overview",
+   "kind": "json",
+   "ms": 3667
+  },
+  "18sxobq1eb8gqm": {
+   "key": "GET /api/brand/Cybex/overview",
+   "kind": "json",
+   "ms": 3619
+  },
+  "1wedjkt0lgqen9": {
+   "key": "GET /api/brand/Nuna/overview",
+   "kind": "json",
+   "ms": 2897
+  },
+  "1vbzntp1ppiu11": {
+   "key": "GET /api/brand/Tooshies/overview",
+   "kind": "json",
+   "ms": 2108
+  },
+  "1757aw70i3pqz3": {
+   "key": "GET /api/brand/Cotton%20On%20Baby/overview",
+   "kind": "json",
+   "ms": 3001
+  },
+  "0b7wa6r0bt5kq3": {
+   "key": "GET /api/brand/Purebaby/overview",
+   "kind": "json",
+   "ms": 2031
+  },
+  "00xqvxq144n2gm": {
+   "key": "GET /api/brand/Marquise/overview",
+   "kind": "json",
+   "ms": 2128
+  },
+  "084k5i91w1f1s9": {
+   "key": "GET /api/brand/Bebe/overview",
+   "kind": "json",
+   "ms": 2312
+  },
+  "0giplgf1524vlz": {
+   "key": "GET /api/brand/Avent/overview",
+   "kind": "json",
+   "ms": 2545
+  },
+  "0nq08bi1621846": {
+   "key": "GET /api/brand/Tommee%20Tippee/overview",
+   "kind": "json",
+   "ms": 2611
+  },
+  "1qe11xx15mlib1": {
+   "key": "GET /api/brand/Dr%20Browns/overview",
+   "kind": "json",
+   "ms": 2368
+  },
+  "1uh79za130pnri": {
+   "key": "GET /api/brand/Huggies/skus",
+   "kind": "json",
+   "ms": 1831
+  },
+  "0maz55f0957zx7": {
+   "key": "GET /api/brand/Bugaboo/skus",
+   "kind": "json",
+   "ms": 2846
+  },
+  "141glxa1o1v3nq": {
+   "key": "GET /api/brand/Uppababy/skus",
+   "kind": "json",
+   "ms": 1185
+  },
+  "1sjaw7k0vvqnp4": {
+   "key": "GET /api/brand/Maxi-Cosi/skus",
+   "kind": "json",
+   "ms": 4793
+  },
+  "108fa4u0gifjl2": {
+   "key": "GET /api/brand/Mountain%20Buggy/skus",
+   "kind": "json",
+   "ms": 1848
+  },
+  "1q6tvv40z1ahhk": {
+   "key": "GET /api/brand/Pampers/skus",
+   "kind": "json",
+   "ms": 1868
+  },
+  "1qe3p9w0ibfyx8": {
+   "key": "GET /api/brand/Britax/skus",
+   "kind": "json",
+   "ms": 2624
+  },
+  "0pga8v912nnrfx": {
+   "key": "GET /api/brand/Bonds%20Baby/skus",
+   "kind": "json",
+   "ms": 1442
+  },
+  "0avrxb40uv5j8o": {
+   "key": "GET /api/brand/NUK/skus",
+   "kind": "json",
+   "ms": 1128
+  },
+  "00828f40c4418o": {
+   "key": "GET /api/brand/ECO%20by%20Naty/skus",
+   "kind": "json",
+   "ms": 1690
+  },
+  "0rm1lgm1x5tvym": {
+   "key": "GET /api/brand/Pigeon/skus",
+   "kind": "json",
+   "ms": 2064
+  },
+  "0xjs2qp1froeex": {
+   "key": "GET /api/brand/Infasecure/skus",
+   "kind": "json",
+   "ms": 2118
+  },
+  "1dnqlw21und2wq": {
+   "key": "GET /api/brand/Silver%20Cross/skus",
+   "kind": "json",
+   "ms": 1941
+  },
+  "1oq10cd1nulaet": {
+   "key": "GET /api/brand/Babyzen/skus",
+   "kind": "json",
+   "ms": 1581
+  },
+  "15ye62n0gg1u7b": {
+   "key": "GET /api/brand/Cybex/skus",
+   "kind": "json",
+   "ms": 1292
+  },
+  "1foepuo1w6v95k": {
+   "key": "GET /api/brand/Nuna/skus",
+   "kind": "json",
+   "ms": 1234
+  },
+  "1r7qyxs0uxm3nc": {
+   "key": "GET /api/brand/Tooshies/skus",
+   "kind": "json",
+   "ms": 1904
+  },
+  "1dvsa5m0799boi": {
+   "key": "GET /api/brand/Cotton%20On%20Baby/skus",
+   "kind": "json",
+   "ms": 1285
+  },
+  "1lmj0ny0m4evja": {
+   "key": "GET /api/brand/Purebaby/skus",
+   "kind": "json",
+   "ms": 1231
+  },
+  "1ktsp871ceslrj": {
+   "key": "GET /api/brand/Marquise/skus",
+   "kind": "json",
+   "ms": 1361
+  },
+  "1pvi0p80g51tk4": {
+   "key": "GET /api/brand/Bebe/skus",
+   "kind": "json",
+   "ms": 1245
+  },
+  "0tme53m0vlbekq": {
+   "key": "GET /api/brand/Avent/skus",
+   "kind": "json",
+   "ms": 1064
+  },
+  "1nuhdon0mtm5hr": {
+   "key": "GET /api/brand/Tommee%20Tippee/skus",
+   "kind": "json",
+   "ms": 2013
+  },
+  "1muna0802m66ts": {
+   "key": "GET /api/brand/Dr%20Browns/skus",
+   "kind": "json",
+   "ms": 2609
+  },
+  "0mu2uy91pxv8nt": {
+   "key": "POST /api/agent/chat {\"agent\":\"brandInvestigator\",\"message\":\"Why is Huggies down on last year?\",\"stage\":\"BRAND_INVESTIGATE\"}",
+   "kind": "ndjson",
+   "ms": 62454
+  },
+  "1icv4241j7etyc": {
+   "key": "POST /api/agent/chat {\"agent\":\"brandInvestigator\",\"message\":\"What drove the Huggies Crawler Nappies spike?\",\"stage\":\"BRAND_INVESTIGATE\"}",
+   "kind": "ndjson",
+   "ms": 57003
+  },
+  "1ugt84811b6xwg": {
+   "key": "POST /api/agent/chat {\"agent\":\"brandInvestigator\",\"message\":\"Why is Bugaboo down on last year?\",\"stage\":\"BRAND_INVESTIGATE\"}",
+   "kind": "ndjson",
+   "ms": 72863
+  },
+  "15we7zb1qhhvqn": {
+   "key": "POST /api/agent/chat {\"agent\":\"brandInvestigator\",\"message\":\"What is behind Mountain Buggy's growth?\",\"stage\":\"BRAND_INVESTIGATE\"}",
+   "kind": "ndjson",
+   "ms": 82978
+  },
+  "04m173i1bu5b6u": {
+   "key": "POST /api/agent/chat {\"agent\":\"category\",\"message\":\"Top 5 brands by revenue growth this year\"}",
+   "kind": "ndjson",
+   "ms": 13820
+  },
+  "01b3r0t0yprw1x": {
+   "key": "POST /api/agent/chat {\"agent\":\"category\",\"message\":\"Which brands are losing the most customers in Nappies & Wipes?\"}",
+   "kind": "ndjson",
+   "ms": 29917
+  },
+  "0t8k80106xtaax": {
+   "key": "GET /api/brand/list",
+   "kind": "json",
+   "ms": 539
+  },
+  "0yo51ic14ypgmk": {
+   "key": "POST /api/agent/chat {\"agent\":\"category\",\"message\":\"Compare Huggies promotion effectiveness by mechanic\"}",
+   "kind": "ndjson",
+   "ms": 33321
+  },
+  "0xctxsp11h85j5": {
+   "key": "GET /api/negotiation?evidence=Huggies",
+   "kind": "json",
+   "ms": 12203
+  },
+  "1halytq0zw4kwm": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Huggies\"}",
+   "kind": "json",
+   "ms": 38403
+  },
+  "1euj1p0168n8p8": {
+   "key": "GET /api/negotiation?brief=NEG-26120723444161",
+   "kind": "json",
+   "ms": 1073
+  },
+  "0wpfp0p0tt6ljl": {
+   "key": "POST /api/agent/chat {\"agent\":\"negotiationBrief\",\"message\":\"Build a BALANCED negotiation brief for our Huggies meeting with Kimberly-Clark ANZ.\",\"stage\":\"CATEGORY_BRIEF\"}",
+   "kind": "ndjson",
+   "ms": 51887
+  },
+  "0v9opqv1p7elrz": {
+   "key": "GET /api/negotiation?brand=Huggies",
+   "kind": "json",
+   "ms": 1078
+  },
+  "0vg90rk0bolew8": {
+   "key": "GET /api/negotiation?brand=Bugaboo",
+   "kind": "json",
+   "ms": 2661
+  },
+  "0zqrize19x4l36": {
+   "key": "GET /api/negotiation?evidence=Bugaboo",
+   "kind": "json",
+   "ms": 7107
+  },
+  "03uzihl1cqmkg1": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Bugaboo\"}",
+   "kind": "json",
+   "ms": 31330
+  },
+  "07sief31kobhev": {
+   "key": "GET /api/negotiation?brand=Uppababy",
+   "kind": "json",
+   "ms": 1154
+  },
+  "1m5xitl1ijy7ap": {
+   "key": "GET /api/negotiation?evidence=Uppababy",
+   "kind": "json",
+   "ms": 16865
+  },
+  "0g496ee1tkc1wu": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Uppababy\"}",
+   "kind": "json",
+   "ms": 33005
+  },
+  "1hcig0h0tcyad5": {
+   "key": "GET /api/negotiation?brand=Rascal%20%2B%20Friends",
+   "kind": "json",
+   "ms": 1574
+  },
+  "0igke8n1h9fbxb": {
+   "key": "GET /api/negotiation?evidence=Rascal%20%2B%20Friends",
+   "kind": "json",
+   "ms": 16509
+  },
+  "0j7mvca05ajsg2": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Rascal + Friends\"}",
+   "kind": "json",
+   "ms": 35297
+  },
+  "01s8or90qhe3lp": {
+   "key": "GET /api/negotiation?brand=Maxi-Cosi",
+   "kind": "json",
+   "ms": 914
+  },
+  "0jbo4dz1fp6q7z": {
+   "key": "GET /api/negotiation?evidence=Maxi-Cosi",
+   "kind": "json",
+   "ms": 8936
+  },
+  "0bn0hps1ht2at4": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Maxi-Cosi\"}",
+   "kind": "json",
+   "ms": 34232
+  },
+  "01r3il709acy77": {
+   "key": "GET /api/negotiation?brand=Silver%20Cross",
+   "kind": "json",
+   "ms": 1172
+  },
+  "0s191i1039mee9": {
+   "key": "GET /api/negotiation?evidence=Silver%20Cross",
+   "kind": "json",
+   "ms": 8956
+  },
+  "0e8y5bl1km7eux": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Silver Cross\"}",
+   "kind": "json",
+   "ms": 33249
+  },
+  "1du7djj1qiv0xz": {
+   "key": "GET /api/negotiation?brand=Mountain%20Buggy",
+   "kind": "json",
+   "ms": 959
+  },
+  "1caohjh03sdxol": {
+   "key": "GET /api/negotiation?evidence=Mountain%20Buggy",
+   "kind": "json",
+   "ms": 7921
+  },
+  "0hr8lcp0adfx2p": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Mountain Buggy\"}",
+   "kind": "json",
+   "ms": 31115
+  },
+  "0omoy6610vv8gm": {
+   "key": "GET /api/negotiation?brand=Babyzen",
+   "kind": "json",
+   "ms": 1192
+  },
+  "1q7z0os0sjsn78": {
+   "key": "GET /api/negotiation?evidence=Babyzen",
+   "kind": "json",
+   "ms": 8366
+  },
+  "1yccms30av1hzf": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Babyzen\"}",
+   "kind": "json",
+   "ms": 34412
+  },
+  "02f6cdt05a1lqh": {
+   "key": "GET /api/negotiation?brand=Britax",
+   "kind": "json",
+   "ms": 749
+  },
+  "0d95guj17wox2b": {
+   "key": "GET /api/negotiation?evidence=Britax",
+   "kind": "json",
+   "ms": 9085
+  },
+  "0723qv802ti94s": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Britax\"}",
+   "kind": "json",
+   "ms": 34249
+  },
+  "1tlps8q1cs71gy": {
+   "key": "GET /api/negotiation?brand=Infasecure",
+   "kind": "json",
+   "ms": 1150
+  },
+  "1nv7s6w1pa5fww": {
+   "key": "GET /api/negotiation?evidence=Infasecure",
+   "kind": "json",
+   "ms": 8557
+  },
+  "0vc6fmf00m1acv": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Infasecure\"}",
+   "kind": "json",
+   "ms": 32410
+  },
+  "0cabl3o046w0f0": {
+   "key": "GET /api/negotiation?brand=Cybex",
+   "kind": "json",
+   "ms": 1584
+  },
+  "1uio5re01ajak2": {
+   "key": "GET /api/negotiation?evidence=Cybex",
+   "kind": "json",
+   "ms": 8446
+  },
+  "02b9zb91bnufql": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Cybex\"}",
+   "kind": "json",
+   "ms": 34086
+  },
+  "0797wdh08sytp9": {
+   "key": "GET /api/negotiation?brand=Nuna",
+   "kind": "json",
+   "ms": 1191
+  },
+  "0l5arqf09nk8u7": {
+   "key": "GET /api/negotiation?evidence=Nuna",
+   "kind": "json",
+   "ms": 10345
+  },
+  "0y2bsb40d9qj3c": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Nuna\"}",
+   "kind": "json",
+   "ms": 33656
+  },
+  "1mt449h1xztu31": {
+   "key": "GET /api/negotiation?brand=Pampers",
+   "kind": "json",
+   "ms": 1714
+  },
+  "0hmggrn0ssm0cb": {
+   "key": "GET /api/negotiation?evidence=Pampers",
+   "kind": "json",
+   "ms": 10242
+  },
+  "0fmzkv40fntjzs": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Pampers\"}",
+   "kind": "json",
+   "ms": 34701
+  },
+  "0ybbvz90zgla4d": {
+   "key": "GET /api/negotiation?brand=Tooshies",
+   "kind": "json",
+   "ms": 1221
+  },
+  "01g7emv1eddf0v": {
+   "key": "GET /api/negotiation?evidence=Tooshies",
+   "kind": "json",
+   "ms": 8490
+  },
+  "1n358340zwroko": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Tooshies\"}",
+   "kind": "json",
+   "ms": 32873
+  },
+  "1nsohb9059820d": {
+   "key": "GET /api/negotiation?brand=ECO%20by%20Naty",
+   "kind": "json",
+   "ms": 844
+  },
+  "14zsej715t1a6z": {
+   "key": "GET /api/negotiation?evidence=ECO%20by%20Naty",
+   "kind": "json",
+   "ms": 7689
+  },
+  "10tnfj20zgmkdi": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"ECO by Naty\"}",
+   "kind": "json",
+   "ms": 29990
+  },
+  "0f0ekub0yy0fff": {
+   "key": "GET /api/negotiation?brand=Cotton%20On%20Baby",
+   "kind": "json",
+   "ms": 1407
+  },
+  "0k5ookt1k8rc85": {
+   "key": "GET /api/negotiation?evidence=Cotton%20On%20Baby",
+   "kind": "json",
+   "ms": 9369
+  },
+  "16bp12s1v95dkc": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Cotton On Baby\"}",
+   "kind": "json",
+   "ms": 34346
+  },
+  "0v5k95i0xwfhxa": {
+   "key": "GET /api/negotiation?brand=Bonds%20Baby",
+   "kind": "json",
+   "ms": 1232
+  },
+  "0f6msdo0ev2cr8": {
+   "key": "GET /api/negotiation?evidence=Bonds%20Baby",
+   "kind": "json",
+   "ms": 9453
+  },
+  "1ifc5k205257uy": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Bonds Baby\"}",
+   "kind": "json",
+   "ms": 35266
+  },
+  "0vl7mzj0npspjb": {
+   "key": "GET /api/negotiation?brand=Purebaby",
+   "kind": "json",
+   "ms": 661
+  },
+  "0pm8ye50e89umd": {
+   "key": "GET /api/negotiation?evidence=Purebaby",
+   "kind": "json",
+   "ms": 8191
+  },
+  "067iv0m16rrnwu": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Purebaby\"}",
+   "kind": "json",
+   "ms": 32199
+  },
+  "11x02kc13qwst0": {
+   "key": "GET /api/negotiation?brand=Marquise",
+   "kind": "json",
+   "ms": 1075
+  },
+  "1qj7cyu18aaqji": {
+   "key": "GET /api/negotiation?evidence=Marquise",
+   "kind": "json",
+   "ms": 9657
+  },
+  "1jjrevh0qbn26d": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Marquise\"}",
+   "kind": "json",
+   "ms": 35220
+  },
+  "0299k2h1vmls35": {
+   "key": "GET /api/negotiation?brand=Bebe",
+   "kind": "json",
+   "ms": 2187
+  },
+  "1ahx8oj01v5cqz": {
+   "key": "GET /api/negotiation?evidence=Bebe",
+   "kind": "json",
+   "ms": 11845
+  },
+  "1no4krg0d326xg": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Bebe\"}",
+   "kind": "json",
+   "ms": 40141
+  },
+  "0uf6ysb07t2zgz": {
+   "key": "GET /api/negotiation?brand=Avent",
+   "kind": "json",
+   "ms": 1172
+  },
+  "1iz9oup1y8cudl": {
+   "key": "GET /api/negotiation?evidence=Avent",
+   "kind": "json",
+   "ms": 8044
+  },
+  "11zukwq1ete19u": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Avent\"}",
+   "kind": "json",
+   "ms": 42672
+  },
+  "1ddsvkc1lov2xg": {
+   "key": "GET /api/negotiation?brand=Tommee%20Tippee",
+   "kind": "json",
+   "ms": 1144
+  },
+  "02yd7sa0g81koi": {
+   "key": "GET /api/negotiation?evidence=Tommee%20Tippee",
+   "kind": "json",
+   "ms": 9789
+  },
+  "1uzq4bg14krs10": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Tommee Tippee\"}",
+   "kind": "json",
+   "ms": 32845
+  },
+  "1lycegt1lmkv5x": {
+   "key": "GET /api/negotiation?brand=Dr%20Browns",
+   "kind": "json",
+   "ms": 1745
+  },
+  "0szoqd70h6v1ab": {
+   "key": "GET /api/negotiation?evidence=Dr%20Browns",
+   "kind": "json",
+   "ms": 12849
+  },
+  "0bdsn3t1putvsx": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Dr Browns\"}",
+   "kind": "json",
+   "ms": 38277
+  },
+  "1dcobqv0nfpeyn": {
+   "key": "GET /api/negotiation?brand=Pigeon",
+   "kind": "json",
+   "ms": 1104
+  },
+  "1dyvd5911xzjyt": {
+   "key": "GET /api/negotiation?evidence=Pigeon",
+   "kind": "json",
+   "ms": 9194
+  },
+  "0c8sdzi1wgpcdy": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"Pigeon\"}",
+   "kind": "json",
+   "ms": 33472
+  },
+  "0bbkbkm0nepm4e": {
+   "key": "GET /api/negotiation?rules=1",
+   "kind": "json",
+   "ms": 1945
+  },
+  "0j0vsth1oos1n1": {
+   "key": "GET /api/negotiation?brand=NUK",
+   "kind": "json",
+   "ms": 1469
+  },
+  "1rf5u9v0eqt023": {
+   "key": "GET /api/negotiation?evidence=NUK",
+   "kind": "json",
+   "ms": 10104
+  },
+  "17vnxuo0ivttew": {
+   "key": "POST /api/battlecard/generate {\"brand\":\"NUK\"}",
+   "kind": "json",
+   "ms": 34382
+  },
+  "0fhpqwx167lgfd": {
+   "key": "POST /api/assessment/generate {\"save\":true,\"scope\":null,\"templateName\":\"Monthly trade review\"}",
+   "kind": "json",
+   "ms": 62873
+  },
+  "0oierws1xh9on8": {
+   "key": "GET /api/assessment/runs",
+   "kind": "json",
+   "ms": 1060
+  },
+  "1jpes7t0auuez5": {
+   "key": "GET /api/assessment/templates",
+   "kind": "json",
+   "ms": 4243
+  },
+  "1t3ow8d11cext1": {
+   "key": "GET /api/assessment/templates/Supplier%20negotiation%20prep/history",
+   "kind": "json",
+   "ms": 4474
+  },
+  "1jv6ooe0ly7zcm": {
+   "key": "GET /api/assessment/templates/Supplier%20negotiation%20prep",
+   "kind": "json",
+   "ms": 4646
+  }
+ },
+ "pages": [
+  "/agent",
+  "/assessment",
+  "/brand/Avent",
+  "/brand/Avent/skus",
+  "/brand/Babyzen",
+  "/brand/Babyzen/skus",
+  "/brand/Bebe",
+  "/brand/Bebe/skus",
+  "/brand/Bonds%20Baby",
+  "/brand/Bonds%20Baby/skus",
+  "/brand/Britax",
+  "/brand/Britax/skus",
+  "/brand/Bugaboo",
+  "/brand/Bugaboo/skus",
+  "/brand/Cotton%20On%20Baby",
+  "/brand/Cotton%20On%20Baby/skus",
+  "/brand/Cybex",
+  "/brand/Cybex/skus",
+  "/brand/Dr%20Browns",
+  "/brand/Dr%20Browns/skus",
+  "/brand/ECO%20by%20Naty",
+  "/brand/ECO%20by%20Naty/skus",
+  "/brand/Huggies",
+  "/brand/Huggies/skus",
+  "/brand/Infasecure",
+  "/brand/Infasecure/skus",
+  "/brand/Marquise",
+  "/brand/Marquise/skus",
+  "/brand/Maxi-Cosi",
+  "/brand/Maxi-Cosi/skus",
+  "/brand/Mountain%20Buggy",
+  "/brand/Mountain%20Buggy/skus",
+  "/brand/NUK",
+  "/brand/NUK/skus",
+  "/brand/Nuna",
+  "/brand/Nuna/skus",
+  "/brand/Pampers",
+  "/brand/Pampers/skus",
+  "/brand/Pigeon",
+  "/brand/Pigeon/skus",
+  "/brand/Purebaby",
+  "/brand/Purebaby/skus",
+  "/brand/Rascal%20%2B%20Friends",
+  "/brand/Silver%20Cross",
+  "/brand/Silver%20Cross/skus",
+  "/brand/Tommee%20Tippee",
+  "/brand/Tommee%20Tippee/skus",
+  "/brand/Tooshies",
+  "/brand/Tooshies/skus",
+  "/brand/Uppababy",
+  "/brand/Uppababy/skus",
+  "/category/car-seats",
+  "/category/clothing",
+  "/category/feeding",
+  "/category/nappies-wipes",
+  "/category/prams-strollers",
+  "/dashboard",
+  "/meeting",
+  "/meeting/Avent",
+  "/meeting/Babyzen",
+  "/meeting/Bebe",
+  "/meeting/Bonds%20Baby",
+  "/meeting/Britax",
+  "/meeting/Bugaboo",
+  "/meeting/Cotton%20On%20Baby",
+  "/meeting/Cybex",
+  "/meeting/Dr%20Browns",
+  "/meeting/ECO%20by%20Naty",
+  "/meeting/Huggies",
+  "/meeting/Infasecure",
+  "/meeting/Marquise",
+  "/meeting/Maxi-Cosi",
+  "/meeting/Mountain%20Buggy",
+  "/meeting/NUK",
+  "/meeting/Nuna",
+  "/meeting/Pampers",
+  "/meeting/Pigeon",
+  "/meeting/Purebaby",
+  "/meeting/Rascal%20%2B%20Friends",
+  "/meeting/Silver%20Cross",
+  "/meeting/Tommee%20Tippee",
+  "/meeting/Tooshies",
+  "/meeting/Uppababy",
+  "/settings",
+  "/vendor/benchmarking",
+  "/vendor/profitability",
+  "/vendor/scorecard"
+ ]
+}

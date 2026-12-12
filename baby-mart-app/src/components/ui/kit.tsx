@@ -4,10 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Info, Loader2, X, AlertTriangle } from "lucide-react";
 
-// ─── Shared UI for the Campaign & CRM pages ─────────────────────────────────
+// ─── Shared UI kit ─────────────────────────────────────────────────────────────
 //
-// The Head of Planning kit (hop/_components/ui.tsx) in the persona's colour,
-// amber, so a page is recognisably Campaign & CRM at a glance.
+// Page header, cards, tiles and info popovers shared by the app's pages.
 
 export function PageHeader({ title, subtitle, right }: { title: string; subtitle?: React.ReactNode; right?: React.ReactNode }) {
   return (

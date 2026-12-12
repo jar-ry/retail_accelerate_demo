@@ -6,11 +6,10 @@ import { useParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { ChevronRight, Lightbulb } from "lucide-react";
 import {
-  Breadcrumb, PageHeader, KpiCard, Card, CurrencyToggle, BuyStatusPill,
+  Breadcrumb, PageHeader, KpiCard, Card, BuyStatusPill,
   Loading, ErrorState, Th, Td,
-  fmtMoney, fmtNum, type Currency,
+  fmtMoney, fmtNum,
 } from "../../_components/ui";
-import { SettingTip } from "../../_components/settingTip";
 import { toPathSegment, fromPathSegment } from "@/lib/class-slug";
 import {
   usePlanningData, type OtbRow, type OtbWeek, type PurchaseOrder,
@@ -19,7 +18,6 @@ import {
 const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
 
 type Response = {
-  currency: Currency;
   department: string;
   total: OtbRow;
   classes: OtbRow[];
@@ -37,10 +35,8 @@ const PO_STATUS_STYLE: Record<string, string> = {
 export default function OtbDepartmentPage() {
   const params = useParams();
   const department = fromPathSegment(params.dept as string);
-  const [currency, setCurrency] = useState<Currency>("PHP");
   const { data, error, loading } = usePlanningData<Response>(
-    `otb/${toPathSegment(department)}`,
-    currency
+    `otb/${toPathSegment(department)}`
   );
 
   if (loading) return <Loading what={`${department} buy position`} />;
@@ -71,15 +67,13 @@ export default function OtbDepartmentPage() {
             >
               <Lightbulb className="w-3.5 h-3.5" /> AI insights
             </Link>
-            <CurrencyToggle currency={currency} onChange={setCurrency}
-              fxTip={<SettingTip settingKeys={["FX_RATE_PHP_AUD"]} align="right" />} />
           </>
         }
       />
 
       <div className="grid grid-cols-6 gap-3 mb-6">
-        <KpiCard label="Stock on Hand" value={fmtMoney(t.stock, currency)} sub={`${fmtNum(t.stockUnits)} units`} />
-        <KpiCard label="On Order" value={fmtMoney(t.onOrder, currency)} sub={`${fmtNum(t.onOrderUnits)} units`} />
+        <KpiCard label="Stock on Hand" value={fmtMoney(t.stock)} sub={`${fmtNum(t.stockUnits)} units`} />
+        <KpiCard label="On Order" value={fmtMoney(t.onOrder)} sub={`${fmtNum(t.onOrderUnits)} units`} />
         <KpiCard label="Forward Cover" value={`${t.coverWeeks.toFixed(1)}w`}
           sub={`Target ${t.targetCoverWeeks.toFixed(1)}w`}
           subClass={
@@ -87,13 +81,13 @@ export default function OtbDepartmentPage() {
             : t.coverWeeks < t.targetCoverWeeks * 0.5 ? "text-red-600"
             : "text-slate-500"
           } />
-        <KpiCard label="Open-to-Buy" value={fmtMoney(t.otbAvailable, currency)}
+        <KpiCard label="Open-to-Buy" value={fmtMoney(t.otbAvailable)}
           sub={t.buyStatus}
           subClass={t.otbAvailable < 0 ? "text-amber-700" : "text-emerald-700"} />
-        <KpiCard label="Committed" value={fmtMoney(data.purchaseOrders.reduce((a, p) => a + p.committed, 0), currency)}
+        <KpiCard label="Committed" value={fmtMoney(data.purchaseOrders.reduce((a, p) => a + p.committed, 0))}
           sub={`${data.purchaseOrders.length} POs`} />
         <KpiCard label="Delayed POs" value={String(delayed.length)}
-          sub={delayed.length > 0 ? `${fmtMoney(delayed.reduce((a, p) => a + p.committed, 0), currency)} at risk` : "None"}
+          sub={delayed.length > 0 ? `${fmtMoney(delayed.reduce((a, p) => a + p.committed, 0))} at risk` : "None"}
           subClass={delayed.length > 0 ? "text-red-600" : "text-slate-500"} />
       </div>
 
@@ -126,7 +120,7 @@ export default function OtbDepartmentPage() {
             height: 300, margin: { l: 60, r: 20, t: 10, b: 50 },
             font: { family: "Inter, system-ui, sans-serif", size: 11 },
             barmode: "group", showlegend: true, legend: { orientation: "h", y: -0.22 },
-            yaxis: { title: { text: currency }, gridcolor: "#f1f5f9" },
+            yaxis: { title: { text: "AUD" }, gridcolor: "#f1f5f9" },
             xaxis: { type: "date", tickformat: "%d %b", gridcolor: "#f8fafc", automargin: true },
             plot_bgcolor: "white", paper_bgcolor: "white",
           }}
@@ -163,15 +157,15 @@ export default function OtbDepartmentPage() {
                       {c.class}
                     </Link>
                   </Td>
-                  <Td align="right" mono>{fmtMoney(c.stock, currency)}</Td>
+                  <Td align="right" mono>{fmtMoney(c.stock)}</Td>
                   <Td align="right" mono>{fmtNum(c.stockUnits)}</Td>
-                  <Td align="right" mono>{fmtMoney(c.onOrder, currency)}</Td>
+                  <Td align="right" mono>{fmtMoney(c.onOrder)}</Td>
                   <Td align="right" mono className="font-semibold">{c.coverWeeks.toFixed(1)}w</Td>
                   <Td align="right" mono className="text-slate-500">{c.targetCoverWeeks.toFixed(1)}w</Td>
                   <Td align="right" mono className={c.otbAvailable < 0 ? "text-amber-700 font-semibold" : ""}>
-                    {fmtMoney(c.otbAvailable, currency)}
+                    {fmtMoney(c.otbAvailable)}
                   </Td>
-                  <Td align="right" mono>{fmtMoney(c.horizonMarkdown, currency)}</Td>
+                  <Td align="right" mono>{fmtMoney(c.horizonMarkdown)}</Td>
                   <Td align="center"><BuyStatusPill status={c.buyStatus} /></Td>
                   <Td align="right">
                     <Link href={`/planning/mfp/${toPathSegment(department)}/${toPathSegment(c.class ?? "")}`}>
@@ -182,13 +176,13 @@ export default function OtbDepartmentPage() {
               ))}
               <tr className="border-t-2 border-slate-300 font-semibold bg-slate-50">
                 <Td>{department} total</Td>
-                <Td align="right" mono>{fmtMoney(t.stock, currency)}</Td>
+                <Td align="right" mono>{fmtMoney(t.stock)}</Td>
                 <Td align="right" mono>{fmtNum(t.stockUnits)}</Td>
-                <Td align="right" mono>{fmtMoney(t.onOrder, currency)}</Td>
+                <Td align="right" mono>{fmtMoney(t.onOrder)}</Td>
                 <Td align="right" mono>{t.coverWeeks.toFixed(1)}w</Td>
                 <Td align="right" mono>{t.targetCoverWeeks.toFixed(1)}w</Td>
-                <Td align="right" mono>{fmtMoney(t.otbAvailable, currency)}</Td>
-                <Td align="right" mono>{fmtMoney(t.horizonMarkdown, currency)}</Td>
+                <Td align="right" mono>{fmtMoney(t.otbAvailable)}</Td>
+                <Td align="right" mono>{fmtMoney(t.horizonMarkdown)}</Td>
                 <Td align="center"><BuyStatusPill status={t.buyStatus} /></Td>
                 <Td />
               </tr>
@@ -233,7 +227,7 @@ export default function OtbDepartmentPage() {
                       {po.etaSlipDays > 0 ? `+${po.etaSlipDays}d` : "–"}
                     </Td>
                     <Td align="right" mono>{fmtNum(po.committedUnits)}</Td>
-                    <Td align="right" mono>{fmtMoney(po.committed, currency)}</Td>
+                    <Td align="right" mono>{fmtMoney(po.committed)}</Td>
                     <Td align="center">
                       <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                         PO_STATUS_STYLE[po.status] ?? "text-slate-600 bg-slate-100"

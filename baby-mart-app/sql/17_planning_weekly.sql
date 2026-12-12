@@ -1,5 +1,5 @@
 -- ============================================================
--- Anko Global Planning — weekly MFP fact and the full version set
+-- Baby Mart Global Planning — weekly MFP fact and the full version set
 --
 -- Why this exists: the Excel workbook this app replaces plans at WEEK grain
 -- with a bold month subtotal column interleaved after every fourth week, and
@@ -32,11 +32,11 @@
 --
 -- Because week 4's cum_share is 1.0, its cum_allocated is ROUND(monthly) and
 -- the differences telescope back to the monthly total with zero residual. The
--- obvious alternative -- rounding each week independently -- leaks up to 2 PHP
--- per period, which is 4,608 PHP across the fact and would fail the
+-- obvious alternative -- rounding each week independently -- leaks up to 2 dollars
+-- per period, which is 4,608 dollars across the fact and would fail the
 -- reconciliation check in verification step 1.
 --
--- ONLY ADDITIVE METRICS ARE STORED. SLS_PHP, SLS_UNITS and POS_GP_AMT are
+-- ONLY ADDITIVE METRICS ARE STORED. SLS_AUD, SLS_UNITS and POS_GP_AMT are
 -- summable; SLS_ASP and POS_GP_PCT are not. Storing a weekly margin percentage
 -- would make the July subtotal the mean of four percentages instead of
 -- SUM(gp)/SUM(sales), which is wrong whenever the four weeks differ in size --
@@ -87,8 +87,8 @@ CREATE OR REPLACE TABLE BABY_MART_DEMO.ANALYTICS.FACT_MFP_WEEKLY (
     WEEK_ENDING_DATE  DATE,
     IS_CLOSED         BOOLEAN,        -- week ending on or before the actuals cut-off
     VERSION           VARCHAR(8),     -- LLY | LY | BUD | MRCH | APP_FC | FC | ACT
-    METRIC            VARCHAR(30),    -- SLS_PHP | SLS_UNITS | POS_GP_AMT
-    VALUE_PHP         NUMBER(18,2)
+    METRIC            VARCHAR(30),    -- SLS_AUD | SLS_UNITS | POS_GP_AMT
+    METRIC_VALUE         NUMBER(18,2)
 );
 
 INSERT INTO BABY_MART_DEMO.ANALYTICS.FACT_MFP_WEEKLY
@@ -129,11 +129,11 @@ monthly AS (
     SELECT
         f.RBU, f.DEPARTMENT, f.DEPARTMENT_CODE, f.CLASS, f.CLASS_CODE,
         f.LFL_STRATEGY, f.FISCAL_YEAR, f.PERIOD_CODE, f.VERSION, f.METRIC,
-        f.VALUE_PHP
+        f.METRIC_VALUE
     FROM BABY_MART_DEMO.ANALYTICS.FACT_MFP_PLAN f
     WHERE f.PLAN_LEVEL = 'CLASS'
       AND f.VERSION IN ('LY', 'BUD', 'MRCH', 'FC')
-      AND f.METRIC  IN ('SLS_PHP', 'SLS_UNITS', 'POS_GP_AMT')
+      AND f.METRIC  IN ('SLS_AUD', 'SLS_UNITS', 'POS_GP_AMT')
 ),
 
 -- ---------- 2c. Derive the three versions the workbook needs ----------
@@ -152,14 +152,14 @@ monthly AS (
 --       Act block pointless to look at.
 derived_versions AS (
     SELECT RBU, DEPARTMENT, DEPARTMENT_CODE, CLASS, CLASS_CODE, LFL_STRATEGY,
-           FISCAL_YEAR, PERIOD_CODE, VERSION, METRIC, VALUE_PHP
+           FISCAL_YEAR, PERIOD_CODE, VERSION, METRIC, METRIC_VALUE
     FROM monthly
 
     UNION ALL
     -- LLY: LY discounted by 2.0% - 9.9% of class-specific growth.
     SELECT RBU, DEPARTMENT, DEPARTMENT_CODE, CLASS, CLASS_CODE, LFL_STRATEGY,
            FISCAL_YEAR, PERIOD_CODE, 'LLY' AS VERSION, METRIC,
-           ROUND(VALUE_PHP
+           ROUND(METRIC_VALUE
                  / (1 + (20 + (ABS(HASH(CLASS_CODE, 'llygrow')) % 80)) / 1000.0), 2)
     FROM monthly
     WHERE VERSION = 'LY'
@@ -167,7 +167,7 @@ derived_versions AS (
     UNION ALL
     -- APP_FC: exact copy of FC.
     SELECT RBU, DEPARTMENT, DEPARTMENT_CODE, CLASS, CLASS_CODE, LFL_STRATEGY,
-           FISCAL_YEAR, PERIOD_CODE, 'APP_FC' AS VERSION, METRIC, VALUE_PHP
+           FISCAL_YEAR, PERIOD_CODE, 'APP_FC' AS VERSION, METRIC, METRIC_VALUE
     FROM monthly
     WHERE VERSION = 'FC'
 ),
@@ -181,7 +181,7 @@ spread AS (
         d.LFL_STRATEGY, d.FISCAL_YEAR, d.PERIOD_CODE, d.VERSION, d.METRIC,
         w.PERIOD_NO, w.MONTH_NAME, w.HALF, w.PERIOD_TYPE,
         w.WEEK_NO, w.WEEK_SEQ, w.WEEK_LABEL, w.WEEK_ENDING_DATE, w.IS_CLOSED,
-        d.VALUE_PHP AS MONTH_VALUE,
+        d.METRIC_VALUE AS MONTH_VALUE,
         -- Weight is salted with the class code as well as the period so two
         -- classes in the same month do not share an identical weekly shape.
         (w.BASE_WEIGHT + (ABS(HASH(d.CLASS_CODE, w.WEEK_NO, 'clswk')) % 41) - 20)
@@ -221,7 +221,7 @@ weekly_class AS (
         CUM_ALLOC - LAG(CUM_ALLOC, 1, 0) OVER (
             PARTITION BY CLASS_CODE, PERIOD_CODE, VERSION, METRIC
             ORDER BY WEEK_NO
-        ) AS VALUE_PHP
+        ) AS METRIC_VALUE
     FROM allocated
 ),
 
@@ -242,9 +242,9 @@ with_act AS (
         FISCAL_YEAR, PERIOD_CODE, PERIOD_NO, MONTH_NAME, HALF, PERIOD_TYPE,
         WEEK_NO, WEEK_SEQ, WEEK_LABEL, WEEK_ENDING_DATE, IS_CLOSED,
         'ACT' AS VERSION, METRIC,
-        ROUND(VALUE_PHP * (1 + (
+        ROUND(METRIC_VALUE * (1 + (
             (ABS(HASH(CLASS_CODE, WEEK_SEQ, METRIC, 'actvar')) % 141 - 70) / 1000.0
-        )), 0) AS VALUE_PHP
+        )), 0) AS METRIC_VALUE
     FROM weekly_class
     WHERE VERSION = 'APP_FC'
       AND IS_CLOSED
@@ -267,7 +267,7 @@ rolled AS (
         FISCAL_YEAR, PERIOD_CODE, PERIOD_NO, MONTH_NAME, HALF, PERIOD_TYPE,
         WEEK_NO, WEEK_SEQ, WEEK_LABEL, WEEK_ENDING_DATE, IS_CLOSED,
         VERSION, METRIC,
-        SUM(VALUE_PHP)        AS VALUE_PHP
+        SUM(METRIC_VALUE)        AS METRIC_VALUE
     FROM with_act
     GROUP BY GROUPING SETS (
         (RBU, FISCAL_YEAR, PERIOD_CODE, PERIOD_NO, MONTH_NAME, HALF, PERIOD_TYPE,
@@ -282,7 +282,7 @@ SELECT
     RBU, DEPARTMENT, DEPARTMENT_CODE, CLASS, CLASS_CODE, PLAN_LEVEL,
     LFL_STRATEGY, FISCAL_YEAR, PERIOD_CODE, PERIOD_NO, MONTH_NAME, HALF,
     PERIOD_TYPE, WEEK_NO, WEEK_SEQ, WEEK_LABEL, WEEK_ENDING_DATE, IS_CLOSED,
-    VERSION, METRIC, VALUE_PHP
+    VERSION, METRIC, METRIC_VALUE
 FROM rolled;
 
 -- ---------- 3. Read view: adds the derived ACT_FC blend ----------
@@ -306,7 +306,7 @@ SELECT
     PERIOD_TYPE, WEEK_NO, WEEK_SEQ, WEEK_LABEL, WEEK_ENDING_DATE, IS_CLOSED,
     'ACT_FC' AS VERSION,
     METRIC,
-    VALUE_PHP
+    METRIC_VALUE
 FROM BABY_MART_DEMO.ANALYTICS.FACT_MFP_WEEKLY
 WHERE (IS_CLOSED     AND VERSION = 'ACT')
    OR (NOT IS_CLOSED AND VERSION = 'FC');
@@ -320,17 +320,17 @@ WHERE (IS_CLOSED     AND VERSION = 'ACT')
 CREATE OR REPLACE VIEW BABY_MART_DEMO.ANALYTICS.VW_WEEKLY_RECONCILIATION AS
 WITH wk AS (
     SELECT PLAN_LEVEL, DEPARTMENT, CLASS, PERIOD_CODE, VERSION, METRIC,
-           SUM(VALUE_PHP) AS WEEKLY_TOTAL
+           SUM(METRIC_VALUE) AS WEEKLY_TOTAL
     FROM BABY_MART_DEMO.ANALYTICS.FACT_MFP_WEEKLY
     WHERE VERSION IN ('LY', 'BUD', 'MRCH', 'FC')
     GROUP BY 1, 2, 3, 4, 5, 6
 ),
 mo AS (
     SELECT PLAN_LEVEL, DEPARTMENT, CLASS, PERIOD_CODE, VERSION, METRIC,
-           SUM(VALUE_PHP) AS MONTHLY_TOTAL
+           SUM(METRIC_VALUE) AS MONTHLY_TOTAL
     FROM BABY_MART_DEMO.ANALYTICS.FACT_MFP_PLAN
     WHERE VERSION IN ('LY', 'BUD', 'MRCH', 'FC')
-      AND METRIC  IN ('SLS_PHP', 'SLS_UNITS', 'POS_GP_AMT')
+      AND METRIC  IN ('SLS_AUD', 'SLS_UNITS', 'POS_GP_AMT')
     GROUP BY 1, 2, 3, 4, 5, 6
 )
 SELECT

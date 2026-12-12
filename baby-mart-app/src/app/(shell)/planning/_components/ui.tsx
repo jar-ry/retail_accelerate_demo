@@ -11,15 +11,13 @@ import { ChevronRight, Loader2 } from "lucide-react";
 // enough structure that nine copies would be worse than one local module, so the
 // compromise is a planning-local file rather than an app-wide refactor.
 
-export type Currency = "PHP" | "AUD";
-
 // ─── Formatting ───────────────────────────────────────────────────────────────
 
 /** Money in millions, which is the only scale these plans are read at.
- *  PHP figures run to hundreds of millions, so full precision is noise. */
-export function fmtMoney(v: number | null | undefined, currency: Currency): string {
+ *  Plan figures run to hundreds of millions, so full precision is noise. */
+export function fmtMoney(v: number | null | undefined): string {
   if (v === null || v === undefined || isNaN(v)) return "–";
-  const prefix = currency === "AUD" ? "A$" : "PHP ";
+  const prefix = "A$";
   const abs = Math.abs(v);
   const sign = v < 0 ? "-" : "";
   if (abs >= 1e9) return `${sign}${prefix}${(abs / 1e9).toFixed(2)}B`;
@@ -29,9 +27,9 @@ export function fmtMoney(v: number | null | undefined, currency: Currency): stri
 }
 
 /** Exact money, for unit prices where millions rounding would hide the value. */
-export function fmtMoneyExact(v: number | null | undefined, currency: Currency): string {
+export function fmtMoneyExact(v: number | null | undefined): string {
   if (v === null || v === undefined || isNaN(v)) return "–";
-  const prefix = currency === "AUD" ? "A$" : "PHP ";
+  const prefix = "A$";
   return `${prefix}${v.toLocaleString(undefined, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -157,40 +155,6 @@ export function Card({
         </div>
       )}
       <div className={title ? "px-5 pb-5" : "p-5"}>{children}</div>
-    </div>
-  );
-}
-
-export function CurrencyToggle({
-  currency,
-  onChange,
-  fxTip,
-}: {
-  currency: Currency;
-  onChange: (c: Currency) => void;
-  /** Rendered beside the toggle, naming the FX setting that drives the AUD
-     figures. Passed in rather than imported so this module stays free of a
-     dependency on the parameter fetch. */
-  fxTip?: React.ReactNode;
-}) {
-  return (
-    <div className="inline-flex items-center gap-1.5">
-      <div className="inline-flex rounded-md border border-slate-200 overflow-hidden bg-white">
-        {(["PHP", "AUD"] as Currency[]).map((c) => (
-          <button
-            key={c}
-            onClick={() => onChange(c)}
-            className={`px-3 py-1.5 text-xs font-medium cursor-pointer ${
-              currency === c
-                ? "bg-violet-50 text-violet-800"
-                : "text-slate-500 hover:bg-slate-50"
-            }`}
-          >
-            {c}
-          </button>
-        ))}
-      </div>
-      {currency === "AUD" && fxTip}
     </div>
   );
 }

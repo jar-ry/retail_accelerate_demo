@@ -46,7 +46,7 @@ CREATE OR REPLACE TABLE CMP_SETTING (
   DESCRIPTION    VARCHAR,
   UPDATED_BY     VARCHAR DEFAULT 'seed',
   UPDATED_AT     TIMESTAMP_NTZ DEFAULT '2026-05-07 09:00:00'::TIMESTAMP_NTZ
-) COMMENT = 'Operator settings for the campaign persona. AS_OF_DATE is the demo clock.';
+) COMMENT = 'Campaign operator settings: alert thresholds and limits. AS_OF_DATE is the demo clock.';
 
 INSERT INTO CMP_SETTING (SETTING_KEY, SETTING_VALUE, DATA_TYPE, LABEL, DESCRIPTION) VALUES
   ('AS_OF_DATE',          '2026-05-07', 'DATE',   'As-of date',                    'Demo clock: the last day of purchase data. Recency, due dates and campaign windows are measured from here.'),
@@ -711,7 +711,7 @@ CREATE OR REPLACE TABLE AI_RUN (
   ERROR_MESSAGE       VARCHAR,
   GENERATED_BY        VARCHAR NOT NULL,
   GENERATED_AT        TIMESTAMP_NTZ NOT NULL
-) COMMENT = 'Every AI call the campaign persona makes -- ideas, audience requests, copy, QA, insights -- verified or not, including failures.';
+) COMMENT = 'Every AI call and agent run the app logs, verified or not, including failures.';
 
 -- ---------- 10. Campaigns created in the old app ----------
 -- The four seeded campaigns are rebuilt with full history in sql/43. Anything a

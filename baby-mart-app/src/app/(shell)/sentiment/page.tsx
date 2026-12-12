@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { Sparkles, Map as MapIcon, Bot } from "lucide-react";
 import { useSentiment } from "./_components/useSentiment";
 import { Card, ErrorState, Loading, Kpi, StepHeader, WeekSelect, StepLink, NpsChip, npsColor, fmt, signed, fmtDate, PLOT_FONT, PLOT_CONFIG, SERIES } from "./_components/ui";
+import { withBase } from "@/lib/sample/config";
 
 const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
 
@@ -102,7 +103,7 @@ export default function PulsePage() {
         <Card title="States this week" subtitle="NPS against the four weeks before. * fewer than 20 surveys.">
           <div className="space-y-1.5">
             {[...data.states].sort((a, b) => (a.change ?? 99) - (b.change ?? 99)).map((s) => (
-              <a key={s.state} href={`/sentiment/map?state=${s.state}&week=${data.week}`} className="flex items-center gap-2 rounded px-1.5 py-1 hover:bg-slate-50">
+              <a key={s.state} href={withBase(`/sentiment/map?state=${s.state}&week=${data.week}`)} className="flex items-center gap-2 rounded px-1.5 py-1 hover:bg-slate-50">
                 <span className="w-9 text-xs font-semibold text-slate-700">{s.state}</span>
                 <div className="flex-1 h-2 rounded bg-slate-100 overflow-hidden">
                   {!s.lowSample && <div className="h-full rounded" style={{ width: `${Math.max(3, Math.min(100, ((s.nps ?? 0) + 40) / 0.9))}%`, background: npsColor(s.nps) }} />}

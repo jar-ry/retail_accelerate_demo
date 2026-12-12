@@ -1,5 +1,5 @@
 -- ============================================================
--- Anko Global Planning — option (SKU) level range and productivity
+-- Baby Mart Global Planning — option (SKU) level range and productivity
 --
 -- Why this exists: the range rationalisation scenario is prompted as "rationalise
 -- the bottom 25% of TRAVEL SYSTEM SKUs", and the
@@ -80,10 +80,10 @@ WITH
 class_opts AS (
     SELECT
         h.RBU, h.DEPARTMENT, h.DEPARTMENT_CODE, h.CLASS, h.CLASS_CODE,
-        MAX(f.VALUE_PHP)::INT AS OPTION_COUNT,
+        MAX(f.METRIC_VALUE)::INT AS OPTION_COUNT,
         -- Share of the range that is newly ranged / being exited this year.
-        MAX(IFF(f.METRIC = 'OPTION_COUNT_NEW',        f.VALUE_PHP, NULL))::INT AS N_NEW,
-        MAX(IFF(f.METRIC = 'OPTION_COUNT_DESELECTED', f.VALUE_PHP, NULL))::INT AS N_DESEL
+        MAX(IFF(f.METRIC = 'OPTION_COUNT_NEW',        f.METRIC_VALUE, NULL))::INT AS N_NEW,
+        MAX(IFF(f.METRIC = 'OPTION_COUNT_DESELECTED', f.METRIC_VALUE, NULL))::INT AS N_DESEL
     FROM BABY_MART_DEMO.ANALYTICS.DIM_MERCH_HIERARCHY h
     JOIN BABY_MART_DEMO.ANALYTICS.FACT_MFP_PLAN f
       ON f.CLASS_CODE = h.CLASS_CODE
@@ -193,10 +193,10 @@ CREATE OR REPLACE TABLE BABY_MART_DEMO.ANALYTICS.FACT_OPTION_PERFORMANCE (
     PERIOD_NO     INT,
     HALF          VARCHAR(2),
     VERSION       VARCHAR(8),      -- FC
-    SLS_PHP       NUMBER(18,2),
+    SLS_AUD       NUMBER(18,2),
     SLS_UNITS     NUMBER(18,0),
     POS_GP_AMT    NUMBER(18,2),
-    STOCK_PHP     NUMBER(18,2),
+    STOCK_AUD     NUMBER(18,2),
     STOCK_UNITS   NUMBER(18,0)
 );
 
@@ -206,14 +206,14 @@ WITH
 class_totals AS (
     SELECT
         CLASS_CODE, CLASS, DEPARTMENT, RBU, FISCAL_YEAR, PERIOD_CODE, PERIOD_NO, HALF,
-        MAX(IFF(METRIC = 'SLS_PHP',    VALUE_PHP, NULL)) AS SLS_PHP,
-        MAX(IFF(METRIC = 'SLS_UNITS',  VALUE_PHP, NULL)) AS SLS_UNITS,
-        MAX(IFF(METRIC = 'POS_GP_AMT', VALUE_PHP, NULL)) AS POS_GP_AMT
+        MAX(IFF(METRIC = 'SLS_AUD',    METRIC_VALUE, NULL)) AS SLS_AUD,
+        MAX(IFF(METRIC = 'SLS_UNITS',  METRIC_VALUE, NULL)) AS SLS_UNITS,
+        MAX(IFF(METRIC = 'POS_GP_AMT', METRIC_VALUE, NULL)) AS POS_GP_AMT
     FROM BABY_MART_DEMO.ANALYTICS.FACT_MFP_PLAN
     WHERE PLAN_LEVEL  = 'CLASS'
       AND VERSION     = 'FC'
       AND FISCAL_YEAR = 'F27'
-      AND METRIC IN ('SLS_PHP', 'SLS_UNITS', 'POS_GP_AMT')
+      AND METRIC IN ('SLS_AUD', 'SLS_UNITS', 'POS_GP_AMT')
     GROUP BY 1,2,3,4,5,6,7,8
 ),
 -- Class stock control total, from the SAME weekly OTB fact the OTB pages read.
@@ -223,7 +223,7 @@ class_totals AS (
 -- rule that 13_planning_views.sql already documents for cover.
 class_stock AS (
     SELECT CLASS_CODE, PERIOD_CODE,
-           AVG(CLOSING_STOCK_PHP)   AS STOCK_PHP,
+           AVG(CLOSING_STOCK_AUD)   AS STOCK_AUD,
            AVG(CLOSING_STOCK_UNITS) AS STOCK_UNITS
     FROM BABY_MART_DEMO.ANALYTICS.FACT_OTB_POSITION
     WHERE FISCAL_YEAR = 'F27'
@@ -278,8 +278,8 @@ expanded AS (
     SELECT
         f.OPTION_ID, f.CLASS_CODE, f.CLASS, f.DEPARTMENT, f.RBU, f.OPTION_SEQ,
         ct.FISCAL_YEAR, ct.PERIOD_CODE, ct.PERIOD_NO, ct.HALF,
-        ct.SLS_PHP AS C_SLS, ct.SLS_UNITS AS C_UNITS, ct.POS_GP_AMT AS C_GP,
-        cs.STOCK_PHP AS C_STK_PHP, cs.STOCK_UNITS AS C_STK_UNITS,
+        ct.SLS_AUD AS C_SLS, ct.SLS_UNITS AS C_UNITS, ct.POS_GP_AMT AS C_GP,
+        cs.STOCK_AUD AS C_STK_AUD, cs.STOCK_UNITS AS C_STK_UNITS,
         f.W_SLS                                  AS W_SLS,
         f.W_SLS * f.F_UNITS                      AS W_UNITS,
         f.W_SLS * f.F_MARGIN                     AS W_GP,
@@ -292,7 +292,7 @@ expanded AS (
 -- Cumulative-share allocation, exactly as 17_planning_weekly.sql. The last
 -- option's cumulative share is 1.0, so the differenced series sums to the class
 -- control total with no residual. Rounding each option independently would leak
--- pesos and the option list would stop tying to the MFP page.
+-- dollars and the option list would stop tying to the MFP page.
 cum AS (
     SELECT
         e.*,
@@ -316,7 +316,7 @@ alloc AS (
         ROUND(C_SLS       * CW_SLS   / NULLIF(TW_SLS, 0),   2) AS CA_SLS,
         ROUND(C_UNITS     * CW_UNITS / NULLIF(TW_UNITS, 0),  0) AS CA_UNITS,
         ROUND(C_GP        * CW_GP    / NULLIF(TW_GP, 0),    2) AS CA_GP,
-        ROUND(C_STK_PHP   * CW_STK   / NULLIF(TW_STK, 0),   2) AS CA_STK_PHP,
+        ROUND(C_STK_AUD   * CW_STK   / NULLIF(TW_STK, 0),   2) AS CA_STK_AUD,
         ROUND(C_STK_UNITS * CW_STK   / NULLIF(TW_STK, 0),   0) AS CA_STK_UNITS
     FROM cum c
 )
@@ -324,17 +324,17 @@ SELECT
     OPTION_ID, CLASS_CODE, CLASS, DEPARTMENT, RBU,
     FISCAL_YEAR, PERIOD_CODE, PERIOD_NO, HALF,
     'FC' AS VERSION,
-    CA_SLS       - LAG(CA_SLS,       1, 0) OVER (PARTITION BY CLASS_CODE, PERIOD_CODE ORDER BY OPTION_SEQ) AS SLS_PHP,
+    CA_SLS       - LAG(CA_SLS,       1, 0) OVER (PARTITION BY CLASS_CODE, PERIOD_CODE ORDER BY OPTION_SEQ) AS SLS_AUD,
     CA_UNITS     - LAG(CA_UNITS,     1, 0) OVER (PARTITION BY CLASS_CODE, PERIOD_CODE ORDER BY OPTION_SEQ) AS SLS_UNITS,
     CA_GP        - LAG(CA_GP,        1, 0) OVER (PARTITION BY CLASS_CODE, PERIOD_CODE ORDER BY OPTION_SEQ) AS POS_GP_AMT,
-    CA_STK_PHP   - LAG(CA_STK_PHP,   1, 0) OVER (PARTITION BY CLASS_CODE, PERIOD_CODE ORDER BY OPTION_SEQ) AS STOCK_PHP,
+    CA_STK_AUD   - LAG(CA_STK_AUD,   1, 0) OVER (PARTITION BY CLASS_CODE, PERIOD_CODE ORDER BY OPTION_SEQ) AS STOCK_AUD,
     CA_STK_UNITS - LAG(CA_STK_UNITS, 1, 0) OVER (PARTITION BY CLASS_CODE, PERIOD_CODE ORDER BY OPTION_SEQ) AS STOCK_UNITS
 FROM alloc;
 
 
 -- ---------- 3. Productivity ranking ----------
 -- One row per option per half. HALF is carried rather than collapsed because the
--- goal-seek prompt is explicitly scoped ("another 500k of GP in H2"), so the
+-- goal-seek prompt is explicitly scoped ("another 15k of GP in H2"), so the
 -- ranking has to be answerable for one half at a time. A whole-year ranking
 -- would nominate options for deletion on the strength of trading that has
 -- already happened.
@@ -347,11 +347,11 @@ WITH agg AS (
         p.OPTION_ID, p.CLASS_CODE, p.CLASS, p.DEPARTMENT, p.RBU, p.HALF,
         o.OPTION_CODE, o.OPTION_DESC, o.OPTION_STATUS, o.SUPPLIER_NAME,
         o.COUNTRY_OF_ORIGIN,
-        SUM(p.SLS_PHP)      AS SLS_PHP,
+        SUM(p.SLS_AUD)      AS SLS_AUD,
         SUM(p.SLS_UNITS)    AS SLS_UNITS,
         SUM(p.POS_GP_AMT)   AS POS_GP_AMT,
         -- Stock is a balance, so AVERAGE across periods, never SUM.
-        AVG(p.STOCK_PHP)    AS STOCK_PHP,
+        AVG(p.STOCK_AUD)    AS STOCK_AUD,
         AVG(p.STOCK_UNITS)  AS STOCK_UNITS,
         COUNT(DISTINCT p.PERIOD_CODE) * 4 AS TRADING_WEEKS
     FROM BABY_MART_DEMO.ANALYTICS.FACT_OPTION_PERFORMANCE p
@@ -361,15 +361,15 @@ WITH agg AS (
 metrics AS (
     SELECT
         a.*,
-        ROUND(a.SLS_PHP    / NULLIF(a.SLS_UNITS, 0), 2)                        AS ASP_PHP,
-        ROUND(100.0 * a.POS_GP_AMT / NULLIF(a.SLS_PHP, 0), 2)                  AS GP_PCT,
+        ROUND(a.SLS_AUD    / NULLIF(a.SLS_UNITS, 0), 2)                        AS ASP_AUD,
+        ROUND(100.0 * a.POS_GP_AMT / NULLIF(a.SLS_AUD, 0), 2)                  AS GP_PCT,
         -- Rate of sale: units per trading week. The standard range-review unit.
         ROUND(a.SLS_UNITS  / NULLIF(a.TRADING_WEEKS, 0), 1)                    AS RATE_OF_SALE,
         -- THE productivity measure. Gross profit earned per week of range space.
         ROUND(a.POS_GP_AMT / NULLIF(a.TRADING_WEEKS, 0), 2)                    AS GP_PER_OPTION_WEEK,
         -- Sell-through against the stock held to support it.
         ROUND(100.0 * a.SLS_UNITS / NULLIF(a.SLS_UNITS + a.STOCK_UNITS, 0), 2) AS SELL_THROUGH_PCT,
-        ROUND(a.SLS_PHP    / NULLIF(a.STOCK_PHP, 0), 2)                        AS STOCK_TURN,
+        ROUND(a.SLS_AUD    / NULLIF(a.STOCK_AUD, 0), 2)                        AS STOCK_TURN,
         -- Weeks of cover this option is carrying.
         ROUND(a.STOCK_UNITS / NULLIF(a.SLS_UNITS / NULLIF(a.TRADING_WEEKS, 0), 0), 1) AS COVER_WEEKS
     FROM agg a
@@ -390,8 +390,8 @@ SELECT
     ROUND(100.0 * m.POS_GP_AMT
           / NULLIF(SUM(m.POS_GP_AMT) OVER (PARTITION BY m.CLASS_CODE, m.HALF), 0), 3)
         AS SHARE_OF_CLASS_GP_PCT,
-    ROUND(100.0 * m.SLS_PHP
-          / NULLIF(SUM(m.SLS_PHP) OVER (PARTITION BY m.CLASS_CODE, m.HALF), 0), 3)
+    ROUND(100.0 * m.SLS_AUD
+          / NULLIF(SUM(m.SLS_AUD) OVER (PARTITION BY m.CLASS_CODE, m.HALF), 0), 3)
         AS SHARE_OF_CLASS_SLS_PCT
 FROM metrics m;
 
@@ -403,7 +403,7 @@ FROM metrics m;
 CREATE OR REPLACE VIEW BABY_MART_DEMO.ANALYTICS.VW_OPTION_RECONCILIATION AS
 WITH opt AS (
     SELECT CLASS_CODE, PERIOD_CODE,
-           SUM(SLS_PHP)    AS SLS_PHP,
+           SUM(SLS_AUD)    AS SLS_AUD,
            SUM(SLS_UNITS)  AS SLS_UNITS,
            SUM(POS_GP_AMT) AS POS_GP_AMT
     FROM BABY_MART_DEMO.ANALYTICS.FACT_OPTION_PERFORMANCE
@@ -411,21 +411,21 @@ WITH opt AS (
 ),
 cls AS (
     SELECT CLASS_CODE, PERIOD_CODE,
-           MAX(IFF(METRIC = 'SLS_PHP',    VALUE_PHP, NULL)) AS SLS_PHP,
-           MAX(IFF(METRIC = 'SLS_UNITS',  VALUE_PHP, NULL)) AS SLS_UNITS,
-           MAX(IFF(METRIC = 'POS_GP_AMT', VALUE_PHP, NULL)) AS POS_GP_AMT
+           MAX(IFF(METRIC = 'SLS_AUD',    METRIC_VALUE, NULL)) AS SLS_AUD,
+           MAX(IFF(METRIC = 'SLS_UNITS',  METRIC_VALUE, NULL)) AS SLS_UNITS,
+           MAX(IFF(METRIC = 'POS_GP_AMT', METRIC_VALUE, NULL)) AS POS_GP_AMT
     FROM BABY_MART_DEMO.ANALYTICS.FACT_MFP_PLAN
     WHERE PLAN_LEVEL = 'CLASS' AND VERSION = 'FC' AND FISCAL_YEAR = 'F27'
-      AND METRIC IN ('SLS_PHP', 'SLS_UNITS', 'POS_GP_AMT')
+      AND METRIC IN ('SLS_AUD', 'SLS_UNITS', 'POS_GP_AMT')
     GROUP BY 1, 2
 )
 SELECT
     o.CLASS_CODE, o.PERIOD_CODE,
-    o.SLS_PHP    - c.SLS_PHP    AS SLS_DIFF,
+    o.SLS_AUD    - c.SLS_AUD    AS SLS_DIFF,
     o.SLS_UNITS  - c.SLS_UNITS  AS UNITS_DIFF,
     o.POS_GP_AMT - c.POS_GP_AMT AS GP_DIFF
 FROM opt o
 JOIN cls c ON c.CLASS_CODE = o.CLASS_CODE AND c.PERIOD_CODE = o.PERIOD_CODE
-WHERE o.SLS_PHP    <> c.SLS_PHP
+WHERE o.SLS_AUD    <> c.SLS_AUD
    OR o.SLS_UNITS  <> c.SLS_UNITS
    OR o.POS_GP_AMT <> c.POS_GP_AMT;

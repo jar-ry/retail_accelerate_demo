@@ -1,5 +1,5 @@
 -- ============================================================
--- Anko Global Planning — Merchandise Financial Plan (MFP) fact
+-- Baby Mart Global Planning — Merchandise Financial Plan (MFP) fact
 --
 -- Scenario 1: AI-Enabled Merchandise Financial Planning. This is the single
 -- fact behind the /planning/mfp pages and the MFP half of the Cortex Agent's
@@ -53,16 +53,14 @@ CREATE OR REPLACE TABLE BABY_MART_DEMO.ANALYTICS.FACT_MFP_PLAN (
     VERSION          VARCHAR(6),
     METRIC           VARCHAR(30),
     METRIC_TYPE      VARCHAR(10),    -- CURRENCY | UNITS | PERCENT | COUNT
-    VALUE_PHP        NUMBER(18,2),
-    VALUE_AUD        NUMBER(18,2)    -- = VALUE_PHP for non-CURRENCY metrics
+    METRIC_VALUE        NUMBER(18,2)    -- AUD for CURRENCY metrics; units, counts or % otherwise
 );
 
 INSERT INTO BABY_MART_DEMO.ANALYTICS.FACT_MFP_PLAN
 WITH
 -- ---------- 1. Monthly grain (MFP plans by period, not week) ----------
 periods AS (
-    SELECT DISTINCT FISCAL_YEAR, PERIOD_CODE, PERIOD_NO, HALF, PERIOD_TYPE,
-           FX_RATE_PHP_AUD
+    SELECT DISTINCT FISCAL_YEAR, PERIOD_CODE, PERIOD_NO, HALF, PERIOD_TYPE
     FROM BABY_MART_DEMO.ANALYTICS.DIM_FISCAL_PERIOD
 ),
 versions AS (
@@ -70,16 +68,29 @@ versions AS (
 ),
 
 -- ---------- 2. Per-class stable characteristics ----------
+-- Real POS selling price per class. POS calls the four accessory classes
+-- "Accessories" under each category; the plan prefixes them with the
+-- department (10_planning_dimensions.sql). An inner join, so a class with no
+-- POS match fails loudly as a missing class rather than as a NULL price.
+pos_asp AS (
+    SELECT UPPER(p.CATEGORY)                                       AS DEPARTMENT,
+           UPPER(REPLACE(REPLACE(p.CLASS, '(', ''), ')', ''))      AS POS_CLASS,
+           SUM(f.NET_REVENUE) / NULLIF(SUM(f.QUANTITY), 0)         AS POS_ASP
+    FROM BABY_MART_DEMO.CURATED.FACT_TRANSACTION_LINES f
+    JOIN BABY_MART_DEMO.CURATED.DIM_PRODUCT p ON p.PRODUCT_KEY = f.PRODUCT_KEY
+    GROUP BY 1, 2
+),
 -- Independent pseudo-random streams from the same stable key by salting the
 -- HASH with a purpose string.
 class_profile AS (
     SELECT
         h.RBU, h.DEPARTMENT, h.DEPARTMENT_CODE, h.CLASS, h.CLASS_CODE,
         h.LFL_STRATEGY,
-        -- LY monthly sales run rate, PHP 6M - 34M
-        6000000 + (ABS(HASH(h.CLASS_CODE, 'sales')) % 28000001)        AS LY_MONTHLY_PHP,
-        -- Average selling price, PHP 180 - 1,180
-        180 + (ABS(HASH(h.CLASS_CODE, 'asp')) % 1001)                  AS BASE_ASP_PHP,
+        -- LY monthly sales run rate, about A$166K - 942K
+        ROUND((6000000 + (ABS(HASH(h.CLASS_CODE, 'sales')) % 28000001)) / 36.1, 0) AS LY_MONTHLY_AUD,
+        -- Average selling price: the class's real POS price, so plan units
+        -- read like the tills (a travel system sells for about A$1,400).
+        ROUND(pa.POS_ASP, 2)                                           AS BASE_ASP_AUD,
         -- First margin 38.0% - 53.9%
         38.0 + (ABS(HASH(h.CLASS_CODE, 'margin')) % 160) / 10.0        AS BASE_FIRST_MARGIN,
         -- Markdown / shrink drag between first margin and realised POS margin
@@ -87,6 +98,9 @@ class_profile AS (
         -- Option count 40 - 139
         40 + (ABS(HASH(h.CLASS_CODE, 'opt')) % 100)                    AS BASE_OPTIONS
     FROM BABY_MART_DEMO.ANALYTICS.DIM_MERCH_HIERARCHY h
+    JOIN pos_asp pa
+      ON pa.DEPARTMENT = h.DEPARTMENT
+     AND (pa.POS_CLASS = h.CLASS OR (pa.POS_CLASS = 'ACCESSORIES' AND h.CLASS LIKE '%ACCESSORIES'))
 ),
 
 -- ---------- 3. Seeded storylines ----------
@@ -137,12 +151,12 @@ class_version AS (
         p.FISCAL_YEAR, p.PERIOD_CODE, p.PERIOD_NO, p.HALF, p.PERIOD_TYPE,
         v.VERSION,
 
-        -- Sales PHP -------------------------------------------------------
+        -- Sales ($) -------------------------------------------------------
         -- LY   : run rate x seasonality x small stable period noise
         -- BUD  : LY grown per the like-for-like strategy (G grows, D declines)
         -- MRCH : budget with a small merchandising re-cut
         -- FC   : merchandise plan moved by the seeded storyline
-        (s.LY_MONTHLY_PHP
+        (s.LY_MONTHLY_AUD
           * sn.SEASON_FACTOR
           * (1 + (ABS(HASH(s.CLASS_CODE, p.PERIOD_CODE, 'noise')) % 121 - 60) / 1000.0)
           * IFF(p.FISCAL_YEAR = 'F27', 1.045, 1.0)   -- F27 sits above F26 overall
@@ -161,11 +175,11 @@ class_version AS (
                                      + (ABS(HASH(s.CLASS_CODE, 'mrch')) % 31 - 15) / 1000.0
                                      + s.FC_SALES_VAR
             END
-        ) AS SLS_PHP,
+        ) AS SLS_AUD,
 
-        s.BASE_ASP_PHP
+        s.BASE_ASP_AUD
           * (1 + (ABS(HASH(s.CLASS_CODE, v.VERSION, 'aspv')) % 61 - 20) / 1000.0)
-          AS ASP_PHP,
+          AS ASP_AUD,
 
         -- Margin rates ----------------------------------------------------
         -- Margin rates ----------------------------------------------------
@@ -188,8 +202,7 @@ class_version AS (
                 (ABS(HASH(s.CLASS_CODE, 'mdvar')) % 161 - 110) / 100.0, 0.0)
           AS MD_DRAG_PP,
 
-        s.BASE_OPTIONS AS BASE_OPTIONS,
-        p.FX_RATE_PHP_AUD AS FX
+        s.BASE_OPTIONS AS BASE_OPTIONS
     FROM storyline s
     CROSS JOIN periods p
     CROSS JOIN versions v
@@ -200,16 +213,16 @@ class_version AS (
 class_additive AS (
     SELECT
         RBU, DEPARTMENT, DEPARTMENT_CODE, CLASS, CLASS_CODE, LFL_STRATEGY,
-        FISCAL_YEAR, PERIOD_CODE, PERIOD_NO, HALF, PERIOD_TYPE, VERSION, FX,
-        ROUND(SLS_PHP, 0)                                        AS SLS_PHP,
-        ROUND(SLS_PHP * 0.955, 0)                                AS NET_SLS,
-        GREATEST(1, ROUND(SLS_PHP / NULLIF(ASP_PHP, 0), 0))      AS SLS_UNITS,
-        ROUND(SLS_PHP * (FIRST_MARGIN_PCT - MD_DRAG_PP) / 100.0, 0) AS POS_GP_AMT,
-        ROUND(SLS_PHP * FIRST_MARGIN_PCT / 100.0, 0)             AS FIRST_MARGIN_AMT,
+        FISCAL_YEAR, PERIOD_CODE, PERIOD_NO, HALF, PERIOD_TYPE, VERSION,
+        ROUND(SLS_AUD, 0)                                        AS SLS_AUD,
+        ROUND(SLS_AUD * 0.955, 0)                                AS NET_SLS,
+        GREATEST(1, ROUND(SLS_AUD / NULLIF(ASP_AUD, 0), 0))      AS SLS_UNITS,
+        ROUND(SLS_AUD * (FIRST_MARGIN_PCT - MD_DRAG_PP) / 100.0, 0) AS POS_GP_AMT,
+        ROUND(SLS_AUD * FIRST_MARGIN_PCT / 100.0, 0)             AS FIRST_MARGIN_AMT,
         -- Full price vs promotional split: G classes trade at full price more.
-        ROUND(SLS_PHP * IFF(LFL_STRATEGY = 'G', 0.72, 0.58), 0)  AS FP_PHP,
-        GREATEST(1, ROUND(SLS_PHP * IFF(LFL_STRATEGY = 'G', 0.72, 0.58)
-                          / NULLIF(ASP_PHP * 1.08, 0), 0))       AS FP_UNITS,
+        ROUND(SLS_AUD * IFF(LFL_STRATEGY = 'G', 0.72, 0.58), 0)  AS FP_AUD,
+        GREATEST(1, ROUND(SLS_AUD * IFF(LFL_STRATEGY = 'G', 0.72, 0.58)
+                          / NULLIF(ASP_AUD * 1.08, 0), 0))       AS FP_UNITS,
         -- Option counts only carry on the plan versions; LY reports actuals.
         BASE_OPTIONS                                             AS OPT_TOTAL,
         ROUND(BASE_OPTIONS * (0.25 + (ABS(HASH(CLASS_CODE, 'new')) % 110) / 1000.0), 0) AS OPT_NEW,
@@ -236,13 +249,12 @@ rolled AS (
         -- the grid can still colour a department row.
         MODE(LFL_STRATEGY)                                AS LFL_STRATEGY,
         FISCAL_YEAR, PERIOD_CODE, PERIOD_NO, HALF, PERIOD_TYPE, VERSION,
-        MAX(FX)                                           AS FX,
-        SUM(SLS_PHP)                                      AS SLS_PHP,
+        SUM(SLS_AUD)                                      AS SLS_AUD,
         SUM(NET_SLS)                                      AS NET_SLS,
         SUM(SLS_UNITS)                                    AS SLS_UNITS,
         SUM(POS_GP_AMT)                                   AS POS_GP_AMT,
         SUM(FIRST_MARGIN_AMT)                             AS FIRST_MARGIN_AMT,
-        SUM(FP_PHP)                                       AS FP_PHP,
+        SUM(FP_AUD)                                       AS FP_AUD,
         SUM(FP_UNITS)                                     AS FP_UNITS,
         SUM(OPT_TOTAL)                                    AS OPT_TOTAL,
         SUM(OPT_NEW)                                      AS OPT_NEW,
@@ -266,11 +278,11 @@ rolled AS (
 -- documented in 09_battlecard_procedure.sql).
 metric_list AS (
     SELECT * FROM VALUES
-        ('SLS_PHP',                  'CURRENCY'),
+        ('SLS_AUD',                  'CURRENCY'),
         ('NET_SLS',                  'CURRENCY'),
         ('SLS_UNITS',                'UNITS'),
         ('POS_GP_AMT',               'CURRENCY'),
-        ('FP_PHP',                   'CURRENCY'),
+        ('FP_AUD',                   'CURRENCY'),
         ('FP_UNITS',                 'UNITS'),
         ('OPTION_COUNT_TOTAL',       'COUNT'),
         ('OPTION_COUNT_NEW',         'COUNT'),
@@ -287,21 +299,21 @@ long AS (
         m.METRIC,
         m.METRIC_TYPE,
         CASE m.METRIC
-            WHEN 'SLS_PHP'                 THEN r.SLS_PHP
+            WHEN 'SLS_AUD'                 THEN r.SLS_AUD
             WHEN 'NET_SLS'                 THEN r.NET_SLS
             WHEN 'SLS_UNITS'               THEN r.SLS_UNITS
             WHEN 'POS_GP_AMT'              THEN r.POS_GP_AMT
-            WHEN 'FP_PHP'                  THEN r.FP_PHP
+            WHEN 'FP_AUD'                  THEN r.FP_AUD
             WHEN 'FP_UNITS'                THEN r.FP_UNITS
             WHEN 'OPTION_COUNT_TOTAL'      THEN r.OPT_TOTAL
             WHEN 'OPTION_COUNT_NEW'        THEN r.OPT_NEW
             WHEN 'OPTION_COUNT_ONGOING'    THEN r.OPT_TOTAL - r.OPT_NEW
             WHEN 'OPTION_COUNT_DESELECTED' THEN r.OPT_DESELECTED
             -- Derived ratios
-            WHEN 'SLS_ASP'          THEN ROUND(r.SLS_PHP / NULLIF(r.SLS_UNITS, 0), 2)
-            WHEN 'POS_GP_PCT'       THEN ROUND(100.0 * r.POS_GP_AMT / NULLIF(r.SLS_PHP, 0), 2)
-            WHEN 'FIRST_MARGIN_PCT' THEN ROUND(100.0 * r.FIRST_MARGIN_AMT / NULLIF(r.SLS_PHP, 0), 2)
-        END AS VALUE_PHP
+            WHEN 'SLS_ASP'          THEN ROUND(r.SLS_AUD / NULLIF(r.SLS_UNITS, 0), 2)
+            WHEN 'POS_GP_PCT'       THEN ROUND(100.0 * r.POS_GP_AMT / NULLIF(r.SLS_AUD, 0), 2)
+            WHEN 'FIRST_MARGIN_PCT' THEN ROUND(100.0 * r.FIRST_MARGIN_AMT / NULLIF(r.SLS_AUD, 0), 2)
+        END AS METRIC_VALUE
     FROM rolled r
     CROSS JOIN metric_list m
 )
@@ -309,9 +321,5 @@ SELECT
     RBU, DEPARTMENT, DEPARTMENT_CODE, CLASS, CLASS_CODE, PLAN_LEVEL,
     LFL_STRATEGY, FISCAL_YEAR, PERIOD_CODE, PERIOD_NO, HALF, PERIOD_TYPE,
     VERSION, METRIC, METRIC_TYPE,
-    VALUE_PHP,
-    -- Only CURRENCY metrics convert. Units, counts and percentages are
-    -- currency-invariant, so they carry the same value in both columns and the
-    -- app can toggle currency without a per-metric special case.
-    IFF(METRIC_TYPE = 'CURRENCY', ROUND(VALUE_PHP / FX, 2), VALUE_PHP) AS VALUE_AUD
+    METRIC_VALUE
 FROM long;

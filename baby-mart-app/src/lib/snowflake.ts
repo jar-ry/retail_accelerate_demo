@@ -9,8 +9,8 @@ interface SnowflakeRow {
 
 // ─── Target namespace ─────────────────────────────────────────────────────────
 // The demo was originally built against a dedicated BABY_MART_DEMO database with
-// CURATED / ANALYTICS / AI schemas. Some accounts (e.g. Snowhouse) don't allow
-// creating a database, so the same objects live in schemas inside an existing
+// CURATED / ANALYTICS / AI schemas. Some accounts don't allow creating a
+// database, so the same objects can live in schemas inside an existing
 // database instead.
 //
 // Rather than rewriting the ~150 fully-qualified table references scattered
@@ -22,26 +22,27 @@ interface SnowflakeRow {
 // deploy machine never reaches the running service. Per-account overrides go in
 // app.yml under environment_variables.
 //
-//   Canonical demo account (SFSEAPAC-JCHEN_AWS1): the defaults below.
-//   Snowhouse override:  BABY_MART_DATABASE=TEMP,
-//                        BABY_MART_SCHEMA_CURATED=JARCHEN_CURATED,
-//                        BABY_MART_SCHEMA_ANALYTICS=JARCHEN_ANALYTICS,
-//                        BABY_MART_SCHEMA_AI=JARCHEN_AI,
-//                        HOP_SCHEMA=TEMP.JARCHEN_HEAD_OF_PLANNING (see hop/schema.ts),
-//                        SNOWFLAKE_WAREHOUSE=MNEGLAY_XS
+//   Default: the BABY_MART_DEMO database and the schemas below.
+//   Override, for example: BABY_MART_DATABASE=SHARED_DB,
+//                        BABY_MART_SCHEMA_CURATED=BM_CURATED,
+//                        BABY_MART_SCHEMA_ANALYTICS=BM_ANALYTICS,
+//                        BABY_MART_SCHEMA_AI=BM_AI,
+//                        SNOWFLAKE_WAREHOUSE=MY_WH
 export const DB = process.env.BABY_MART_DATABASE || "BABY_MART_DEMO";
 export const SCHEMA_CURATED = process.env.BABY_MART_SCHEMA_CURATED || "CURATED";
 export const SCHEMA_ANALYTICS = process.env.BABY_MART_SCHEMA_ANALYTICS || "ANALYTICS";
 export const SCHEMA_AI = process.env.BABY_MART_SCHEMA_AI || "AI";
 const WAREHOUSE = process.env.SNOWFLAKE_WAREHOUSE || "DEMO_ANALYTICS_WH";
+// The database name the SQL in the routes is written against.
+const SOURCE_DB = "BABY_MART_DEMO";
 
 const NAMESPACE_MAP: Array<[RegExp, string]> = [
   // Fully-qualified table references.
-  [/\bBABY_MART_DEMO\.CURATED\./gi, `${DB}.${SCHEMA_CURATED}.`],
-  [/\bBABY_MART_DEMO\.ANALYTICS\./gi, `${DB}.${SCHEMA_ANALYTICS}.`],
-  [/\bBABY_MART_DEMO\.AI\./gi, `${DB}.${SCHEMA_AI}.`],
+  [new RegExp(`\\b${SOURCE_DB}\\.CURATED\\.`, "gi"), `${DB}.${SCHEMA_CURATED}.`],
+  [new RegExp(`\\b${SOURCE_DB}\\.ANALYTICS\\.`, "gi"), `${DB}.${SCHEMA_ANALYTICS}.`],
+  [new RegExp(`\\b${SOURCE_DB}\\.AI\\.`, "gi"), `${DB}.${SCHEMA_AI}.`],
   // Session context statements (some routes set context explicitly).
-  [/\bUSE\s+DATABASE\s+BABY_MART_DEMO\b/gi, `USE DATABASE ${DB}`],
+  [new RegExp(`\\bUSE\\s+DATABASE\\s+${SOURCE_DB}\\b`, "gi"), `USE DATABASE ${DB}`],
   [/\bUSE\s+SCHEMA\s+CURATED\b/gi, `USE SCHEMA ${DB}.${SCHEMA_CURATED}`],
   [/\bUSE\s+SCHEMA\s+ANALYTICS\b/gi, `USE SCHEMA ${DB}.${SCHEMA_ANALYTICS}`],
   [/\bUSE\s+SCHEMA\s+AI\b/gi, `USE SCHEMA ${DB}.${SCHEMA_AI}`],
@@ -67,37 +68,46 @@ export function remapNamespace(sql: string): string {
 }
 
 /**
- * Host + OAuth token for calling Snowflake REST APIs from inside the container.
- * Returns null during local development, where no SPCS token is mounted and
- * callers should fall back to the SQL driver.
+ * Host + token for calling Snowflake REST APIs (the Cortex Agents run API).
+ * Inside the container: the SPCS OAuth token. Running locally: a programmatic
+ * access token in SNOWFLAKE_TOKEN, if set, against the account's host. Returns
+ * null otherwise, and callers fall back to the SQL driver.
  */
-export function getSpcsRestAuth(): { host: string; token: string } | null {
-  if (!existsSync(SPCS_TOKEN_PATH)) return null;
-  const host = process.env.SNOWFLAKE_HOST;
-  if (!host) return null;
-  return { host, token: readFileSync(SPCS_TOKEN_PATH, "utf-8").trim() };
+export function getSpcsRestAuth(): { host: string; token: string; tokenType: string } | null {
+  if (existsSync(SPCS_TOKEN_PATH)) {
+    const host = process.env.SNOWFLAKE_HOST;
+    if (!host) return null;
+    return { host, token: readFileSync(SPCS_TOKEN_PATH, "utf-8").trim(), tokenType: "OAUTH" };
+  }
+  const pat = process.env.SNOWFLAKE_TOKEN?.trim();
+  const account = process.env.SNOWFLAKE_ACCOUNT?.trim();
+  if (!pat || !account) return null;
+  const host = process.env.SNOWFLAKE_HOST?.trim() || `${account.toLowerCase().replace(/_/g, "-")}.snowflakecomputing.com`;
+  return { host, token: pat, tokenType: "PROGRAMMATIC_ACCESS_TOKEN" };
 }
 
+// pack:only category
 /** Fully-qualified name of the Cortex Agent backing the chat page.
  *  Kept as the default export for the category persona. */
 export const AGENT_FQN = `${DB}.${SCHEMA_AI}.${
   process.env.BABY_MART_AGENT || "CATEGORY_MANAGER_AGENT"
 }`;
+// pack:end
 
 /** The agents this app can talk to, keyed by the id the chat page sends.
  *
- *  Two agents rather than one because they answer questions about different
- *  businesses over different data: the category agent reads Baby Mart baby-goods
- *  sell-through, the merch agent reads the merchandise plan. A single
- *  agent holding both semantic views would happily answer a merchandise
- *  planner's question from nappy sell-through, which is worse than having no
- *  agent at all. */
+ *  One agent per job, each with its own data and instructions: an agent that
+ *  holds every semantic view will happily answer one job's question from
+ *  another job's data, which is worse than having no agent at all. */
 export const AGENTS = {
+  // pack:only category
   category: {
     id: "category",
     label: "Category Intelligence Agent",
     fqn: AGENT_FQN,
   },
+  // pack:end
+  // pack:only planning
   merch: {
     id: "merch",
     label: "Merch Planning Agent",
@@ -105,6 +115,8 @@ export const AGENTS = {
       process.env.BABY_MART_AGENT_MERCH || "MERCH_PLANNING_AGENT"
     }`,
   },
+  // pack:end
+  // pack:only campaign
   // The campaign persona's two agents live with its data in the campaign schema
   // (agent/deploy_campaign_agents.sql). Same rule as above: a builder that could
   // also answer investigations would blur the two jobs' instructions.
@@ -113,11 +125,15 @@ export const AGENTS = {
     label: "Campaign Builder",
     fqn: `${process.env.CAMPAIGN_SCHEMA?.trim() || `${DB}.CAMPAIGN`}.CAMPAIGN_BUILDER_AGENT`,
   },
+  // pack:end
+  // pack:only campaign
   campaignInvestigator: {
     id: "campaignInvestigator",
     label: "Campaign Investigator",
     fqn: `${process.env.CAMPAIGN_SCHEMA?.trim() || `${DB}.CAMPAIGN`}.CAMPAIGN_INVESTIGATOR_AGENT`,
   },
+  // pack:end
+  // pack:only planning
   // Global Planning's investigator and scenario builder (agent/deploy_plan_agents.sql),
   // beside the merch agent in the AI schema.
   planInvestigator: {
@@ -125,11 +141,15 @@ export const AGENTS = {
     label: "Plan Investigator",
     fqn: `${DB}.${SCHEMA_AI}.PLAN_INVESTIGATOR_AGENT`,
   },
+  // pack:end
+  // pack:only planning
   planBuilder: {
     id: "planBuilder",
     label: "Scenario Builder",
     fqn: `${DB}.${SCHEMA_AI}.PLAN_BUILDER_AGENT`,
   },
+  // pack:end
+  // pack:only hop
   // Head of Planning's investigator lives with its data (agent/deploy_hop_agents.sql),
   // resolved the way src/lib/hop/schema.ts resolves the schema.
   hopInvestigator: {
@@ -137,6 +157,8 @@ export const AGENTS = {
     label: "Planning Investigator",
     fqn: `${process.env.HOP_SCHEMA?.trim() || `${DB}.HEAD_OF_PLANNING`}.HOP_INVESTIGATOR_AGENT`,
   },
+  // pack:end
+  // pack:only hop
   // Head of Planning's sandbox builder (agent/deploy_hop_agents.sql): costed
   // store plan what-ifs as a DRAFT proposal a planner opens as a sandbox.
   hopSandbox: {
@@ -144,6 +166,8 @@ export const AGENTS = {
     label: "Sandbox Builder",
     fqn: `${process.env.HOP_SCHEMA?.trim() || `${DB}.HEAD_OF_PLANNING`}.HOP_SANDBOX_AGENT`,
   },
+  // pack:end
+  // pack:only category
   // The Category Manager's brand investigator (agent/deploy_brand_agents.sql),
   // beside the category agent in the AI schema. Separate from it for the same
   // reason: an investigator's playbook would blur the text-to-SQL agent's job.
@@ -154,6 +178,8 @@ export const AGENTS = {
     label: "Brand Investigator",
     fqn: `${DB}.${SCHEMA_AI}.BRAND_INVESTIGATOR_AGENT`,
   },
+  // pack:end
+  // pack:only supply
   // Supply Chain's stockout recovery builder (agent/deploy_supply_agents.sql).
   // It writes DRAFT plans only; a planner approves on /replenishment/recovery.
   supplyRecovery: {
@@ -161,6 +187,8 @@ export const AGENTS = {
     label: "Stockout Recovery",
     fqn: `${DB}.${SCHEMA_AI}.SUPPLY_RECOVERY_AGENT`,
   },
+  // pack:end
+  // pack:only supply
   // Supply Chain's supplier DIFOT investigator (agent/deploy_supply_agents.sql):
   // what drives a supplier's miss and whether it is the supplier's or ours.
   supplierDifot: {
@@ -168,6 +196,8 @@ export const AGENTS = {
     label: "DIFOT Investigator",
     fqn: `${DB}.${SCHEMA_AI}.SUPPLIER_DIFOT_AGENT`,
   },
+  // pack:end
+  // pack:only category
   // Category Manager's negotiation brief builder (agent/deploy_brand_agents.sql):
   // sized asks for a supplier meeting, as a DRAFT a category manager approves.
   negotiationBrief: {
@@ -175,6 +205,8 @@ export const AGENTS = {
     label: "Negotiation Brief",
     fqn: `${DB}.${SCHEMA_AI}.NEGOTIATION_BRIEF_AGENT`,
   },
+  // pack:end
+  // pack:only nps
   // The NPS analyst's investigator lives with its data in the sentiment schema
   // (agent/deploy_sentiment_agents.sql), resolved the way
   // src/lib/sentiment/schema.ts resolves the schema.
@@ -183,7 +215,9 @@ export const AGENTS = {
     label: "NPS Investigator",
     fqn: `${process.env.SENTIMENT_SCHEMA?.trim() || `${DB}.SENTIMENT`}.NPS_INVESTIGATOR_AGENT`,
   },
-  // The Category Manager's Ontology compare page (agent/deploy_ontology_compare_agents.sql):
+  // pack:end
+  // pack:only context
+  // The Agent Context compare page (agent/deploy_ontology_compare_agents.sql):
   // one agent three times over the same plain semantic view, with no context, the
   // Business Ontology, or the ontology plus Cortex Sense.
   cmpSv: {
@@ -201,16 +235,17 @@ export const AGENTS = {
     label: "Semantic view + ontology + Cortex Sense",
     fqn: `${DB}.${SCHEMA_AI}.CM_COMPARE_SENSE_AGENT`,
   },
+  // pack:end
 } as const;
 
 export type AgentId = keyof typeof AGENTS;
 
-/** Resolve an agent id to its FQN, defaulting to the category agent so an older
- *  client that sends no id keeps working. Own keys only: `"constructor" in AGENTS`
- *  is true. */
+/** Resolve an agent id to its FQN, defaulting to the app's first agent so an
+ *  older client that sends no id keeps working. Own keys only:
+ *  `"constructor" in AGENTS` is true. */
 export function resolveAgentFqn(id: string | null | undefined): string {
   if (id && Object.hasOwn(AGENTS, id)) return AGENTS[id as AgentId].fqn;
-  return AGENT_FQN;
+  return Object.values(AGENTS)[0].fqn;
 }
 
 function getConnectionOptions(): snowflake.ConnectionOptions {
@@ -235,19 +270,28 @@ function getConnectionOptions(): snowflake.ConnectionOptions {
   if (!account) {
     throw new Error(
       "SNOWFLAKE_ACCOUNT is not set. For local development, export SNOWFLAKE_ACCOUNT " +
-        "(e.g. SFSEAPAC-JCHEN_AWS1) plus any namespace overrides. Inside Snowflake " +
+        "(your account identifier, e.g. MYORG-MYACCOUNT) plus any namespace overrides. Inside Snowflake " +
         "App Runtime this is provided automatically.",
     );
   }
 
+  // Local development. Sign-in, in order: a programmatic access token
+  // (SNOWFLAKE_TOKEN, sent as the password, which Snowflake accepts and this
+  // driver version has no separate authenticator for), a password
+  // (SNOWFLAKE_PASSWORD), else the browser (SSO).
+  const pat = process.env.SNOWFLAKE_TOKEN?.trim();
+  const password = pat || process.env.SNOWFLAKE_PASSWORD;
+  const auth = password
+    ? { authenticator: "SNOWFLAKE", username: process.env.SNOWFLAKE_USER, password }
+    : { authenticator: "EXTERNALBROWSER", ...(process.env.SNOWFLAKE_USER ? { username: process.env.SNOWFLAKE_USER } : {}) };
   return {
     account,
-    authenticator: "EXTERNALBROWSER",
+    ...auth,
     database: DB,
     schema: SCHEMA_ANALYTICS,
     warehouse: WAREHOUSE,
     // Optional, and only used for local development. Accounts reached through a
-    // non-default hostname (e.g. Snowhouse) need an explicit host, and accounts
+    // non-default hostname need an explicit host, and accounts
     // whose default role cannot see the demo namespace need an explicit role.
     // Omitted rather than defaulted so the canonical account is unaffected.
     ...(process.env.SNOWFLAKE_HOST ? { host: process.env.SNOWFLAKE_HOST } : {}),

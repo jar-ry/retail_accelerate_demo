@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, ChevronsRight, Mic, MousePointerClick, Presentation, X } from "lucide-react";
 import { useDemoMode } from "@/lib/demo/demo-mode";
 import { stepForPath, stepHref, trackById, type DemoPersona } from "@/lib/demo/tracks";
+import { withBase } from "@/lib/sample/config";
 
 // ─── Presenter guide: the talk track beside the page, in demo mode ───────────
 //
@@ -14,7 +15,7 @@ import { stepForPath, stepHref, trackById, type DemoPersona } from "@/lib/demo/t
 // there it floats as a card above the bottom edge instead, clear of the agent
 // pages' input bars, and collapses to a pill. The step follows the page: open a
 // page that is in the track and the guide jumps to its step, so a presenter who
-// clicks the app's own links (Investigate, Build a recovery plan) never has to
+// clicks the app's own links (an Investigate button, say) never has to
 // touch Next.
 
 export function DemoGuide({ persona }: { persona: DemoPersona }) {
@@ -46,7 +47,7 @@ export function DemoGuide({ persona }: { persona: DemoPersona }) {
   const go = (n: number) => {
     leaving.current = true;
     demo.goTo(n);
-    window.location.href = stepHref(track, track.steps[n]);
+    window.location.href = withBase(stepHref(track, track.steps[n]));
   };
 
   if (demo.collapsed) {
@@ -127,7 +128,7 @@ export function DemoGuide({ persona }: { persona: DemoPersona }) {
           className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-40">
           <ArrowLeft className="w-3.5 h-3.5" /> Back
         </button>
-        <a href={`/demo?persona=${track.id}`} className="inline-flex items-center gap-1 text-[11px] text-slate-500 hover:text-slate-700">
+        <a href={withBase(`/demo?persona=${track.id}`)} className="inline-flex items-center gap-1 text-[11px] text-slate-500 hover:text-slate-700">
           <BookOpen className="w-3.5 h-3.5" /> Talk tracks
         </a>
         {!last ? (
@@ -137,7 +138,7 @@ export function DemoGuide({ persona }: { persona: DemoPersona }) {
             Next <ArrowRight className="w-3.5 h-3.5" />
           </button>
         ) : (
-          <a href={`/demo?persona=${track.id}`}
+          <a href={withBase(`/demo?persona=${track.id}`)}
             className="ml-auto inline-flex items-center gap-1 rounded-md bg-emerald-700 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-emerald-800">
             Finish <ArrowRight className="w-3.5 h-3.5" />
           </a>

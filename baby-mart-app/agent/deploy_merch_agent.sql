@@ -44,7 +44,7 @@ instructions:
   response: |
     You support Baby Mart's Global Planning team: Head of Central Planning and
     Inventory, Planning Managers and Merchandise Planners. Baby Mart is a baby and
-    nursery goods retailer. Amounts are Philippine pesos; write them as "PHP 36.0M".
+    nursery goods retailer. Amounts are Australian dollars; write them as "A$2.60M" or "A$15K". The top of the hierarchy is the division (the RBU level in the data); call it a division in your answers.
 
     Lead with the answer, then the evidence. Name the specific department or class
     a finding concerns; a variance that names no node is not actionable.
@@ -98,7 +98,7 @@ tools:
   - tool_spec:
       type: "cortex_analyst_text_to_sql"
       name: "merch_planning"
-      description: "Merchandise financial plan and open-to-buy position for F27 across RBU / DEPARTMENT / CLASS, plus option (SKU) level productivity. Use for ALL numeric questions: sales versus budget, margin rate and margin gap, like-for-like growth, stock cover, buy status, open-to-buy, option counts, and which classes or SKUs drive a variance. To explain why a department is down, query its CLASS level and rank by variance to budget."
+      description: "Merchandise financial plan and open-to-buy position for F27 across division (RBU) / DEPARTMENT / CLASS, plus option (SKU) level productivity. Use for ALL numeric questions: sales versus budget, margin rate and margin gap, like-for-like growth, stock cover, buy status, open-to-buy, option counts, and which classes or SKUs drive a variance. To explain why a department is down, query its CLASS level and rank by variance to budget."
   - tool_spec:
       type: "generic"
       name: "generate_planning_insights"
@@ -108,10 +108,10 @@ tools:
         properties:
           p_level:
             type: string
-            description: "One of RBU, DEPARTMENT or CLASS."
+            description: "One of RBU (the division level), DEPARTMENT or CLASS."
           p_node:
             type: string
-            description: "Node name, e.g. PRAMS & STROLLERS or TRAVEL SYSTEM. Use BABY-HARDGOODS for the RBU."
+            description: "Node name, e.g. PRAMS & STROLLERS or TRAVEL SYSTEM. Use BABY-HARDGOODS for the division."
           p_scenario:
             type: string
             description: "Optional free-text what-if to comment on. Omit unless asked."
@@ -152,9 +152,9 @@ tools:
           NODE:
             type: string
             description: "One department or class, e.g. PRAMS & STROLLERS or SINGLE STROLLER."
-          TARGET_GP_PHP:
+          TARGET_GP_AUD:
             type: number
-            description: "Gross profit to find, in PHP. Expand 500k to 500000."
+            description: "Gross profit to find, in AUD. Expand 15k to 15000."
           HALF:
             type: string
             description: "H1 or H2."
@@ -163,7 +163,7 @@ tools:
             description: "The planner's original request, stored verbatim."
         required:
           - NODE
-          - TARGET_GP_PHP
+          - TARGET_GP_AUD
           - HALF
           - REQUEST
   - tool_spec:

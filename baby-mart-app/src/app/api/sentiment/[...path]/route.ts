@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { CmpError } from "@/lib/campaign/db";
+import { QueryError as CmpError } from "@/lib/db";
 import { getMeta, getPulse, getMap, getMapStores, getStore, getRisk, rescoreRisk } from "@/lib/sentiment/handlers";
 
 // ─── NPS Analyst API ──────────────────────────────────────────────────────────

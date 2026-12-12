@@ -1,0 +1,310 @@
+{
+ "version": 1,
+ "persona": "campaign",
+ "entries": {
+  "0irbq3d14mgxbl": {
+   "key": "GET /api/cmp/audiences",
+   "kind": "json",
+   "ms": 1626
+  },
+  "0pij0m009nkh34": {
+   "key": "GET /api/cmp/studio",
+   "kind": "json",
+   "ms": 1540
+  },
+  "1dk4ktt0gyuygp": {
+   "key": "GET /api/cmp/campaigns",
+   "kind": "json",
+   "ms": 1169
+  },
+  "14qfrbr1q1x6mn": {
+   "key": "GET /api/cmp/findings?surface=PERFORMANCE",
+   "kind": "json",
+   "ms": 721
+  },
+  "0q82mb102fvxz9": {
+   "key": "GET /api/cmp/learnings",
+   "kind": "json",
+   "ms": 754
+  },
+  "1ofrmrq10gam3y": {
+   "key": "GET /api/cmp/findings?surface=LEARNINGS",
+   "kind": "json",
+   "ms": 823
+  },
+  "08hvnod13y9zo5": {
+   "key": "GET /api/cmp/offers",
+   "kind": "json",
+   "ms": 1599
+  },
+  "0sxo6cv0nn0n5j": {
+   "key": "GET /api/cmp/settings",
+   "kind": "json",
+   "ms": 1181
+  },
+  "1eaz5eh1ckml3l": {
+   "key": "GET /api/cmp/audiences?campaign=camp-531bc4",
+   "kind": "json",
+   "ms": 1438
+  },
+  "0cprh880pa2gww": {
+   "key": "POST /api/cmp/audiences/size {\"spec\":{\"all\":[],\"any\":[],\"cap\":null,\"channels\":[\"EMAIL\",\"SMS\"],\"exclude\":[],\"promoted\":{\"brand\":null,\"category\":null,\"className\":null},\"quadrants\":null,\"suppress\":{\"fatigueDays\":14,\"openComplaints\":false,\"priceComplainers\":true,\"stockConflict\":true},\"version\":1}}",
+   "kind": "json",
+   "ms": 2401
+  },
+  "0qreb7x1lyk8ut": {
+   "key": "GET /api/cmp/audiences?campaign=camp-002",
+   "kind": "json",
+   "ms": 1965
+  },
+  "0vyfn7117di7x1": {
+   "key": "POST /api/cmp/audiences/size {\"spec\":{\"all\":[],\"any\":[],\"cap\":null,\"channels\":[\"EMAIL\"],\"exclude\":[],\"promoted\":{\"brand\":null,\"category\":\"Prams & Strollers\",\"className\":null},\"quadrants\":null,\"suppress\":{\"fatigueDays\":14,\"openComplaints\":false,\"priceComplainers\":true,\"stockConflict\":true},\"version\":1}}",
+   "kind": "json",
+   "ms": 5323
+  },
+  "192wvmr0ws832z": {
+   "key": "GET /api/cmp/audiences?campaign=camp-mwj4bs01",
+   "kind": "json",
+   "ms": 2302
+  },
+  "11js9540rgu3kw": {
+   "key": "POST /api/cmp/audiences/size {\"spec\":{\"all\":[{\"field\":\"CAR_SEAT_LAST_CLASS\",\"op\":\"in\",\"values\":[\"Capsule (0-6m)\"]},{\"field\":\"CAR_SEAT_DUE_STATUS\",\"op\":\"in\",\"values\":[\"DUE_NOW\",\"DUE_SOON\"]}],\"any\":[],\"cap\":null,\"channels\":[\"EMAIL\",\"SMS\"],\"exclude\":[],\"lookalike\":null,\"promoted\":{\"brand\":null,\"category\":\"Car Seats\",\"className\":\"Convertible (0-4y)\"},\"quadrants\":[\"PERSUADABLE\",\"LOST_CAUSE\"],\"suppress\":{\"fatigueDays\":14,\"openComplaints\":false,\"priceComplainers\":true,\"stockConflict\":true},\"version\":1}}",
+   "kind": "json",
+   "ms": 3843
+  },
+  "18k4r3y1rn25g6": {
+   "key": "GET /api/cmp/audiences?campaign=camp-mwj4fexx",
+   "kind": "json",
+   "ms": 1102
+  },
+  "08g2miy1y674cy": {
+   "key": "GET /api/cmp/campaign?id=camp-mwj5bbqy",
+   "kind": "json",
+   "ms": 2144
+  },
+  "0nnokj618qt7q2": {
+   "key": "GET /api/cmp/investigation?id=camp-mwj5bbqy",
+   "kind": "json",
+   "ms": 739
+  },
+  "02aetq11jt4d1t": {
+   "key": "GET /api/cmp/campaign?id=camp-h06",
+   "kind": "json",
+   "ms": 2353
+  },
+  "0jl7hdd1mzlkvd": {
+   "key": "GET /api/cmp/investigation?id=camp-h06",
+   "kind": "json",
+   "ms": 1799
+  },
+  "01gg0n41iz5jyw": {
+   "key": "GET /api/cmp/campaign?id=camp-h05",
+   "kind": "json",
+   "ms": 1961
+  },
+  "0ir8oag1m5mrsg": {
+   "key": "GET /api/cmp/investigation?id=camp-h05",
+   "kind": "json",
+   "ms": 999
+  },
+  "0ca2kui0fh6zua": {
+   "key": "GET /api/cmp/campaign?id=camp-003",
+   "kind": "json",
+   "ms": 2062
+  },
+  "0bluwsy029o21m": {
+   "key": "GET /api/cmp/investigation?id=camp-003",
+   "kind": "json",
+   "ms": 1084
+  },
+  "01qfmc31j955nv": {
+   "key": "GET /api/cmp/campaign?id=camp-h04",
+   "kind": "json",
+   "ms": 2672
+  },
+  "0j189zf1mfmdhf": {
+   "key": "GET /api/cmp/investigation?id=camp-h04",
+   "kind": "json",
+   "ms": 819
+  },
+  "03ed8hx1kx2rtp": {
+   "key": "GET /api/cmp/campaign?id=camp-h02",
+   "kind": "json",
+   "ms": 2301
+  },
+  "0kp5w591o3jzn9": {
+   "key": "GET /api/cmp/investigation?id=camp-h02",
+   "kind": "json",
+   "ms": 1139
+  },
+  "02keff01k33yqs": {
+   "key": "GET /api/cmp/campaign?id=camp-h01",
+   "kind": "json",
+   "ms": 2462
+  },
+  "0jv732c1n9l6kc": {
+   "key": "GET /api/cmp/investigation?id=camp-h01",
+   "kind": "json",
+   "ms": 1518
+  },
+  "0mmz7t60lvwa76": {
+   "key": "GET /api/cmp/studio?id=camp-mwj5bbqy",
+   "kind": "json",
+   "ms": 4166
+  },
+  "034dmsy1kn364q": {
+   "key": "GET /api/cmp/campaign?id=camp-h03",
+   "kind": "json",
+   "ms": 1431
+  },
+  "0kf6aga1ntkdya": {
+   "key": "GET /api/cmp/investigation?id=camp-h03",
+   "kind": "json",
+   "ms": 1903
+  },
+  "0aw4kdn0e38zdf": {
+   "key": "GET /api/cmp/campaign?id=camp-004",
+   "kind": "json",
+   "ms": 1690
+  },
+  "0a7wwc300vq1kr": {
+   "key": "GET /api/cmp/investigation?id=camp-004",
+   "kind": "json",
+   "ms": 523
+  },
+  "0yo4dyc1k7kt0c": {
+   "key": "GET /api/cmp/studio?id=camp-001",
+   "kind": "json",
+   "ms": 2878
+  },
+  "0xu5kvf1jdlzxf": {
+   "key": "GET /api/cmp/studio?id=camp-004",
+   "kind": "json",
+   "ms": 5061
+  },
+  "1s9cny1028e4qp": {
+   "key": "GET /api/cmp/studio?id=camp-h06",
+   "kind": "json",
+   "ms": 4833
+  },
+  "1rfduv401efbns": {
+   "key": "GET /api/cmp/studio?id=camp-h05",
+   "kind": "json",
+   "ms": 3471
+  },
+  "0z83lca1krk0ea": {
+   "key": "GET /api/cmp/studio?id=camp-003",
+   "kind": "json",
+   "ms": 3491
+  },
+  "1rpdgk301oexcr": {
+   "key": "GET /api/cmp/studio?id=camp-h04",
+   "kind": "json",
+   "ms": 3639
+  },
+  "1sjc9n002idqfo": {
+   "key": "GET /api/cmp/studio?id=camp-h01",
+   "kind": "json",
+   "ms": 7045
+  },
+  "0bq3dgk0ex7sgc": {
+   "key": "GET /api/cmp/campaign?id=camp-001",
+   "kind": "json",
+   "ms": 2463
+  },
+  "0b1vpf001pouno": {
+   "key": "GET /api/cmp/investigation?id=camp-001",
+   "kind": "json",
+   "ms": 1190
+  },
+  "1lah01w12dvj7w": {
+   "key": "POST /api/agent/chat {\"agent\":\"campaignInvestigator\",\"campaignId\":\"camp-001\",\"message\":\"Why is the Crawler Nappies Surge - Loyalty Push campaign (camp-001) performing the way it is against its holdout?\",\"stage\":\"INVESTIGATE\"}",
+   "kind": "ndjson",
+   "ms": 55381
+  },
+  "0xosmx20jjhrmm": {
+   "key": "POST /api/agent/chat {\"agent\":\"campaignBuilder\",\"message\":\"Win back lapsed nappy buyers without discounting people who would come back anyway.\",\"stage\":\"BUILDER\"}",
+   "kind": "ndjson",
+   "ms": 64939
+  },
+  "07ok50k13xvbbw": {
+   "key": "POST /api/agent/chat {\"agent\":\"campaignBuilder\",\"message\":\"We are carrying too much Bugaboo stock. Who should we tell, and is it worth an offer?\",\"stage\":\"BUILDER\"}",
+   "kind": "ndjson",
+   "ms": 55998
+  },
+  "1lsw42s0qhhxf0": {
+   "key": "POST /api/agent/chat {\"agent\":\"campaignBuilder\",\"message\":\"Give me four campaign ideas for the next six weeks, in ideas mode.\",\"stage\":\"IDEATION\"}",
+   "kind": "ndjson",
+   "ms": 68570
+  },
+  "0rxsnvo0u13kjg": {
+   "key": "POST /api/cmp/ideas/from-run {\"runId\":\"AG-2048746770626-2049364797326\"}",
+   "kind": "json",
+   "ms": 31768
+  },
+  "10h9tnh12945wl": {
+   "key": "POST /api/agent/chat {\"agent\":\"campaignBuilder\",\"message\":\"Ideas mode: three ideas to win back lapsed customers without discounting people who would come back anyway.\",\"stage\":\"IDEATION\"}",
+   "kind": "ndjson",
+   "ms": 65663
+  },
+  "1rx0pf2148x66u": {
+   "key": "POST /api/cmp/ideas/from-run {\"runId\":\"AG-2048746771350-2049364826218\"}",
+   "kind": "json",
+   "ms": 22310
+  },
+  "02yzycn05ebqpr": {
+   "key": "POST /api/agent/chat {\"agent\":\"campaignBuilder\",\"message\":\"Ideas mode: three ideas that use what parents say they will buy next.\",\"stage\":\"IDEATION\"}",
+   "kind": "ndjson",
+   "ms": 88926
+  },
+  "0lnbxvz0c4v83b": {
+   "key": "POST /api/cmp/ideas/from-run {\"runId\":\"AG-2048746772018-2049364822354\"}",
+   "kind": "json",
+   "ms": 19711
+  },
+  "0ts28g217w9mve": {
+   "key": "GET /api/cmp/ideas",
+   "kind": "json",
+   "ms": 3127
+  },
+  "13x4ljd0advo5t": {
+   "key": "GET /api/cmp/overview",
+   "kind": "json",
+   "ms": 1411
+  },
+  "021e5ct1cnwd4l": {
+   "key": "POST /api/agent/chat {\"agent\":\"campaignBuilder\",\"message\":\"Build a campaign to move capsule families to convertible car seats, starting 18 May for four weeks with a $6,000 budget.\",\"stage\":\"BUILDER\"}",
+   "kind": "ndjson",
+   "ms": 54025
+  }
+ },
+ "pages": [
+  "/campaigns",
+  "/campaigns/audiences",
+  "/campaigns/builder",
+  "/campaigns/ideas",
+  "/campaigns/learnings",
+  "/campaigns/offers",
+  "/campaigns/performance",
+  "/campaigns/performance/camp-001",
+  "/campaigns/performance/camp-003",
+  "/campaigns/performance/camp-004",
+  "/campaigns/performance/camp-h01",
+  "/campaigns/performance/camp-h02",
+  "/campaigns/performance/camp-h03",
+  "/campaigns/performance/camp-h04",
+  "/campaigns/performance/camp-h05",
+  "/campaigns/performance/camp-h06",
+  "/campaigns/performance/camp-mwj5bbqy",
+  "/campaigns/settings",
+  "/campaigns/studio",
+  "/campaigns/studio/camp-001",
+  "/campaigns/studio/camp-003",
+  "/campaigns/studio/camp-004",
+  "/campaigns/studio/camp-h01",
+  "/campaigns/studio/camp-h04",
+  "/campaigns/studio/camp-h05",
+  "/campaigns/studio/camp-h06",
+  "/campaigns/studio/camp-mwj5bbqy"
+ ]
+}

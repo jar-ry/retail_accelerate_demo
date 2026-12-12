@@ -43,7 +43,7 @@ CREATE OR REPLACE PROCEDURE BABY_MART_DEMO.AI.GENERATE_PLANNING_INSIGHTS(
 )
 RETURNS STRING
 LANGUAGE SQL
-COMMENT = 'Generates data-grounded merchandise financial planning (MFP) and open-to-buy (OTB/WISSI) insights for an RBU, department or class. Returns JSON with risks, opportunities and the source metrics. Reports findings only; it does not prescribe actions.'
+COMMENT = 'Generates data-grounded merchandise financial planning (MFP) and open-to-buy (OTB/WISSI) insights for a division (RBU), department or class. Returns JSON with risks, opportunities and the source metrics. Reports findings only; it does not prescribe actions.'
 AS
 $$
 DECLARE
@@ -56,7 +56,7 @@ DECLARE
   v_sls_bud    FLOAT;
   v_sls_ly     FLOAT;
   v_sls_f26    FLOAT;
-  v_var_bud_php FLOAT;
+  v_var_bud_aud FLOAT;
   v_var_bud_pct FLOAT;
   v_lfl_pct    FLOAT;
   v_gp_fc      FLOAT;
@@ -71,10 +71,9 @@ DECLARE
   v_opt_new_pct FLOAT;
   v_mix_pct    FLOAT;
   v_strategy   STRING;
-  v_fx         FLOAT;
 
   -- OTB
-  v_stock_php  FLOAT;
+  v_stock_aud  FLOAT;
   v_on_order   FLOAT;
   v_cover      FLOAT;
   v_target_cov FLOAT;
@@ -82,7 +81,7 @@ DECLARE
   v_buy_status STRING;
 
   -- Supply
-  v_commit_php  FLOAT;
+  v_commit_aud  FLOAT;
   v_delayed_pos INT;
   v_avg_slip    FLOAT;
 
@@ -100,18 +99,18 @@ BEGIN
 
   -- ---------- 1. MFP position ----------
   SELECT
-      SLS_FC_PHP, SLS_BUD_PHP, SLS_LY_PHP, SLS_F26_PHP,
-      VAR_TO_BUD_PHP, VAR_TO_BUD_PCT, LFL_GROWTH_PCT,
-      GP_FC_PHP, GP_BUD_PHP, GP_PCT_FC, GP_PCT_BUD, GP_GAP_PP,
-      UNITS_FC, ASP_FC_PHP, ASP_LY_PHP,
+      SLS_FC_AUD, SLS_BUD_AUD, SLS_LY_AUD, SLS_F26_AUD,
+      VAR_TO_BUD_AUD, VAR_TO_BUD_PCT, LFL_GROWTH_PCT,
+      GP_FC_AUD, GP_BUD_AUD, GP_PCT_FC, GP_PCT_BUD, GP_GAP_PP,
+      UNITS_FC, ASP_FC_AUD, ASP_LY_AUD,
       OPT_TOTAL_FC, OPT_NEW_PCT, MIX_PCT, LFL_STRATEGY,
-      FX_RATE_PHP_AUD, DEPARTMENT
+      DEPARTMENT
     INTO :v_sls_fc, :v_sls_bud, :v_sls_ly, :v_sls_f26,
-         :v_var_bud_php, :v_var_bud_pct, :v_lfl_pct,
+         :v_var_bud_aud, :v_var_bud_pct, :v_lfl_pct,
          :v_gp_fc, :v_gp_bud, :v_gp_pct_fc, :v_gp_pct_bud, :v_gp_gap_pp,
          :v_units_fc, :v_asp_fc, :v_asp_ly,
          :v_opt_total, :v_opt_new_pct, :v_mix_pct, :v_strategy,
-         :v_fx, :v_dept
+         :v_dept
     FROM BABY_MART_DEMO.ANALYTICS.VW_MFP_SUMMARY
    WHERE PLAN_LEVEL = :v_level
      AND UPPER(COALESCE(CLASS, DEPARTMENT, RBU)) = :v_node
@@ -129,12 +128,12 @@ BEGIN
   -- RBU level has no OTB row (the OTB view is class/department only), so these
   -- stay NULL there and the prompt rules tell the model to omit them.
   SELECT
-      SUM(STOCK_PHP), SUM(ON_ORDER_PHP),
-      ROUND(SUM(STOCK_PHP) / NULLIF(SUM(AVG_WK_SLS_PHP), 0), 1),
+      SUM(STOCK_AUD), SUM(ON_ORDER_AUD),
+      ROUND(SUM(STOCK_AUD) / NULLIF(SUM(AVG_WK_SLS_AUD), 0), 1),
       ROUND(AVG(TARGET_COVER_WEEKS), 1),
-      SUM(OTB_AVAILABLE_PHP),
+      SUM(OTB_AVAILABLE_AUD),
       MAX(BUY_STATUS)
-    INTO :v_stock_php, :v_on_order, :v_cover, :v_target_cov, :v_otb_avail, :v_buy_status
+    INTO :v_stock_aud, :v_on_order, :v_cover, :v_target_cov, :v_otb_avail, :v_buy_status
     FROM BABY_MART_DEMO.ANALYTICS.VW_OTB_SUMMARY
    WHERE (:v_level = 'CLASS'      AND PLAN_LEVEL = 'CLASS'      AND UPPER(CLASS) = :v_node)
       OR (:v_level = 'DEPARTMENT' AND PLAN_LEVEL = 'DEPARTMENT' AND UPPER(DEPARTMENT) = :v_node)
@@ -142,10 +141,10 @@ BEGIN
 
   -- ---------- 3. Supplier commitment exposure ----------
   SELECT
-      SUM(COMMITTED_PHP),
+      SUM(COMMITTED_AUD),
       COUNT_IF(STATUS = 'DELAYED'),
       AVG(IFF(STATUS = 'DELAYED', ETA_SLIP_DAYS, NULL))
-    INTO :v_commit_php, :v_delayed_pos, :v_avg_slip
+    INTO :v_commit_aud, :v_delayed_pos, :v_avg_slip
     FROM BABY_MART_DEMO.ANALYTICS.FACT_SUPPLIER_COMMITMENT
    WHERE (:v_level = 'CLASS'      AND UPPER(CLASS) = :v_node)
       OR (:v_level = 'DEPARTMENT' AND UPPER(DEPARTMENT) = :v_node)
@@ -178,7 +177,7 @@ BEGIN
   -- that says "sales are behind"; this gives the model the next level down.
   SELECT ARRAY_AGG(OBJECT_CONSTRUCT(
             'name',           COALESCE(CLASS, DEPARTMENT),
-            'sales_fc_php',   ROUND(SLS_FC_PHP, 0),
+            'sales_fc_aud',   ROUND(SLS_FC_AUD, 0),
             'var_to_bud_pct', VAR_TO_BUD_PCT,
             'gp_pct_fc',      GP_PCT_FC,
             'gp_gap_pp',      GP_GAP_PP,
@@ -200,47 +199,46 @@ BEGIN
     'department',             :v_dept,
     'lfl_strategy',          :v_strategy,
     'plan_horizon',          'F27 H1 (Jan-Jun 2027)',
-    'currency',              'PHP',
-    'fx_rate_php_per_aud',   :v_fx,
+    'currency',              'AUD',
 
     -- Sales
-    'sales_fc_php',          ROUND(:v_sls_fc, 0),
-    'sales_bud_php',         ROUND(:v_sls_bud, 0),
-    'sales_ly_php',          ROUND(:v_sls_ly, 0),
-    'sales_f26_actual_php',  ROUND(:v_sls_f26, 0),
-    'sales_var_to_bud_php',  ROUND(:v_var_bud_php, 0),
+    'sales_fc_aud',          ROUND(:v_sls_fc, 0),
+    'sales_bud_aud',         ROUND(:v_sls_bud, 0),
+    'sales_ly_aud',          ROUND(:v_sls_ly, 0),
+    'sales_f26_actual_aud',  ROUND(:v_sls_f26, 0),
+    'sales_var_to_bud_aud',  ROUND(:v_var_bud_aud, 0),
     'sales_var_to_bud_pct',  :v_var_bud_pct,
     'lfl_growth_pct',        :v_lfl_pct,
     'mix_pct_of_parent',     :v_mix_pct,
 
     -- Margin
-    'pos_gp_fc_php',         ROUND(:v_gp_fc, 0),
-    'pos_gp_bud_php',        ROUND(:v_gp_bud, 0),
+    'pos_gp_fc_aud',         ROUND(:v_gp_fc, 0),
+    'pos_gp_bud_aud',        ROUND(:v_gp_bud, 0),
     'pos_gp_pct_fc',         :v_gp_pct_fc,
     'pos_gp_pct_bud',        :v_gp_pct_bud,
     'pos_gp_gap_pp',         :v_gp_gap_pp,
-    'pos_gp_gap_php',        ROUND(:v_sls_fc * COALESCE(:v_gp_gap_pp, 0) / 100.0, 0),
+    'pos_gp_gap_aud',        ROUND(:v_sls_fc * COALESCE(:v_gp_gap_pp, 0) / 100.0, 0),
 
     -- Units / price / range
     'units_fc',              ROUND(:v_units_fc, 0),
-    'asp_fc_php',            :v_asp_fc,
-    'asp_ly_php',            :v_asp_ly,
+    'asp_fc_aud',            :v_asp_fc,
+    'asp_ly_aud',            :v_asp_ly,
     'asp_var_pct',           ROUND(IFF(:v_asp_ly > 0,
                                (:v_asp_fc / :v_asp_ly - 1) * 100, NULL), 1),
     'option_count',          ROUND(:v_opt_total, 0),
     'option_new_pct',        :v_opt_new_pct,
 
     -- Buy position
-    'stock_php',             ROUND(:v_stock_php, 0),
-    'on_order_php',          ROUND(:v_on_order, 0),
+    'stock_aud',             ROUND(:v_stock_aud, 0),
+    'on_order_aud',          ROUND(:v_on_order, 0),
     'forward_cover_weeks',   :v_cover,
     'target_cover_weeks',    :v_target_cov,
     'cover_gap_weeks',       ROUND(COALESCE(:v_cover, 0) - COALESCE(:v_target_cov, 0), 1),
-    'otb_available_php',     ROUND(:v_otb_avail, 0),
+    'otb_available_aud',     ROUND(:v_otb_avail, 0),
     'buy_status',            :v_buy_status,
 
     -- Supply
-    'supplier_committed_php', ROUND(:v_commit_php, 0),
+    'supplier_committed_aud', ROUND(:v_commit_aud, 0),
     'delayed_po_count',       :v_delayed_pos,
     'avg_eta_slip_days',      ROUND(:v_avg_slip, 1),
 
@@ -259,26 +257,26 @@ BEGIN
     || '- Every number you cite must come from the METRICS JSON. Never invent a figure.' || CHAR(10)
     || '- Copy numeric values VERBATIM. Never recompute, re-derive or re-round: if '
     || 'pos_gp_pct_fc is 35.9, write 35.9%, not 36%.' || CHAR(10)
-    || '- Never restate a metric as something it is not. sales_fc_php is TOTAL '
-    || 'forecast sales, NOT the size of a variance; use sales_var_to_bud_php and '
+    || '- Never restate a metric as something it is not. sales_fc_aud is TOTAL '
+    || 'forecast sales, NOT the size of a variance; use sales_var_to_bud_aud and '
     || 'sales_var_to_bud_pct for the gap to budget, and pos_gp_gap_pp / '
-    || 'pos_gp_gap_php for the margin gap.' || CHAR(10)
+    || 'pos_gp_gap_aud for the margin gap.' || CHAR(10)
     || '- If a metric is null, omit it entirely rather than guessing a replacement. '
-    || 'At RBU level the buy-position metrics may be null.' || CHAR(10)
+    || 'At division (RBU) level the buy-position metrics may be null. Call that level a division.' || CHAR(10)
     || '- Ground every risk and opportunity in detected_exceptions. Do not invent '
     || 'additional exceptions: those rows are the authoritative list.' || CHAR(10)
     || '- Use the children array to name the specific department or class each '
     || 'finding concerns. A risk that names no node is not useful.' || CHAR(10)
     || '- lfl_strategy "D" means the decline is INTENTIONAL (a managed exit), so '
     || 'treat a sales decline there as on-strategy, not as a risk.' || CHAR(10)
-    || '- Amounts are PHP. Write them as "PHP 36.0M" style, dividing by 1,000,000 '
-    || 'only for presentation.' || CHAR(10)
+    || '- Amounts are AUD. Write them as "A$2.60M" style, dividing by 1,000,000 '
+    || 'only for presentation; below a million write "A$480K".' || CHAR(10)
     || '- Every risk and opportunity needs a "data" field quoting the specific '
     || 'metric it follows from. This is the explainability requirement.' || CHAR(10)
     || '- Write every string, "data" included, for a planner: name each metric in '
-    || 'words ("GP rate gap to budget 0.0 pts", "forecast sales PHP 111.3M", "weeks '
+    || 'words ("GP rate gap to budget 0.0 pts", "forecast sales A$3.08M", "weeks '
     || 'of cover incl. on order 17.1 vs 6.1 target"). Never write a JSON key such as '
-    || 'gp_gap_pp or sales_fc_php, and never write a strategy code: lfl_strategy G is '
+    || 'gp_gap_pp or sales_fc_aud, and never write a strategy code: lfl_strategy G is '
     || 'Grow and D is Planned decline.' || CHAR(10)
     || '- Do NOT reference store-level inventory, competitor pricing, promotional '
     || 'calendars or customer segments. Baby Mart holds no planning data for these here.'

@@ -1,5 +1,5 @@
 -- ============================================================
--- Anko Global Planning — WISSI / Open-to-Buy (OTB) facts
+-- Baby Mart Global Planning — WISSI / Open-to-Buy (OTB) facts
 --
 -- Scenario 2: AI-Enabled WISSI / Open-to-Buy Planning. Behind the
 -- /planning/otb pages and the OTB half of the Cortex Agent's planning tool.
@@ -8,7 +8,7 @@
 --   FACT_SUPPLIER_COMMITMENT PO-level forward commitments
 --
 -- WHY WEEKLY SALES ARE DERIVED, NOT GENERATED
--- The weekly sales line comes from FACT_MFP_PLAN (version FC, metric SLS_PHP)
+-- The weekly sales line comes from FACT_MFP_PLAN (version FC, metric SLS_AUD)
 -- divided across the weeks of its period. Generating an independent sales
 -- number here would let the OTB page and the MFP page disagree about the same
 -- class in the same month -- the single most damaging thing this demo could do,
@@ -49,24 +49,23 @@ CREATE OR REPLACE TABLE BABY_MART_DEMO.ANALYTICS.FACT_OTB_POSITION (
     WEEK_ENDING_DATE      DATE,
     PERIOD_TYPE           VARCHAR(10),
     OPENING_STOCK_UNITS   NUMBER(18,0),
-    OPENING_STOCK_PHP     NUMBER(18,2),
+    OPENING_STOCK_AUD     NUMBER(18,2),
     SALES_UNITS           NUMBER(18,0),
-    SALES_PHP             NUMBER(18,2),
+    SALES_AUD             NUMBER(18,2),
     RECEIPTS_UNITS        NUMBER(18,0),
-    RECEIPTS_PHP          NUMBER(18,2),
+    RECEIPTS_AUD          NUMBER(18,2),
     MARKDOWN_UNITS        NUMBER(18,0),
-    MARKDOWN_PHP          NUMBER(18,2),
+    MARKDOWN_AUD          NUMBER(18,2),
     ON_ORDER_UNITS        NUMBER(18,0),
-    ON_ORDER_PHP          NUMBER(18,2),
+    ON_ORDER_AUD          NUMBER(18,2),
     CLOSING_STOCK_UNITS   NUMBER(18,0),
-    CLOSING_STOCK_PHP     NUMBER(18,2),
+    CLOSING_STOCK_AUD     NUMBER(18,2),
     FORWARD_COVER_WEEKS   NUMBER(10,1),
     TARGET_COVER_WEEKS    NUMBER(10,1),
-    OTB_AVAILABLE_PHP     NUMBER(18,2),  -- >0 room to buy, <0 overbought
-    OTB_PLANNED_PHP       NUMBER(18,2),
-    OTB_VARIANCE_PHP      NUMBER(18,2),
-    BUY_STATUS            VARCHAR(12),   -- OVERBUY | UNDERBUY | BALANCED
-    FX_RATE_PHP_AUD       NUMBER(10,4)
+    OTB_AVAILABLE_AUD     NUMBER(18,2),  -- >0 room to buy, <0 overbought
+    OTB_PLANNED_AUD       NUMBER(18,2),
+    OTB_VARIANCE_AUD      NUMBER(18,2),
+    BUY_STATUS            VARCHAR(12)    -- OVERBUY | UNDERBUY | BALANCED
 );
 
 INSERT INTO BABY_MART_DEMO.ANALYTICS.FACT_OTB_POSITION
@@ -76,13 +75,13 @@ WITH
 mfp_fc AS (
     SELECT
         CLASS, PERIOD_CODE,
-        MAX(IFF(METRIC = 'SLS_PHP',   VALUE_PHP, NULL)) AS PERIOD_SLS_PHP,
-        MAX(IFF(METRIC = 'SLS_UNITS', VALUE_PHP, NULL)) AS PERIOD_SLS_UNITS
+        MAX(IFF(METRIC = 'SLS_AUD',   METRIC_VALUE, NULL)) AS PERIOD_SLS_AUD,
+        MAX(IFF(METRIC = 'SLS_UNITS', METRIC_VALUE, NULL)) AS PERIOD_SLS_UNITS
     FROM BABY_MART_DEMO.ANALYTICS.FACT_MFP_PLAN
     WHERE PLAN_LEVEL = 'CLASS'
       AND VERSION    = 'FC'
       AND FISCAL_YEAR = 'F27'
-      AND METRIC IN ('SLS_PHP', 'SLS_UNITS')
+      AND METRIC IN ('SLS_AUD', 'SLS_UNITS')
     GROUP BY CLASS, PERIOD_CODE
 ),
 -- Intra-period weekly shape. Deliberately averages to 1.0 (0.92+0.98+1.04+1.06
@@ -122,10 +121,10 @@ weekly AS (
         cb.RBU, cb.DEPARTMENT, cb.DEPARTMENT_CODE, cb.CLASS, cb.CLASS_CODE,
         cb.LFL_STRATEGY, cb.BIAS, cb.TARGET_COVER_WEEKS,
         d.FISCAL_YEAR, d.PERIOD_CODE, d.PERIOD_NO, d.WEEK_NO, d.WEEK_LABEL,
-        d.WEEK_ENDING_DATE, d.PERIOD_TYPE, d.FX_RATE_PHP_AUD,
+        d.WEEK_ENDING_DATE, d.PERIOD_TYPE,
         -- Absolute week index drives the cumulative stock roll below.
         ((d.PERIOD_NO - 1) * 4) + d.WEEK_NO                       AS WEEK_IDX,
-        ROUND(m.PERIOD_SLS_PHP   / 4.0 * ws.WEEK_FACTOR, 2)       AS SALES_PHP,
+        ROUND(m.PERIOD_SLS_AUD   / 4.0 * ws.WEEK_FACTOR, 2)       AS SALES_AUD,
         ROUND(m.PERIOD_SLS_UNITS / 4.0 * ws.WEEK_FACTOR, 0)       AS SALES_UNITS,
         -- Receipts intentionally mismatch sales for the biased classes: that
         -- mismatch, compounded week over week, is what CREATES the overbuy or
@@ -157,12 +156,12 @@ weekly AS (
 flows AS (
     SELECT
         w.*,
-        ROUND(SALES_PHP   * RECEIPT_RATIO, 2)                   AS RECEIPTS_PHP,
+        ROUND(SALES_AUD   * RECEIPT_RATIO, 2)                   AS RECEIPTS_AUD,
         ROUND(SALES_UNITS * RECEIPT_RATIO, 0)                   AS RECEIPTS_UNITS,
-        ROUND(SALES_PHP   * MARKDOWN_RATE, 2)                   AS MARKDOWN_PHP,
+        ROUND(SALES_AUD   * MARKDOWN_RATE, 2)                   AS MARKDOWN_AUD,
         ROUND(SALES_UNITS * MARKDOWN_RATE, 0)                   AS MARKDOWN_UNITS,
         -- Opening stock for week 1 of the year, sized off the target cover.
-        ROUND(SALES_PHP   * TARGET_COVER_WEEKS, 2)              AS SEED_STOCK_PHP,
+        ROUND(SALES_AUD   * TARGET_COVER_WEEKS, 2)              AS SEED_STOCK_AUD,
         ROUND(SALES_UNITS * TARGET_COVER_WEEKS, 0)              AS SEED_STOCK_UNITS
     FROM weekly w
 ),
@@ -171,48 +170,48 @@ flows AS (
 rolled AS (
     SELECT
         f.*,
-        FIRST_VALUE(SEED_STOCK_PHP) OVER (
+        FIRST_VALUE(SEED_STOCK_AUD) OVER (
             PARTITION BY CLASS_CODE ORDER BY WEEK_IDX
-        ) AS BASE_STOCK_PHP,
+        ) AS BASE_STOCK_AUD,
         FIRST_VALUE(SEED_STOCK_UNITS) OVER (
             PARTITION BY CLASS_CODE ORDER BY WEEK_IDX
         ) AS BASE_STOCK_UNITS,
-        SUM(RECEIPTS_PHP - SALES_PHP - MARKDOWN_PHP) OVER (
+        SUM(RECEIPTS_AUD - SALES_AUD - MARKDOWN_AUD) OVER (
             PARTITION BY CLASS_CODE ORDER BY WEEK_IDX
             ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-        ) AS CUM_NET_PHP,
+        ) AS CUM_NET_AUD,
         SUM(RECEIPTS_UNITS - SALES_UNITS - MARKDOWN_UNITS) OVER (
             PARTITION BY CLASS_CODE ORDER BY WEEK_IDX
             ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
         ) AS CUM_NET_UNITS,
         -- Forward 4-week average sales, for a cover figure that looks ahead
         -- rather than backwards. Falls back to the current week at year end.
-        COALESCE(AVG(SALES_PHP) OVER (
+        COALESCE(AVG(SALES_AUD) OVER (
             PARTITION BY CLASS_CODE ORDER BY WEEK_IDX
             ROWS BETWEEN 1 FOLLOWING AND 4 FOLLOWING
-        ), SALES_PHP) AS FWD_AVG_SALES_PHP
+        ), SALES_AUD) AS FWD_AVG_SALES_AUD
     FROM flows f
 ),
 positioned AS (
     SELECT
         r.*,
-        GREATEST(0, BASE_STOCK_PHP   + CUM_NET_PHP)   AS CLOSING_STOCK_PHP,
+        GREATEST(0, BASE_STOCK_AUD   + CUM_NET_AUD)   AS CLOSING_STOCK_AUD,
         GREATEST(0, BASE_STOCK_UNITS + CUM_NET_UNITS) AS CLOSING_STOCK_UNITS,
         -- On order = the next two weeks of planned receipts, i.e. what is
         -- already committed and in the pipeline.
-        ROUND(RECEIPTS_PHP   * 2 * 0.9, 2)            AS ON_ORDER_PHP,
+        ROUND(RECEIPTS_AUD   * 2 * 0.9, 2)            AS ON_ORDER_AUD,
         ROUND(RECEIPTS_UNITS * 2 * 0.9, 0)            AS ON_ORDER_UNITS
     FROM rolled r
 ),
 final AS (
     SELECT
         p.*,
-        ROUND(CLOSING_STOCK_PHP / NULLIF(FWD_AVG_SALES_PHP, 0), 1) AS FORWARD_COVER_WEEKS,
+        ROUND(CLOSING_STOCK_AUD / NULLIF(FWD_AVG_SALES_AUD, 0), 1) AS FORWARD_COVER_WEEKS,
         -- OTB = the gap between the stock the plan WANTS to be holding and what
         -- is already owned or committed. Positive = headroom to buy.
-        ROUND((FWD_AVG_SALES_PHP * TARGET_COVER_WEEKS)
-              - (CLOSING_STOCK_PHP + ON_ORDER_PHP), 2)             AS OTB_AVAILABLE_PHP,
-        ROUND(FWD_AVG_SALES_PHP * TARGET_COVER_WEEKS * 0.35, 2)    AS OTB_PLANNED_PHP
+        ROUND((FWD_AVG_SALES_AUD * TARGET_COVER_WEEKS)
+              - (CLOSING_STOCK_AUD + ON_ORDER_AUD), 2)             AS OTB_AVAILABLE_AUD,
+        ROUND(FWD_AVG_SALES_AUD * TARGET_COVER_WEEKS * 0.35, 2)    AS OTB_PLANNED_AUD
     FROM positioned p
 )
 SELECT
@@ -222,18 +221,18 @@ SELECT
     -- Opening stock is last week's closing; week 1 opens on the seed.
     COALESCE(LAG(CLOSING_STOCK_UNITS) OVER (PARTITION BY CLASS_CODE ORDER BY WEEK_IDX),
              BASE_STOCK_UNITS)                                     AS OPENING_STOCK_UNITS,
-    COALESCE(LAG(CLOSING_STOCK_PHP)   OVER (PARTITION BY CLASS_CODE ORDER BY WEEK_IDX),
-             BASE_STOCK_PHP)                                       AS OPENING_STOCK_PHP,
-    SALES_UNITS, SALES_PHP,
-    RECEIPTS_UNITS, RECEIPTS_PHP,
-    MARKDOWN_UNITS, MARKDOWN_PHP,
-    ON_ORDER_UNITS, ON_ORDER_PHP,
-    CLOSING_STOCK_UNITS, CLOSING_STOCK_PHP,
+    COALESCE(LAG(CLOSING_STOCK_AUD)   OVER (PARTITION BY CLASS_CODE ORDER BY WEEK_IDX),
+             BASE_STOCK_AUD)                                       AS OPENING_STOCK_AUD,
+    SALES_UNITS, SALES_AUD,
+    RECEIPTS_UNITS, RECEIPTS_AUD,
+    MARKDOWN_UNITS, MARKDOWN_AUD,
+    ON_ORDER_UNITS, ON_ORDER_AUD,
+    CLOSING_STOCK_UNITS, CLOSING_STOCK_AUD,
     FORWARD_COVER_WEEKS,
     TARGET_COVER_WEEKS,
-    OTB_AVAILABLE_PHP,
-    OTB_PLANNED_PHP,
-    ROUND(OTB_AVAILABLE_PHP - OTB_PLANNED_PHP, 2)                  AS OTB_VARIANCE_PHP,
+    OTB_AVAILABLE_AUD,
+    OTB_PLANNED_AUD,
+    ROUND(OTB_AVAILABLE_AUD - OTB_PLANNED_AUD, 2)                  AS OTB_VARIANCE_AUD,
     -- Status is derived from TOTAL cover -- stock PLUS what is already on order
     -- -- not from stock alone.
     --
@@ -249,13 +248,12 @@ SELECT
     -- class is already close to stocking out, which is later than a buyer would
     -- want to hear about it.
     CASE
-        WHEN (CLOSING_STOCK_PHP + ON_ORDER_PHP)
-             / NULLIF(FWD_AVG_SALES_PHP, 0) > TARGET_COVER_WEEKS * 1.6 THEN 'OVERBUY'
-        WHEN (CLOSING_STOCK_PHP + ON_ORDER_PHP)
-             / NULLIF(FWD_AVG_SALES_PHP, 0) < TARGET_COVER_WEEKS * 0.6 THEN 'UNDERBUY'
+        WHEN (CLOSING_STOCK_AUD + ON_ORDER_AUD)
+             / NULLIF(FWD_AVG_SALES_AUD, 0) > TARGET_COVER_WEEKS * 1.6 THEN 'OVERBUY'
+        WHEN (CLOSING_STOCK_AUD + ON_ORDER_AUD)
+             / NULLIF(FWD_AVG_SALES_AUD, 0) < TARGET_COVER_WEEKS * 0.6 THEN 'UNDERBUY'
         ELSE 'BALANCED'
-    END                                                            AS BUY_STATUS,
-    FX_RATE_PHP_AUD
+    END                                                            AS BUY_STATUS
 FROM final;
 
 -- ---------- 2. Supplier commitments ----------
@@ -281,9 +279,8 @@ CREATE OR REPLACE TABLE BABY_MART_DEMO.ANALYTICS.FACT_SUPPLIER_COMMITMENT (
     ORIGINAL_ETA_DATE DATE,
     ETA_SLIP_DAYS     INT,
     COMMITTED_UNITS   NUMBER(18,0),
-    COMMITTED_PHP     NUMBER(18,2),
-    STATUS            VARCHAR(15),   -- CONFIRMED | IN_TRANSIT | DELAYED | RECEIVED
-    FX_RATE_PHP_AUD   NUMBER(10,4)
+    COMMITTED_AUD     NUMBER(18,2),
+    STATUS            VARCHAR(15)    -- CONFIRMED | IN_TRANSIT | DELAYED | RECEIVED
 );
 
 INSERT INTO BABY_MART_DEMO.ANALYTICS.FACT_SUPPLIER_COMMITMENT
@@ -322,7 +319,7 @@ po_spine AS (
 -- Size each PO off the class's real OTB demand rather than an arbitrary number.
 class_demand AS (
     SELECT CLASS_CODE,
-           AVG(SALES_PHP)   AS AVG_WK_SLS_PHP,
+           AVG(SALES_AUD)   AS AVG_WK_SLS_AUD,
            AVG(SALES_UNITS) AS AVG_WK_SLS_UNITS
     FROM BABY_MART_DEMO.ANALYTICS.FACT_OTB_POSITION
     GROUP BY CLASS_CODE
@@ -340,8 +337,8 @@ built AS (
         -- Bugaboo slips 12-26 days; everyone else is on time.
         IFF(sup.SUPPLIER_NAME = 'Bugaboo Australia',
             12 + (ABS(HASH(p.CLASS_CODE, p.PO_SEQ, 'slip')) % 15), 0) AS ETA_SLIP_DAYS,
-        ROUND(cd.AVG_WK_SLS_PHP   * (3 + (ABS(HASH(p.CLASS_CODE, p.PO_SEQ, 'qty')) % 5)), 2)
-            AS COMMITTED_PHP,
+        ROUND(cd.AVG_WK_SLS_AUD   * (3 + (ABS(HASH(p.CLASS_CODE, p.PO_SEQ, 'qty')) % 5)), 2)
+            AS COMMITTED_AUD,
         ROUND(cd.AVG_WK_SLS_UNITS * (3 + (ABS(HASH(p.CLASS_CODE, p.PO_SEQ, 'qty')) % 5)), 0)
             AS COMMITTED_UNITS
     FROM po_spine p
@@ -359,7 +356,7 @@ SELECT
     DATEADD(DAY, LEAD_TIME_DAYS, ORDER_DATE)                 AS ORIGINAL_ETA_DATE,
     ETA_SLIP_DAYS,
     COMMITTED_UNITS,
-    COMMITTED_PHP,
+    COMMITTED_AUD,
     -- Status pinned to fixed dates, never CURRENT_DATE(), so the mix of
     -- received / in-transit / delayed POs cannot drift as the demo ages.
     CASE
@@ -367,6 +364,5 @@ SELECT
         WHEN DATEADD(DAY, LEAD_TIME_DAYS, ORDER_DATE) < '2027-01-01'::DATE        THEN 'RECEIVED'
         WHEN DATEADD(DAY, LEAD_TIME_DAYS, ORDER_DATE) < '2027-03-01'::DATE        THEN 'IN_TRANSIT'
         ELSE 'CONFIRMED'
-    END AS STATUS,
-    36.1 AS FX_RATE_PHP_AUD
+    END AS STATUS
 FROM built;

@@ -10,11 +10,11 @@ import { RecoveryCard, type RecoveryBlock } from "../_components/RecoveryCard";
 //
 // SUPPLY_RECOVERY_AGENT (agent/deploy_supply_agents.sql) gets a short brand back
 // on shelf: which stores are out and why (the supplier's fill rate and DIFOT),
-// which DCs can spare stock, which campaigns it blocks; then the solver costs a
+// which DCs can spare stock; then the solver costs a
 // DC transfer, an emergency PO and both against doing nothing, as a DRAFT plan.
 // A supply planner approves one option here. Approval places the PO, books the
 // transfer and, when stock lands within a week, lifts the stores from SHORT to
-// LOW in the campaign's supply position -- unblocking the campaign.
+// LOW in the stores' supply position.
 //
 // ?q=<question> asks on arrival (the Alerts page links here). Read from
 // window.location so the page needs no Suspense boundary.
@@ -43,7 +43,7 @@ export default function StockoutRecoveryPage() {
     load();
   }, [load]);
   const reset = async () => {
-    if (!window.confirm("Undo every approved recovery plan? This restores the stock positions, deletes recovery POs and transfers, and puts the campaign's supply position back to SHORT.")) return;
+    if (!window.confirm("Undo every approved recovery plan? This restores the stock positions, deletes recovery POs and transfers, and puts the stores back to SHORT.")) return;
     setResetting(true);
     await fetch("/api/supply/recovery", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "reset" }) }).catch(() => {});
     setResetting(false);
@@ -58,7 +58,7 @@ export default function StockoutRecoveryPage() {
           <h1 className="text-xl font-bold text-slate-900">Stockout Recovery</h1>
           <p className="text-sm text-slate-500 mt-0.5">
             Supply clock 11 June 2026. Get a short brand back on shelf: the agent finds the cause and costs a DC transfer, an
-            emergency PO or both as a draft plan. You approve one; that places the order and unblocks the campaign.
+            emergency PO or both as a draft plan. You approve one; that places the order and books the transfer.
           </p>
         </div>
       </div>

@@ -12,8 +12,8 @@ import type { RunInfo } from "@/components/agent/useAgentRun";
 // The ```po_plan block: each costed option against doing nothing, its
 // guardrails, and an Approve button. The agent only writes the DRAFT; approving
 // here (POST /api/supply/recovery) places the PO, books the transfer and, when
-// stock lands within a week, lifts the stores from SHORT to LOW in the
-// campaign's supply position. The card reads the plan's live status, so a plan
+// stock lands within a week, lifts the stores from SHORT to LOW. The card reads
+// the plan's live status, so a plan
 // approved elsewhere (or superseded by a newer draft) shows as such.
 
 export type RecoveryOption = {
@@ -24,7 +24,7 @@ export type RecoveryOption = {
 export type RecoveryBlock = {
   goal: string; plan_id: string; brand?: string; class?: string; dc_state?: string; situation?: string; key_evidence?: Evidence[];
   do_nothing?: { first_stock_date?: string; stockout_days?: number; lost_sales_aud?: number };
-  options?: RecoveryOption[]; recommended?: string; rationale?: string; campaign_effect?: string;
+  options?: RecoveryOption[]; recommended?: string; rationale?: string;
 };
 export type PlanStatus = {
   planId: string; status: string; approvedOption?: string | null; approvedBy?: string | null;
@@ -116,7 +116,7 @@ export function RecoveryCard({ p, run, onApproved }: { p: RecoveryBlock; run?: R
                 <tr key={o.option_id} className={`border-t border-slate-100 align-top ${approved ? "bg-emerald-50" : rec ? "bg-emerald-50/50" : ""}`}>
                   <td className="px-2.5 py-1.5">
                     <div className="font-medium text-slate-900">{o.option_id}. {o.label}{rec ? <> <Pill tone="green">recommended</Pill></> : null}</div>
-                    <div className="text-[10px] text-slate-500">{o.lifts_shortage ? "Lifts the campaign's stock block" : "Stores stay short until stock lands"}</div>
+                    <div className="text-[10px] text-slate-500">{o.lifts_shortage ? "Lifts the stores from SHORT within a week" : "Stores stay short until stock lands"}</div>
                   </td>
                   <td className="px-2.5 py-1.5 text-right font-mono">{o.first_stock_date ?? "–"}</td>
                   <td className="px-2.5 py-1.5 text-right font-mono">{o.stockout_days ?? "–"}</td>
@@ -144,13 +144,11 @@ export function RecoveryCard({ p, run, onApproved }: { p: RecoveryBlock; run?: R
         </table>
       </div>
       {p.rationale && <p className="mt-3 text-xs text-slate-700"><span className="font-semibold text-slate-900">Why: </span>{p.rationale}</p>}
-      {p.campaign_effect && <p className="mt-1 text-xs text-slate-700"><span className="font-semibold text-slate-900">Campaign: </span>{p.campaign_effect}</p>}
       {err && <div className="mt-3"><Banner tone="error">{err}</Banner></div>}
       {status === "APPROVED" && plan?.effect ? (
         <div className="mt-3"><Banner tone="ok">
           Approved by {plan.approvedBy}.{plan.effect.transfer ? ` Transfer ${plan.effect.transfer} booked.` : ""}{plan.effect.po ? ` ${plan.effect.po} placed.` : ""}
-          {plan.effect.lifts_shortage ? ` ${plan.effect.stores_lifted_to_low ?? 0} stores moved from SHORT to LOW: the campaign's stock suppression is lifted.` : " The stores stay SHORT until stock lands."}
-          {" "}<Link href="/campaigns/performance" className="font-medium underline">See the campaign <ArrowRight className="inline h-3 w-3" /></Link>
+          {plan.effect.lifts_shortage ? ` ${plan.effect.stores_lifted_to_low ?? 0} stores moved from SHORT to LOW.` : " The stores stay SHORT until stock lands."}
         </Banner></div>
       ) : status === "SUPERSEDED" ? (
         <div className="mt-3"><Banner tone="warn">A newer plan replaced this draft; approve from the newest one.</Banner></div>

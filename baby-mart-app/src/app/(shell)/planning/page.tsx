@@ -5,12 +5,10 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { AlertTriangle, TrendingUp, TrendingDown, Boxes, ArrowRight, Bot } from "lucide-react";
 import {
-  PageHeader, KpiCard, Card, CurrencyToggle, SeverityPill, StrategyPill,
+  PageHeader, KpiCard, Card, SeverityPill, StrategyPill,
   Loading, ErrorState, Th, Td,
   fmtMoney, fmtPct, fmtPctSigned, fmtPp, varianceClass,
-  type Currency,
 } from "./_components/ui";
-import { SettingTip } from "./_components/settingTip";
 import { toPathSegment } from "@/lib/class-slug";
 import {
   usePlanningData, type MfpRow, type TrendPoint, type PlanningException,
@@ -19,7 +17,6 @@ import {
 const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
 
 type Overview = {
-  currency: Currency;
   mfp: MfpRow | null;
   departments: MfpRow[];
   trend: TrendPoint[];
@@ -54,8 +51,7 @@ function exceptionHref(e: PlanningException): string {
 }
 
 export default function PlanningDashboard() {
-  const [currency, setCurrency] = useState<Currency>("PHP");
-  const { data, error, loading } = usePlanningData<Overview>("overview", currency);
+  const { data, error, loading } = usePlanningData<Overview>("overview");
 
   if (loading) return <Loading what="planning dashboard" />;
   if (error) return <ErrorState message={error} />;
@@ -69,21 +65,19 @@ export default function PlanningDashboard() {
       <PageHeader
         title="Global Planning"
         subtitle="BABY MART · F27 H1 (Jan–Jun 2027) · merchandise financial plan and open-to-buy"
-        right={<CurrencyToggle currency={currency} onChange={setCurrency}
-              fxTip={<SettingTip settingKeys={["FX_RATE_PHP_AUD"]} align="right" />} />}
       />
 
       <div className="grid grid-cols-6 gap-3 mb-6">
-        <KpiCard label="Forecast Sales" value={fmtMoney(t.salesFc, currency)}
-          sub={`Budget ${fmtMoney(t.salesBud, currency)}`} />
+        <KpiCard label="Forecast Sales" value={fmtMoney(t.salesFc)}
+          sub={`Budget ${fmtMoney(t.salesBud)}`} />
         <KpiCard label="Var to Budget" value={fmtPctSigned(t.varToBudPct)}
-          sub={fmtMoney(t.varToBud, currency)} subClass={varianceClass(t.varToBudPct)} />
+          sub={fmtMoney(t.varToBud)} subClass={varianceClass(t.varToBudPct)} />
         <KpiCard label="POS Margin" value={fmtPct(t.gpPctFc)}
           sub={`${fmtPp(t.gpGapPp)} vs budget`} subClass={varianceClass(t.gpGapPp)} />
-        <KpiCard label="Stock on Hand" value={fmtMoney(data.otb.stock, currency)}
+        <KpiCard label="Stock on Hand" value={fmtMoney(data.otb.stock)}
           sub={`${data.otb.coverWeeks.toFixed(1)}w cover`} />
-        <KpiCard label="Open-to-Buy" value={fmtMoney(data.otb.otbAvailable, currency)}
-          sub={`${fmtMoney(data.otb.onOrder, currency)} on order`}
+        <KpiCard label="Open-to-Buy" value={fmtMoney(data.otb.otbAvailable)}
+          sub={`${fmtMoney(data.otb.onOrder)} on order`}
           subClass={data.otb.otbAvailable < 0 ? "text-amber-700" : "text-slate-500"} />
         <KpiCard label="Exceptions" value={String(data.exceptions.length)}
           sub={`${high.length} high severity`}
@@ -168,7 +162,7 @@ export default function PlanningDashboard() {
               height: 380, margin: { l: 60, r: 20, t: 10, b: 45 },
               font: { family: "Inter, system-ui, sans-serif", size: 11 },
               barmode: "group", showlegend: true, legend: { orientation: "h", y: -0.14 },
-              yaxis: { title: { text: currency }, gridcolor: "#f1f5f9" },
+              yaxis: { title: { text: "AUD" }, gridcolor: "#f1f5f9" },
               xaxis: { gridcolor: "#f8fafc" },
               plot_bgcolor: "white", paper_bgcolor: "white",
             }}
@@ -219,9 +213,9 @@ export default function PlanningDashboard() {
                     </Link>
                   </Td>
                   <Td align="center"><StrategyPill strategy={r.lflStrategy} /></Td>
-                  <Td align="right" mono>{fmtMoney(r.salesBud, currency)}</Td>
-                  <Td align="right" mono className="font-semibold">{fmtMoney(r.salesFc, currency)}</Td>
-                  <Td align="right" mono className={varianceClass(r.varToBud)}>{fmtMoney(r.varToBud, currency)}</Td>
+                  <Td align="right" mono>{fmtMoney(r.salesBud)}</Td>
+                  <Td align="right" mono className="font-semibold">{fmtMoney(r.salesFc)}</Td>
+                  <Td align="right" mono className={varianceClass(r.varToBud)}>{fmtMoney(r.varToBud)}</Td>
                   <Td align="right" mono className={varianceClass(r.varToBudPct)}>{fmtPctSigned(r.varToBudPct)}</Td>
                   <Td align="right" mono className={varianceClass(r.lflGrowthPct)}>{fmtPctSigned(r.lflGrowthPct)}</Td>
                   <Td align="right" mono>{fmtPct(r.gpPctFc)}</Td>

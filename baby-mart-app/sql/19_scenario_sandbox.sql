@@ -1,5 +1,5 @@
 -- ============================================================
--- Anko Global Planning — scenario sandbox, annotations and approval lineage
+-- Baby Mart Global Planning — scenario sandbox, annotations and approval lineage
 --
 -- Backs the three steps of the SIMULATE SCENARIOS narrative and the editing
 -- chrome of the weekly grid:
@@ -108,9 +108,9 @@ CREATE OR REPLACE TABLE BABY_MART_DEMO.ANALYTICS.PLANNING_SCENARIO_CELL (
     PERIOD_CODE   VARCHAR(10),
     WEEK_NO       INT,
     WEEK_SEQ      INT,
-    METRIC        VARCHAR(30),   -- SLS_PHP | SLS_UNITS | POS_GP_AMT
-    VALUE_PHP     NUMBER(18,2),  -- the scenario value
-    BASELINE_PHP  NUMBER(18,2),  -- FC at the moment of the edit, for the delta
+    METRIC        VARCHAR(30),   -- SLS_AUD | SLS_UNITS | POS_GP_AMT
+    METRIC_VALUE     NUMBER(18,2),  -- the scenario value
+    BASELINE_VALUE  NUMBER(18,2),  -- FC at the moment of the edit, for the delta
     -- A hand-typed cell is PINNED: re-running a lever or a generated scenario
     -- recalculates only unpinned cells. Without this, a planner who types a
     -- number learned from a supplier call loses it the next time anyone moves a
@@ -139,10 +139,10 @@ CREATE OR REPLACE TABLE BABY_MART_DEMO.ANALYTICS.PLANNING_SCENARIO_OPTION (
     -- The single most consequential assumption in a rationalisation, so it is
     -- stored per option rather than buried in a procedure constant.
     TRANSFER_PCT     NUMBER(6,2),
-    SLS_DELTA_PHP    NUMBER(18,2),
+    SLS_DELTA_AUD    NUMBER(18,2),
     UNITS_DELTA      NUMBER(18,0),
-    GP_DELTA_PHP     NUMBER(18,2),
-    STOCK_DELTA_PHP  NUMBER(18,2),
+    GP_DELTA_AUD     NUMBER(18,2),
+    STOCK_DELTA_AUD  NUMBER(18,2),
     PRODUCTIVITY_RANK INT,
     GP_PER_OPTION_WEEK NUMBER(18,2),
     COVER_WEEKS      NUMBER(10,1)
@@ -192,7 +192,7 @@ JOIN (
         ('R3', 3, 2,    NULL,      NULL,  'REGION_TAG',   'NSW',    'SYSTEM'),
         ('E1', 2, 2,    NULL,      NULL,  'EVENT_MARKER', 'NEW',    'SYSTEM'),
         ('E2', 3, 4,    NULL,      NULL,  'EVENT_MARKER', 'RE-LOC', 'SYSTEM'),
-        ('C1', 2, 1, 'SLS_PHP',    'FC',  'COMMENT',
+        ('C1', 2, 1, 'SLS_AUD',    'FC',  'COMMENT',
          'Range review pending. Holding forecast flat until the buy is confirmed.', 'Wensi Cai')
     AS t(SUFFIX, PD, WK, METRIC, VERSION, ATYPE, AVAL, AUTHOR)
 ) s;
@@ -214,9 +214,9 @@ CREATE OR REPLACE TABLE BABY_MART_DEMO.ANALYTICS.PLANNING_FORECAST_VERSION (
     APPROVED_BY        VARCHAR(100),
     APPROVED_AT        TIMESTAMP_NTZ,
     NOTES              VARCHAR(2000),
-    -- FX rate and cover targets in force at approval, frozen onto the version.
+    -- Buy bands and cover targets in force at approval, frozen onto the version.
     -- Without this a historical forecast becomes uninterpretable the moment
-    -- someone changes the FX setting: its AUD figures would silently re-state.
+    -- someone changes a setting: its buy position would silently re-state.
     SETTINGS_SNAPSHOT  VARIANT
 );
 
@@ -231,12 +231,12 @@ CREATE OR REPLACE TABLE BABY_MART_DEMO.ANALYTICS.PLANNING_FORECAST_VALUE (
     WEEK_NO           INT,
     WEEK_SEQ          INT,
     METRIC            VARCHAR(30),
-    VALUE_PHP         NUMBER(18,2),
+    METRIC_VALUE         NUMBER(18,2),
     -- The attribution the history page reads: what the model said, and what the
     -- planner moved. Kept separate so a version-over-version move can be
     -- explained rather than merely observed.
-    ML_BASELINE_PHP   NUMBER(18,2),
-    PLANNER_DELTA_PHP NUMBER(18,2)
+    ML_BASELINE   NUMBER(18,2),
+    PLANNER_DELTA NUMBER(18,2)
 );
 
 -- ---------- 7. Decision log ----------
@@ -273,8 +273,8 @@ SELECT
     w.FISCAL_YEAR, w.PERIOD_CODE, w.PERIOD_NO, w.MONTH_NAME, w.HALF,
     w.WEEK_NO, w.WEEK_SEQ, w.WEEK_LABEL, w.WEEK_ENDING_DATE, w.IS_CLOSED,
     w.METRIC,
-    COALESCE(c.VALUE_PHP, w.VALUE_PHP)          AS VALUE_PHP,
-    w.VALUE_PHP                                 AS BASELINE_PHP,
+    COALESCE(c.METRIC_VALUE, w.METRIC_VALUE)          AS METRIC_VALUE,
+    w.METRIC_VALUE                                 AS BASELINE_VALUE,
     (c.SCENARIO_ID IS NOT NULL)                 AS IS_EDITED,
     COALESCE(c.IS_PINNED, FALSE)                AS IS_PINNED,
     c.REASON_CODE,
@@ -308,19 +308,19 @@ CREATE OR REPLACE VIEW BABY_MART_DEMO.ANALYTICS.VW_SCENARIO_IMPACT AS
 WITH cell_impact AS (
     SELECT
         v.SCENARIO_ID,
-        SUM(IFF(v.METRIC = 'SLS_PHP',    v.BASELINE_PHP, 0)) AS BASE_SLS,
-        SUM(IFF(v.METRIC = 'SLS_PHP',    v.VALUE_PHP,    0)) AS SCEN_SLS,
-        SUM(IFF(v.METRIC = 'SLS_UNITS',  v.BASELINE_PHP, 0)) AS BASE_UNITS,
-        SUM(IFF(v.METRIC = 'SLS_UNITS',  v.VALUE_PHP,    0)) AS SCEN_UNITS,
-        SUM(IFF(v.METRIC = 'POS_GP_AMT', v.BASELINE_PHP, 0)) AS BASE_GP,
-        SUM(IFF(v.METRIC = 'POS_GP_AMT', v.VALUE_PHP,    0)) AS SCEN_GP,
+        SUM(IFF(v.METRIC = 'SLS_AUD',    v.BASELINE_VALUE, 0)) AS BASE_SLS,
+        SUM(IFF(v.METRIC = 'SLS_AUD',    v.METRIC_VALUE,    0)) AS SCEN_SLS,
+        SUM(IFF(v.METRIC = 'SLS_UNITS',  v.BASELINE_VALUE, 0)) AS BASE_UNITS,
+        SUM(IFF(v.METRIC = 'SLS_UNITS',  v.METRIC_VALUE,    0)) AS SCEN_UNITS,
+        SUM(IFF(v.METRIC = 'POS_GP_AMT', v.BASELINE_VALUE, 0)) AS BASE_GP,
+        SUM(IFF(v.METRIC = 'POS_GP_AMT', v.METRIC_VALUE,    0)) AS SCEN_GP,
         COUNT_IF(v.IS_EDITED)                                AS EDITED_CELLS
     FROM BABY_MART_DEMO.ANALYTICS.VW_SCENARIO_WEEKLY v
     GROUP BY v.SCENARIO_ID
 ),
 stock_impact AS (
     SELECT SCENARIO_ID,
-           SUM(STOCK_DELTA_PHP)              AS STOCK_DELTA_PHP,
+           SUM(STOCK_DELTA_AUD)              AS STOCK_DELTA_AUD,
            COUNT_IF(ACTION = 'DROP')         AS OPTIONS_DROPPED,
            COUNT_IF(ACTION = 'ADD')          AS OPTIONS_ADDED,
            COUNT_IF(ACTION = 'REPRICE')      AS OPTIONS_REPRICED
@@ -333,12 +333,12 @@ SELECT
     s.FISCAL_YEAR, s.HALF, s.STATUS, s.NARRATIVE, s.ASSUMPTIONS,
     s.CREATED_BY, s.CREATED_AT,
     ci.BASE_SLS, ci.SCEN_SLS,
-    ci.SCEN_SLS - ci.BASE_SLS                                             AS SLS_DELTA_PHP,
+    ci.SCEN_SLS - ci.BASE_SLS                                             AS SLS_DELTA_AUD,
     ROUND(100.0 * (ci.SCEN_SLS - ci.BASE_SLS) / NULLIF(ci.BASE_SLS, 0), 2) AS SLS_DELTA_PCT,
     ci.BASE_UNITS, ci.SCEN_UNITS,
     ci.SCEN_UNITS - ci.BASE_UNITS                                         AS UNITS_DELTA,
     ci.BASE_GP, ci.SCEN_GP,
-    ci.SCEN_GP - ci.BASE_GP                                               AS GP_DELTA_PHP,
+    ci.SCEN_GP - ci.BASE_GP                                               AS GP_DELTA_AUD,
     ROUND(100.0 * (ci.SCEN_GP - ci.BASE_GP) / NULLIF(ci.BASE_GP, 0), 2)   AS GP_DELTA_PCT,
     -- Ratios rebuilt from the additive pair at each side.
     ROUND(ci.BASE_SLS / NULLIF(ci.BASE_UNITS, 0), 2)                      AS BASE_ASP,
@@ -347,7 +347,7 @@ SELECT
     ROUND(100.0 * ci.SCEN_GP / NULLIF(ci.SCEN_SLS, 0), 2)                 AS SCEN_GP_PCT,
     ROUND(100.0 * ci.SCEN_GP / NULLIF(ci.SCEN_SLS, 0)
         - 100.0 * ci.BASE_GP / NULLIF(ci.BASE_SLS, 0), 2)                 AS GP_PCT_DELTA_PP,
-    COALESCE(si.STOCK_DELTA_PHP, 0)                                       AS STOCK_DELTA_PHP,
+    COALESCE(si.STOCK_DELTA_AUD, 0)                                       AS STOCK_DELTA_AUD,
     COALESCE(si.OPTIONS_DROPPED, 0)                                       AS OPTIONS_DROPPED,
     COALESCE(si.OPTIONS_ADDED, 0)                                         AS OPTIONS_ADDED,
     COALESCE(si.OPTIONS_REPRICED, 0)                                      AS OPTIONS_REPRICED,

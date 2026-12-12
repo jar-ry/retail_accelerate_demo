@@ -41,7 +41,7 @@ describe("tool results", () => {
   const ontology = JSON.stringify({ available: true, named_in_question: ["DIFOT %"],
     detail: [{ name: "DIFOT %", kind: "METRIC" }, { name: "DIFOT Target", kind: "POLICY" }] });
   const sense = { available: true, documents: [
-    { kind: "table_entity", about: "TEMP.JARCHEN_ANALYTICS.DT_SUPPLIER_DIFOT" },
+    { kind: "table_entity", about: "BABY_MART_DEMO.ANALYTICS.DT_SUPPLIER_DIFOT" },
     { kind: "qbe", about: "STREAMLIT:56b3ad6327ebbcee" }] };
 
   it("reads a payload sent as text, as JSON, or as a procedure's result", () => {

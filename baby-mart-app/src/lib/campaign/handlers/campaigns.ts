@@ -53,7 +53,7 @@ export async function getCampaign(campaignIdRaw: string | null) {
     // Treated members still being contacted whose home store is short of the
     // promoted brand NOW. The audience's STOCK_CONFLICT is frozen at lock (it is a
     // measurement dimension); the monitoring alert reads the live supply position,
-    // so an approved stockout recovery (sql/46) clears it.
+    // so it clears when the stores are restocked.
     { sql: `SELECT COUNT(*) AS N FROM ${S}.AUDIENCE_MEMBER am JOIN ${S}.CAMPAIGN c ON c.CAMPAIGN_ID = am.CAMPAIGN_ID
             WHERE am.CAMPAIGN_ID = ? AND am.GROUP_CODE = 'TREATED' AND am.SUPPRESSED_AT IS NULL
               AND am.HOME_STORE_CODE IN (SELECT STORE_CODE FROM ${S}.SUPPLY_POSITION WHERE BRAND_NAME = c.PROMOTED_BRAND AND STATUS = 'SHORT')`, binds: [campaignId] },
@@ -167,7 +167,7 @@ export async function alertAction(body: unknown, user: string) {
       taken = "Paused the campaign";
     } else if (action !== "DISMISS") {
       // Stock: members whose home store is short of the brand now (the live supply
-      // position, which an approved stockout recovery lifts), not the lock-time flag.
+      // position, which clears when the stores are restocked), not the lock-time flag.
       const cond = action === "SUPPRESS_STOCK" ? `HOME_STORE_CODE IN (SELECT STORE_CODE FROM ${S}.SUPPLY_POSITION WHERE BRAND_NAME = ? AND STATUS = 'SHORT')`
         : "COALESCE(NEG_VOICE_120D, 0) > 0 AND NEG_THEME IN ('Price and value', 'Promotions and offers')";
       const r = await run(
@@ -196,7 +196,7 @@ export async function alertAction(body: unknown, user: string) {
 // Every number it writes is checked against the evidence.
 
 /** The latest investigation of a campaign by CAMPAIGN_INVESTIGATOR_AGENT, as the
- *  chat route logged it (src/lib/campaign/agent-log.ts). Runs from the earlier
+ *  chat route logged it (src/lib/agent/log.ts). Runs from the earlier
  *  AI_COMPLETE investigator have a different shape and are not shown. */
 export async function getInvestigation(campaignIdRaw: string | null) {
   const cid = id(campaignIdRaw);

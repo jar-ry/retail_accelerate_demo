@@ -1,0 +1,430 @@
+{
+ "version": 1,
+ "persona": "nps",
+ "entries": {
+  "1c90kbu0okkf7m": {
+   "key": "GET /api/sentiment/pulse",
+   "kind": "json",
+   "ms": 4700
+  },
+  "18ovi160l0fcwy": {
+   "key": "GET /api/sentiment/store",
+   "kind": "json",
+   "ms": 3802
+  },
+  "0v8v45y0j1sa8e": {
+   "key": "GET /api/sentiment/risk",
+   "kind": "json",
+   "ms": 9081
+  },
+  "0rxqgp40ab3sy8": {
+   "key": "GET /api/sentiment/map/stores?category=ALL&period=1&state=NSW&tier=ALL&week=2026-04-27",
+   "kind": "json",
+   "ms": 2507
+  },
+  "1s9go1w04hmi5o": {
+   "key": "GET /api/sentiment/map/stores?category=ALL&period=1&state=WA&tier=ALL&week=2026-04-27",
+   "kind": "json",
+   "ms": 8130
+  },
+  "0ahq4he05vv516": {
+   "key": "GET /api/sentiment/map/stores?category=ALL&period=1&state=VIC&tier=ALL&week=2026-04-27",
+   "kind": "json",
+   "ms": 4261
+  },
+  "0uf49ug0snhg8g": {
+   "key": "GET /api/sentiment/map/stores?category=ALL&period=1&state=ACT&tier=ALL&week=2026-04-27",
+   "kind": "json",
+   "ms": 3769
+  },
+  "184yxqp1n4tdyx": {
+   "key": "GET /api/sentiment/map/stores?category=ALL&period=1&state=QLD&tier=ALL&week=2026-04-27",
+   "kind": "json",
+   "ms": 2694
+  },
+  "07m8xio16pzak8": {
+   "key": "GET /api/sentiment/map/stores?category=ALL&period=1&state=SA&tier=ALL&week=2026-04-27",
+   "kind": "json",
+   "ms": 3798
+  },
+  "0jp3m1j1kre3lb": {
+   "key": "GET /api/sentiment/map?category=ALL&period=1&tier=ALL",
+   "kind": "json",
+   "ms": 2795
+  },
+  "1jjs4km0adfeta": {
+   "key": "GET /api/sentiment/map/stores?category=ALL&period=1&state=NT&tier=ALL&week=2026-04-27",
+   "kind": "json",
+   "ms": 2572
+  },
+  "1v95inu0r25w8y": {
+   "key": "GET /api/sentiment/store?code=S015&week=2026-04-27",
+   "kind": "json",
+   "ms": 3629
+  },
+  "0xwhizn0lpm5fv": {
+   "key": "GET /api/sentiment/store?code=S052&week=2026-04-27",
+   "kind": "json",
+   "ms": 3358
+  },
+  "0fo6kmm1sodoeu": {
+   "key": "GET /api/sentiment/store?code=S011&week=2026-04-27",
+   "kind": "json",
+   "ms": 7967
+  },
+  "10dpr830q8kngb": {
+   "key": "GET /api/sentiment/store?code=S045&week=2026-04-27",
+   "kind": "json",
+   "ms": 6626
+  },
+  "0y9hfbe09k60pe": {
+   "key": "GET /api/sentiment/store?code=S060&week=2026-04-27",
+   "kind": "json",
+   "ms": 3061
+  },
+  "0kjsxng111kwo4": {
+   "key": "GET /api/sentiment/store?code=S057&week=2026-04-27",
+   "kind": "json",
+   "ms": 2853
+  },
+  "1rgvuht056evop": {
+   "key": "GET /api/sentiment/store?code=S010&week=2026-04-27",
+   "kind": "json",
+   "ms": 4396
+  },
+  "1wtu1nz1rsnhef": {
+   "key": "GET /api/sentiment/store?code=S012&week=2026-04-27",
+   "kind": "json",
+   "ms": 2513
+  },
+  "1rj1k020ttupbe": {
+   "key": "GET /api/sentiment/store?code=S046&week=2026-04-27",
+   "kind": "json",
+   "ms": 2286
+  },
+  "05iual91f9e8th": {
+   "key": "GET /api/sentiment/store?code=S014&week=2026-04-27",
+   "kind": "json",
+   "ms": 3076
+  },
+  "098zuzm1wtptje": {
+   "key": "GET /api/sentiment/store?code=S037&week=2026-04-27",
+   "kind": "json",
+   "ms": 3405
+  },
+  "0jy1vun19ixiuv": {
+   "key": "GET /api/sentiment/store?code=S038&week=2026-04-27",
+   "kind": "json",
+   "ms": 2942
+  },
+  "1v6tzij1yxy5g3": {
+   "key": "GET /api/sentiment/store?code=S016&week=2026-04-27",
+   "kind": "json",
+   "ms": 3691
+  },
+  "1icdv1n1i99nsz": {
+   "key": "GET /api/sentiment/store?code=S009&week=2026-04-27",
+   "kind": "json",
+   "ms": 3118
+  },
+  "0bhooro00arnbg": {
+   "key": "GET /api/sentiment/store?code=S013&week=2026-04-27",
+   "kind": "json",
+   "ms": 3337
+  },
+  "0u45a6u14he7a6": {
+   "key": "GET /api/sentiment/store?code=S042&week=2026-04-27",
+   "kind": "json",
+   "ms": 3067
+  },
+  "16wtpb70upybrf": {
+   "key": "GET /api/sentiment/store?code=S027&week=2026-04-27",
+   "kind": "json",
+   "ms": 3978
+  },
+  "0t8f36f1b3abvj": {
+   "key": "GET /api/sentiment/store?code=S041&week=2026-04-27",
+   "kind": "json",
+   "ms": 3810
+  },
+  "0eqh1t21582sj2": {
+   "key": "GET /api/sentiment/store?code=S055&week=2026-04-27",
+   "kind": "json",
+   "ms": 2882
+  },
+  "0hi92dk0zp7w40": {
+   "key": "GET /api/sentiment/store?code=S026&week=2026-04-27",
+   "kind": "json",
+   "ms": 2263
+  },
+  "0vajssa1qswfv6": {
+   "key": "GET /api/sentiment/store?code=S059&week=2026-04-27",
+   "kind": "json",
+   "ms": 2723
+  },
+  "1c1u3mp09y79yx": {
+   "key": "GET /api/sentiment/store?code=S029&week=2026-04-27",
+   "kind": "json",
+   "ms": 2168
+  },
+  "0xgk7fy1aaif1i": {
+   "key": "GET /api/sentiment/store?code=S028&week=2026-04-27",
+   "kind": "json",
+   "ms": 4412
+  },
+  "13knuph0v2qihp": {
+   "key": "GET /api/sentiment/store?code=S050&week=2026-04-27",
+   "kind": "json",
+   "ms": 3662
+  },
+  "049zipv0x8m4dn": {
+   "key": "GET /api/sentiment/store?code=S001&week=2026-04-27",
+   "kind": "json",
+   "ms": 2766
+  },
+  "1vy36rq1l845n2": {
+   "key": "GET /api/sentiment/store?code=S006&week=2026-04-27",
+   "kind": "json",
+   "ms": 2335
+  },
+  "13fe6jc01x8gps": {
+   "key": "GET /api/sentiment/store?code=S035&week=2026-04-27",
+   "kind": "json",
+   "ms": 3521
+  },
+  "15lvxv60hk0nh6": {
+   "key": "GET /api/sentiment/store?code=S002&week=2026-04-27",
+   "kind": "json",
+   "ms": 4894
+  },
+  "01w7ck50t7xg3h": {
+   "key": "GET /api/sentiment/store?code=S003&week=2026-04-27",
+   "kind": "json",
+   "ms": 3156
+  },
+  "1r8u43p00baiel": {
+   "key": "GET /api/sentiment/store?code=S036&week=2026-04-27",
+   "kind": "json",
+   "ms": 3557
+  },
+  "19vsum400ti6bo": {
+   "key": "GET /api/sentiment/store?code=S004&week=2026-04-27",
+   "kind": "json",
+   "ms": 2841
+  },
+  "088yjvd170l2o1": {
+   "key": "GET /api/sentiment/store?code=S007&week=2026-04-27",
+   "kind": "json",
+   "ms": 3144
+  },
+  "1xwu2401g7zqug": {
+   "key": "GET /api/sentiment/store?code=S008&week=2026-04-27",
+   "kind": "json",
+   "ms": 3681
+  },
+  "1a11ogi0lrxol6": {
+   "key": "GET /api/sentiment/store?code=S051&week=2026-04-27",
+   "kind": "json",
+   "ms": 2599
+  },
+  "199bb470asep73": {
+   "key": "GET /api/sentiment/store?code=S005&week=2026-04-27",
+   "kind": "json",
+   "ms": 3371
+  },
+  "15najft0luoj0x": {
+   "key": "GET /api/sentiment/store?code=S043&week=2026-04-27",
+   "kind": "json",
+   "ms": 4060
+  },
+  "0lsbenb0ncm7lb": {
+   "key": "GET /api/sentiment/store?code=S056&week=2026-04-27",
+   "kind": "json",
+   "ms": 2357
+  },
+  "1q8f56x0jfhib5": {
+   "key": "GET /api/sentiment/store?code=S032&week=2026-04-27",
+   "kind": "json",
+   "ms": 3158
+  },
+  "1h9fppy0tfo8hq": {
+   "key": "GET /api/sentiment/store?code=S033&week=2026-04-27",
+   "kind": "json",
+   "ms": 3214
+  },
+  "1af2xq101uu901": {
+   "key": "GET /api/sentiment/store?code=S018&week=2026-04-27",
+   "kind": "json",
+   "ms": 5199
+  },
+  "10v1l101yb0y0c": {
+   "key": "GET /api/sentiment/store?code=S039&week=2026-04-27",
+   "kind": "json",
+   "ms": 2872
+  },
+  "1mfm5150r006qp": {
+   "key": "GET /api/sentiment/store?code=S021&week=2026-04-27",
+   "kind": "json",
+   "ms": 3443
+  },
+  "014zhw017lsp6g": {
+   "key": "GET /api/sentiment/store?code=S017&week=2026-04-27",
+   "kind": "json",
+   "ms": 4124
+  },
+  "0tk53z01a1x2zo": {
+   "key": "GET /api/sentiment/store?code=S022&week=2026-04-27",
+   "kind": "json",
+   "ms": 2653
+  },
+  "0gp5ulh0q8k8wd": {
+   "key": "GET /api/sentiment/store?code=S047&week=2026-04-27",
+   "kind": "json",
+   "ms": 3286
+  },
+  "08hww200qovpsg": {
+   "key": "GET /api/sentiment/store?code=S053&week=2026-04-27",
+   "kind": "json",
+   "ms": 5681
+  },
+  "1a51qtw1nbchzg": {
+   "key": "GET /api/sentiment/store?code=S048&week=2026-04-27",
+   "kind": "json",
+   "ms": 2504
+  },
+  "0nqt84m1e8eyum": {
+   "key": "GET /api/sentiment/store?code=S020&week=2026-04-27",
+   "kind": "json",
+   "ms": 4269
+  },
+  "1df9ypl0hzo0f5": {
+   "key": "GET /api/sentiment/store?code=S054&week=2026-04-27",
+   "kind": "json",
+   "ms": 2481
+  },
+  "0bqa0ti1m7u0bi": {
+   "key": "GET /api/sentiment/store?code=S019&week=2026-04-27",
+   "kind": "json",
+   "ms": 3759
+  },
+  "10rnb2k1fdopjo": {
+   "key": "GET /api/sentiment/store?code=S040&week=2026-04-27",
+   "kind": "json",
+   "ms": 2728
+  },
+  "0pu3jrx1lhmool": {
+   "key": "GET /api/sentiment/store?code=S058&week=2026-04-27",
+   "kind": "json",
+   "ms": 3259
+  },
+  "1xa8bbz0jpsyzb": {
+   "key": "GET /api/sentiment/store?code=S049&week=2026-04-27",
+   "kind": "json",
+   "ms": 3511
+  },
+  "0usnkyv0wcydwv": {
+   "key": "GET /api/sentiment/store?code=S023&week=2026-04-27",
+   "kind": "json",
+   "ms": 2821
+  },
+  "1j1dus20us9uwq": {
+   "key": "GET /api/sentiment/store?code=S024&week=2026-04-27",
+   "kind": "json",
+   "ms": 4073
+  },
+  "1cl01111432ot9": {
+   "key": "GET /api/sentiment/store?code=S025&week=2026-04-27",
+   "kind": "json",
+   "ms": 5694
+  },
+  "0ru89a41bpnlb8": {
+   "key": "GET /api/sentiment/meta",
+   "kind": "json",
+   "ms": 1480
+  },
+  "1lvyh0z1t9ds63": {
+   "key": "GET /api/sentiment/store?code=S034&week=2026-04-27",
+   "kind": "json",
+   "ms": 2830
+  },
+  "1ikn9pj0dxy6db": {
+   "key": "POST /api/agent/chat {\"agent\":\"npsInvestigator\",\"message\":\"Why did NSW NPS fall in late April?\",\"stage\":\"NPS_INVESTIGATE\"}",
+   "kind": "ndjson",
+   "ms": 90503
+  },
+  "19laffp03nwzgd": {
+   "key": "POST /api/agent/chat {\"agent\":\"npsInvestigator\",\"message\":\"What has driven the national NPS decline since February?\",\"stage\":\"NPS_INVESTIGATE\"}",
+   "kind": "ndjson",
+   "ms": 69758
+  },
+  "0n0xw6t00uga99": {
+   "key": "POST /api/agent/chat {\"agent\":\"npsInvestigator\",\"message\":\"WA customers are complaining about delivery. Is it a real operational problem?\",\"stage\":\"NPS_INVESTIGATE\"}",
+   "kind": "ndjson",
+   "ms": 78630
+  }
+ },
+ "pages": [
+  "/sentiment",
+  "/sentiment/investigate",
+  "/sentiment/map",
+  "/sentiment/risk",
+  "/sentiment/store",
+  "/sentiment/store/S001",
+  "/sentiment/store/S002",
+  "/sentiment/store/S003",
+  "/sentiment/store/S004",
+  "/sentiment/store/S005",
+  "/sentiment/store/S006",
+  "/sentiment/store/S007",
+  "/sentiment/store/S008",
+  "/sentiment/store/S009",
+  "/sentiment/store/S010",
+  "/sentiment/store/S011",
+  "/sentiment/store/S012",
+  "/sentiment/store/S013",
+  "/sentiment/store/S014",
+  "/sentiment/store/S015",
+  "/sentiment/store/S016",
+  "/sentiment/store/S017",
+  "/sentiment/store/S018",
+  "/sentiment/store/S019",
+  "/sentiment/store/S020",
+  "/sentiment/store/S021",
+  "/sentiment/store/S022",
+  "/sentiment/store/S023",
+  "/sentiment/store/S024",
+  "/sentiment/store/S025",
+  "/sentiment/store/S026",
+  "/sentiment/store/S027",
+  "/sentiment/store/S028",
+  "/sentiment/store/S029",
+  "/sentiment/store/S032",
+  "/sentiment/store/S033",
+  "/sentiment/store/S034",
+  "/sentiment/store/S035",
+  "/sentiment/store/S036",
+  "/sentiment/store/S037",
+  "/sentiment/store/S038",
+  "/sentiment/store/S039",
+  "/sentiment/store/S040",
+  "/sentiment/store/S041",
+  "/sentiment/store/S042",
+  "/sentiment/store/S043",
+  "/sentiment/store/S045",
+  "/sentiment/store/S046",
+  "/sentiment/store/S047",
+  "/sentiment/store/S048",
+  "/sentiment/store/S049",
+  "/sentiment/store/S050",
+  "/sentiment/store/S051",
+  "/sentiment/store/S052",
+  "/sentiment/store/S053",
+  "/sentiment/store/S054",
+  "/sentiment/store/S055",
+  "/sentiment/store/S056",
+  "/sentiment/store/S057",
+  "/sentiment/store/S058",
+  "/sentiment/store/S059",
+  "/sentiment/store/S060"
+ ]
+}

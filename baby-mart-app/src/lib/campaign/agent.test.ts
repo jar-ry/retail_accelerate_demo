@@ -62,10 +62,10 @@ describe("agent answer blocks", () => {
 });
 
 // Recorded runs of the Global Planning agents on canonical (agent/deploy_plan_agents.sql):
-// the investigator on PRAMS & STROLLERS, the builder on a PHP 2M goal seek and on
+// the investigator on PRAMS & STROLLERS, the builder on a 2M goal seek and on
 // an open-ended "behind budget and overbought" request.
 describe("planning agent answers", () => {
-  it("verifies every PHP figure the planning agents wrote against their tools", () => {
+  it("verifies every figure the planning agents wrote against their tools", () => {
     for (const [name, tag] of [["plan_inv_prams", "rca"], ["plan_build_single", "scenario"], ["plan_build_prams", "scenario"]] as const) {
       const f = fixture(name);
       const s = splitBlock(f.text, tag);
@@ -96,12 +96,12 @@ describe("planning agent answers", () => {
     expect(b.options.map((o) => o.scenario_id)).toContain(b.recommended);
   });
 
-  it("flags an invented peso amount", () => {
+  it("flags an invented dollar amount", () => {
     const f = fixture("plan_build_single");
     const s = splitBlock(f.text, "scenario");
-    const v = verifyAnswer("scenario", s.block, `${s.after}\nThis also frees PHP 777.7M of open-to-buy.`, results(f), f.question);
+    const v = verifyAnswer("scenario", s.block, `${s.after}\nThis also frees A$777.7M of open-to-buy.`, results(f), f.question);
     expect(v.verified).toBe(false);
-    expect(v.unmatched).toEqual(["prose: PHP 777.7M"]);
+    expect(v.unmatched).toEqual(["prose: A$777.7M"]);
   });
 
   it("reads an abbreviated scenario id as a code, not a figure", () => {
@@ -113,7 +113,8 @@ describe("planning agent answers", () => {
 
   it("describes the planning tools' steps in words", () => {
     expect(describeInput("TestPlanHypothesis", { NODE: "PRAMS & STROLLERS", DIMENSION: "traded" })).toBe("PRAMS & STROLLERS · split by traded");
-    expect(describeInput("GoalSeek", { NODE: "SINGLE STROLLER", TARGET_GP_PHP: 2000000, HALF: "H2" })).toBe("SINGLE STROLLER · PHP 2.0M GP · H2");
+    expect(describeInput("GoalSeek", { NODE: "SINGLE STROLLER", TARGET_GP_AUD: 2000000, HALF: "H2" })).toBe("SINGLE STROLLER · A$2.0M GP · H2");
+    expect(describeInput("GoalSeek", { NODE: "SINGLE STROLLER", TARGET_GP_AUD: 15000, HALF: "H2" })).toBe("SINGLE STROLLER · A$15K GP · H2");
     expect(describeInput("RangeCut", { CLASS_NAME: "TRAVEL SYSTEM", BOTTOM_PCT: 25, HALF: "H2" })).toBe("TRAVEL SYSTEM · bottom 25% · H2");
   });
 });
@@ -228,7 +229,7 @@ describe("brand investigator answers", () => {
 describe("stockout recovery builder answers", () => {
   type Opt = { option_id: string; label: string; transfer_units?: number; po_units?: number; stockout_days?: number; lifts_shortage?: boolean;
     guardrails?: { level: string; message: string }[] };
-  type Plan = { plan_id: string; dc_state: string; recommended: string; options: Opt[]; do_nothing?: { stockout_days?: number }; campaign_effect?: string };
+  type Plan = { plan_id: string; dc_state: string; recommended: string; options: Opt[]; do_nothing?: { stockout_days?: number } };
   const plan = (name: string) => splitBlock<Plan>(fixture(name).text, "po_plan").block!;
   const opt = (p: Plan, id: string) => p.options.find((o) => o.option_id === id)!;
   const tools = (name: string) => fixture(name).events.filter((e) => e.event === "response.tool_use").map((e) => String(e.data.name));
@@ -633,7 +634,7 @@ describe("NPS investigator answers", () => {
     }
   });
 
-  it("traces NSW to the Rascal + Friends stockout, amplified by camp-001, and hands off to Stockout Recovery", () => {
+  it("traces NSW to the Rascal + Friends stockout, amplified by camp-001, with a Supply action", () => {
     const b = rca("nps_nsw");
     expect(b.headline).toMatch(/Rascal \+ Friends/);
     expect(b.confidence).toBe("High");
@@ -642,7 +643,7 @@ describe("NPS investigator answers", () => {
     expect(verdict(b, /supplier|supply|DIFOT/i)).toBe("CONFIRMED");
     expect(verdict(b, /price/i)).toBe("RULED_OUT");
     expect(verdict(b, /store/i)).toBe("RULED_OUT");
-    expect(b.actions.some((a) => a.owner === "Supply" && /Rascal/.test(a.recovery_prompt ?? ""))).toBe(true);
+    expect(b.actions.some((a) => a.owner === "Supply" && /Rascal/.test(`${a.action} ${a.recovery_prompt ?? ""}`))).toBe(true);
     expect(b.actions.some((a) => a.owner === "CRM" && /camp-001/.test(a.action))).toBe(true);
   });
 

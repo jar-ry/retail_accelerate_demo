@@ -5,18 +5,17 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ChevronRight } from "lucide-react";
 import {
-  Breadcrumb, PageHeader, KpiCard, Card, CurrencyToggle, BuyStatusPill,
+  Breadcrumb, PageHeader, KpiCard, Card, BuyStatusPill,
   Loading, ErrorState, Th, Td,
-  fmtMoney, fmtNum, type Currency,
+  fmtMoney, fmtNum,
 } from "../_components/ui";
-import { SettingTip, ColumnLegend, COVER_COLUMNS } from "../_components/settingTip";
+import { ColumnLegend, COVER_COLUMNS } from "../_components/settingTip";
 import { toPathSegment } from "@/lib/class-slug";
 import { usePlanningData, type OtbRow, type OtbWeek } from "../_components/usePlanning";
 
 const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
 
 type Response = {
-  currency: Currency;
   departments: OtbRow[];
   classes: OtbRow[];
   trend: OtbWeek[];
@@ -25,9 +24,8 @@ type Response = {
 type Filter = "ALL" | "OVERBUY" | "UNDERBUY";
 
 export default function OtbPage() {
-  const [currency, setCurrency] = useState<Currency>("PHP");
   const [filter, setFilter] = useState<Filter>("ALL");
-  const { data, error, loading } = usePlanningData<Response>("otb", currency);
+  const { data, error, loading } = usePlanningData<Response>("otb");
 
   if (loading) return <Loading what="open-to-buy position" />;
   if (error) return <ErrorState message={error} backHref="/planning" backLabel="Planning dashboard" />;
@@ -60,18 +58,16 @@ export default function OtbPage() {
       <PageHeader
         title="Open-to-Buy Position"
         subtitle="BABY MART · F27 H1 · stock, commitments and remaining buying capacity"
-        right={<CurrencyToggle currency={currency} onChange={setCurrency}
-              fxTip={<SettingTip settingKeys={["FX_RATE_PHP_AUD"]} align="right" />} />}
       />
 
       <div className="grid grid-cols-6 gap-3 mb-6">
-        <KpiCard label="Stock on Hand" value={fmtMoney(totals.stock, currency)} />
-        <KpiCard label="On Order" value={fmtMoney(totals.onOrder, currency)} sub="Already committed" />
-        <KpiCard label="Open-to-Buy" value={fmtMoney(totals.otb, currency)}
+        <KpiCard label="Stock on Hand" value={fmtMoney(totals.stock)} />
+        <KpiCard label="On Order" value={fmtMoney(totals.onOrder)} sub="Already committed" />
+        <KpiCard label="Open-to-Buy" value={fmtMoney(totals.otb)}
           sub={totals.otb < 0 ? "Overbought overall" : "Headroom to buy"}
           subClass={totals.otb < 0 ? "text-amber-700" : "text-emerald-700"} />
-        <KpiCard label="Horizon Sales" value={fmtMoney(totals.sales, currency)} sub="Jan–Jun plan" />
-        <KpiCard label="Markdown" value={fmtMoney(totals.markdown, currency)}
+        <KpiCard label="Horizon Sales" value={fmtMoney(totals.sales)} sub="Jan–Jun plan" />
+        <KpiCard label="Markdown" value={fmtMoney(totals.markdown)}
           sub={`${((totals.markdown / (totals.sales || 1)) * 100).toFixed(1)}% of sales`} />
         <KpiCard label="Exceptions" value={`${overbuy + underbuy}`}
           sub={`${overbuy} overbuy · ${underbuy} underbuy`}
@@ -108,7 +104,7 @@ export default function OtbPage() {
             height: 320, margin: { l: 60, r: 55, t: 10, b: 50 },
             font: { family: "Inter, system-ui, sans-serif", size: 11 },
             barmode: "group", showlegend: true, legend: { orientation: "h", y: -0.2 },
-            yaxis: { title: { text: currency }, gridcolor: "#f1f5f9" },
+            yaxis: { title: { text: "AUD" }, gridcolor: "#f1f5f9" },
             // rangemode "tozero": a cover axis that starts above zero
             // exaggerates every movement on it. See the note on the class page.
             yaxis2: {
@@ -154,14 +150,14 @@ export default function OtbPage() {
                       {d.department}
                     </Link>
                   </Td>
-                  <Td align="right" mono>{fmtMoney(d.stock, currency)}</Td>
-                  <Td align="right" mono>{fmtMoney(d.onOrder, currency)}</Td>
+                  <Td align="right" mono>{fmtMoney(d.stock)}</Td>
+                  <Td align="right" mono>{fmtMoney(d.onOrder)}</Td>
                   <Td align="right" mono className="font-semibold">{d.coverWeeks.toFixed(1)}w</Td>
                   <Td align="right" mono className="text-slate-500">{d.targetCoverWeeks.toFixed(1)}w</Td>
                   <Td align="right" mono className={d.otbAvailable < 0 ? "text-amber-700 font-semibold" : ""}>
-                    {fmtMoney(d.otbAvailable, currency)}
+                    {fmtMoney(d.otbAvailable)}
                   </Td>
-                  <Td align="right" mono>{fmtMoney(d.horizonSales, currency)}</Td>
+                  <Td align="right" mono>{fmtMoney(d.horizonSales)}</Td>
                   <Td align="center"><BuyStatusPill status={d.buyStatus} /></Td>
                   <Td align="right">
                     <Link href={`/planning/otb/${toPathSegment(d.department ?? "")}`}>
@@ -217,16 +213,16 @@ export default function OtbPage() {
                       </Link>
                     </Td>
                     <Td className="text-slate-500 text-xs">{c.department}</Td>
-                    <Td align="right" mono>{fmtMoney(c.stock, currency)}</Td>
+                    <Td align="right" mono>{fmtMoney(c.stock)}</Td>
                     <Td align="right" mono>{fmtNum(c.stockUnits)}</Td>
-                    <Td align="right" mono>{fmtMoney(c.onOrder, currency)}</Td>
+                    <Td align="right" mono>{fmtMoney(c.onOrder)}</Td>
                     <Td align="right" mono className="font-semibold">{c.coverWeeks.toFixed(1)}w</Td>
                     <Td align="right" mono className="text-slate-500">{c.targetCoverWeeks.toFixed(1)}w</Td>
                     <Td align="right" mono className={gap > 0 ? "text-amber-700" : "text-red-600"}>
                       {gap > 0 ? "+" : ""}{gap.toFixed(1)}w
                     </Td>
                     <Td align="right" mono className={c.otbAvailable < 0 ? "text-amber-700 font-semibold" : ""}>
-                      {fmtMoney(c.otbAvailable, currency)}
+                      {fmtMoney(c.otbAvailable)}
                     </Td>
                     <Td align="center"><BuyStatusPill status={c.buyStatus} /></Td>
                     <Td align="right">

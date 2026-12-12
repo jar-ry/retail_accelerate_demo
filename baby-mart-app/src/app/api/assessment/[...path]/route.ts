@@ -3,15 +3,16 @@ import {
   querySnowflake, querySnowflakeWithBinds, toIsoDateTime,
 } from "@/lib/snowflake";
 
-// ─── AI Assessment API ────────────────────────────────────────────────────────
+// ─── SOP and template API ─────────────────────────────────────────────────────
 //
-// Backs /settings (SOP + insight templates, with version history) and
-// /assessment (run and review cross-dashboard assessments).
-//
-// A full assessment measured at ~52 seconds against Snowhouse: ~17K tokens of
-// input through CORTEX.COMPLETE. Nothing else in this app sets maxDuration, and
-// the default would cut that off, so it is raised here explicitly.
+// Backs /settings (SOP + insight templates, with version history).
+// pack:only planning
+// Also /assessment: run and review cross-dashboard assessments. A full
+// assessment measured at ~52 seconds on a demo account: ~17K tokens of input
+// through CORTEX.COMPLETE. Nothing else in this app sets maxDuration, and the
+// default would cut that off, so it is raised here explicitly.
 export const maxDuration = 300;
+// pack:end
 
 // SQL is written against BABY_MART_DEMO.* literally; querySnowflake pipes every
 // statement through remapNamespace to rewrite the prefix for the target account.
@@ -64,12 +65,14 @@ export async function GET(
     if (segments[0] === "templates" && segments.length === 1) {
       return NextResponse.json(await handleTemplates());
     }
+    // pack:only planning
     if (segments[0] === "runs" && segments.length === 2) {
       return NextResponse.json(await handleRun(segments[1]));
     }
     if (segments[0] === "runs" && segments.length === 1) {
       return NextResponse.json(await handleRuns());
     }
+    // pack:end
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Unknown error";
@@ -91,9 +94,11 @@ export async function POST(
     if (segments[0] === "templates" && segments.length === 1) {
       return await handleSaveTemplate(request);
     }
+    // pack:only planning
     if (segments[0] === "generate" && segments.length === 1) {
       return await handleGenerate(request);
     }
+    // pack:end
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Unknown error";
@@ -259,6 +264,7 @@ async function handleSaveTemplate(request: NextRequest) {
   return NextResponse.json(result);
 }
 
+// pack:only planning
 // ─── Runs ─────────────────────────────────────────────────────────────────────
 
 async function handleRuns() {
@@ -375,3 +381,4 @@ async function handleGenerate(request: NextRequest) {
     metrics: result.metrics ?? null,
   });
 }
+// pack:end

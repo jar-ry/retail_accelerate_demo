@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { querySnowflake, querySnowflakeWithBinds } from "@/lib/snowflake";
-import { sessionUser } from "@/lib/hop/session";
+import { sessionUser } from "@/lib/session";
 
 // Stockout recovery plans (sql/46_supply_recovery.sql).
 //

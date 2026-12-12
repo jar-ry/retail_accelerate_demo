@@ -1,12 +1,12 @@
-// ─── The Ontology compare page: what each column is and how it is judged ──────
+// ─── The Agent Context compare page: what each column is and how it is judged
 //
-// /ontology asks one question of three agents that query the same plain semantic
+// /agent-context asks one question of three agents that query the same plain semantic
 // view (sql/55: the tables and joins, no business rules) and differ only in the
 // context they bring (agent/deploy_ontology_compare_agents.sql). This file holds
 // what the page needs to say about each column, the preset questions, and the
 // pure helpers that read a column's tool results: which governed definitions and
 // Cortex Sense documents it used, the SQL it ran, and whether its answer carries
-// the reference figures computed from the base tables (/api/ontology/reference).
+// the reference figures computed from the base tables (/api/agent-context/reference).
 
 import type { Step } from "@/components/agent/useAgentRun";
 

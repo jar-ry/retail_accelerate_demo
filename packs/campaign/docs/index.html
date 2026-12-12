@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Campaign &amp; CRM: Ideas to Measured Lift · Snow Pack</title>
+  <meta name="description" content="Find out why a live campaign is backfiring, build the next one from real customers with the guardrails checked, and measure every campaign against a holdout. An illustrative Snowflake example on synthetic data." />
+  <link rel="icon" href="try/favicon.svg" />
+  <style>
+    :root { --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --blue: #b45309; --blue-soft: #fffbeb; --amber: #92400e; --amber-soft: #fffbeb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff; line-height: 1.55; }
+    a { color: var(--blue); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .mark { font-weight: 700; font-size: 14px; letter-spacing: .02em; }
+    .mark span { color: var(--muted); font-weight: 500; }
+    nav a { font-size: 14px; color: var(--muted); text-decoration: none; margin-left: 18px; }
+    nav a:hover { color: var(--ink); }
+    .hero { padding-top: 56px; padding-bottom: 28px; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+    h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.12; margin: 10px 0 14px; letter-spacing: -.01em; }
+    .lede { font-size: 18px; color: var(--muted); max-width: 720px; margin: 0 0 24px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none; }
+    .btn.primary { background: var(--blue); color: #fff; }
+    .btn.ghost { border: 1px solid var(--line); color: var(--ink); }
+    .note { margin-top: 26px; padding: 12px 14px; border: 1px solid #fde68a; background: var(--amber-soft); color: var(--amber); border-radius: 8px; font-size: 13.5px; }
+    figure { margin: 0; }
+    .shot { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, .08); background: #fff; }
+    .shot img { display: block; width: 100%; height: auto; }
+    figcaption { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+    .hero-shot { margin-top: 36px; }
+    section { padding: 48px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: -.01em; }
+    .sub { color: var(--muted); margin: 0 0 28px; max-width: 760px; }
+    .steps { display: grid; gap: 40px; }
+    .step { display: grid; grid-template-columns: 1fr 1.35fr; gap: 28px; align-items: center; }
+    .step:nth-child(even) .text { order: 2; }
+    .num { display: inline-flex; width: 28px; height: 28px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); align-items: center; justify-content: center; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+    .step h3 { font-size: 20px; margin: 0 0 8px; }
+    .step p { margin: 0 0 10px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+    .card h4 { margin: 0 0 6px; font-size: 15px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+    ol.run { padding-left: 20px; margin: 0; }
+    ol.run li { margin-bottom: 8px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+    footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13px; color: var(--muted); }
+    @media (max-width: 760px) {
+      .step { grid-template-columns: 1fr; }
+      .step:nth-child(even) .text { order: 0; }
+      .grid { grid-template-columns: 1fr; }
+      nav a.hide-sm { display: none; }
+      .hero { padding-top: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="mark">Snow Pack <span>· Retail</span></div>
+      <nav>
+        <a href="try/">Try it</a>
+        <a class="hide-sm" href="https://github.com/jar-ry/sfguide-campaign-lift/blob/main/BUILD-GUIDE.md">Build guide</a>
+        <a href="https://github.com/jar-ry/sfguide-campaign-lift">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div class="eyebrow">Campaigns and CRM · Cortex Agents</div>
+      <h1>Campaign &amp; CRM: Ideas to Measured Lift</h1>
+      <p class="lede">Find out why a live campaign isn't working, build the next one from real customers with the guardrails checked, and measure every campaign against a holdout so it only claims the sales it caused.</p>
+      <div class="cta">
+        <a class="btn primary" href="try/">Try it in your browser</a>
+        <a class="btn ghost" href="https://github.com/jar-ry/sfguide-campaign-lift#run-it-live">Run it on your account</a>
+      </div>
+      <figure class="hero-shot">
+        <div class="shot"><img src="images/cmp-02-investigate.png" alt="The Campaign Investigator's root cause for camp-001: members at stores short of the promoted brand" width="1035" height="790" /></div>
+        <figcaption>The Campaign Investigator finds a loyalty campaign sending members to stores that are out of the product it promotes.</figcaption>
+      </figure>
+      <div class="note">An illustrative example on synthetic data. Not a production solution and not official Snowflake software. Brand names belong to their owners; every customer and figure is synthetic and describes no real company or person. The hosted example replays recorded AI runs and saves nothing.</div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <h2>The scenario</h2>
+        <p class="sub">A campaign manager at Baby Mart, a specialty baby retailer with a loyalty programme, sees a live campaign with no lift and angry replies, and has to decide what to run next.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="text">
+              <div class="num">1</div>
+              <h3>See what's working, against a holdout</h3>
+              <p>Every campaign is measured against a randomised holdout, so last-touch can't claim sales that would have happened anyway. camp-001 is live, shows no lift, and has four alerts.</p>
+            </div>
+            <figure><div class="shot"><img src="images/cmp-01-overview.png" alt="Campaign overview with lift against holdout and alerts" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">2</div>
+              <h3>Find out why it's backfiring</h3>
+              <p>The Campaign Investigator tests each cause. Members at stores short of the promoted brand did worse than the holdout, and the replies are about empty shelves: the campaign is amplifying a stockout.</p>
+            </div>
+            <figure><div class="shot"><img src="images/cmp-02-investigate.png" alt="The Campaign Investigator's tests and root cause" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">3</div>
+              <h3>Build the next one properly</h3>
+              <p>Bugaboo is overstocked. The Campaign Builder sizes who's persuadable from real customers, checks the guardrails, estimates the lift, and says whether an offer pays for itself.</p>
+            </div>
+            <figure><div class="shot"><img src="images/cmp-03-builder.png" alt="The Campaign Builder's audience, guardrails and lift estimate" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">4</div>
+              <h3>Ideas from the data</h3>
+              <p>Ideas are generated from customer signals, and every number on a card is re-computed and guardrail-checked by the app before you see it.</p>
+            </div>
+            <figure><div class="shot"><img src="images/cmp-04-ideas.png" alt="The ideas board with sized, checked ideas" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>What's inside</h2>
+        <p class="sub">One database, one XSMALL warehouse, and the app. <code>sql/setup.sql</code> creates it all in a worksheet; <code>sql/cleanup.sql</code> removes it.</p>
+        <div class="grid">
+          <div class="card"><h4>Cortex Agents</h4><p>A Campaign Builder that sizes and checks a campaign, and a Campaign Investigator that tests why one under-performs.</p></div>
+          <div class="card"><h4>Semantic views</h4><p>Cortex Analyst answers over campaign results, customer signals and customer voice.</p></div>
+          <div class="card"><h4>Cortex Search</h4><p>The investigator reads what members actually wrote in replies, reviews and surveys.</p></div>
+          <div class="card"><h4>Holdout measurement</h4><p>Lift is treated minus holdout, with an interval, so a campaign only claims what it caused.</p></div>
+          <div class="card"><h4>Checked answers</h4><p>Every figure an AI answer writes is matched to the tool results, and shown as verified or not.</p></div>
+          <div class="card"><h4>Git integration</h4><p>The synthetic data loads straight from this repository. There's nothing to upload.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Run it</h2>
+        <ol class="run">
+          <li><strong>In your browser:</strong> <a href="try/">open the hosted example</a>. Sample data, recorded AI runs, no account.</li>
+          <li><strong>On your laptop:</strong> clone the repository, <code>npm ci</code>, <code>npm run dev</code>. It starts on the sample data.</li>
+          <li><strong>On your account:</strong> run <code>sql/setup.sql</code>, add your account to <code>.env.local</code>, and switch to Live. <a href="https://github.com/jar-ry/sfguide-campaign-lift#run-it-live">Steps in the README</a>.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Illustrative example, provided under the Apache 2.0 license. Not an official Snowflake product and not supported by Snowflake Support. Running it in your account uses credits you pay for. AI output can be wrong; check it before you rely on it.</p>
+      <p>Owner: Jarry Chen · <a href="https://github.com/jar-ry/sfguide-campaign-lift">github.com/jar-ry/sfguide-campaign-lift</a></p>
+    </div>
+  </footer>
+</body>
+</html>

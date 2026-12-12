@@ -220,7 +220,7 @@ SELECT * FROM new_store;
 
 -- ---------- Store plan roll-up by month ----------
 -- LFL growth is measured on the comparable universe only, against the MATCHED
--- denominator LY_SALES_LFL_PHP. Using the full LY base instead gives a different,
+-- LY sales of the comparable stores. Using the full LY base instead gives a different,
 -- wrong number -- and an overview and a grid that disagree about the same plan.
 CREATE OR REPLACE VIEW BABY_MART_DEMO.HEAD_OF_PLANNING.VW_STORE_PLAN_SUMMARY
   COMMENT = 'Store plan roll-up by month. Ratios rebuilt from components; LFL uses the comparable universe and the matched LY denominator only.'

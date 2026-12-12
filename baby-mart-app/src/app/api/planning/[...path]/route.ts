@@ -21,7 +21,7 @@ import {
   handleVersionGrid,
 } from "@/lib/planning-grid";
 
-// ─── Anko Global Planning API ─────────────────────────────────────────────────
+// ─── Baby Mart Global Planning API ─────────────────────────────────────────────────
 //
 // Serves the /planning pages: merchandise financial planning (MFP), open-to-buy
 // (OTB / WISSI), scenario modelling and AI insights, across the
@@ -66,9 +66,6 @@ export async function GET(
   // segment passes through -- keeps the handlers working in real class names.
   const segments = path.map(fromPathSegment);
   const { searchParams } = request.nextUrl;
-  // PHP is the planning currency; AUD is the reporting currency. The FX rate
-  // lives in DIM_FISCAL_PERIOD, so switching currency never hardcodes a rate.
-  const currency = searchParams.get("currency") === "AUD" ? "AUD" : "PHP";
 
   // Ordered longest-match-first. Without the try/catch a failing query returns
   // Next's HTML 500 page and the client's r.json() throws, which surfaces as an
@@ -81,7 +78,7 @@ export async function GET(
 
     // ─── /planning/overview ─────────────────────────────────────────
     if (segments[0] === "overview" && segments.length === 1) {
-      return NextResponse.json(await handleOverview(currency));
+      return NextResponse.json(await handleOverview());
     }
 
     // ─── /planning/exceptions ───────────────────────────────────────
@@ -92,34 +89,34 @@ export async function GET(
     // ─── /planning/mfp/{dept}/{class} ───────────────────────────────
     if (segments[0] === "mfp" && segments.length === 3) {
       return NextResponse.json(
-        await handleMfpClass(segments[1], segments[2], currency)
+        await handleMfpClass(segments[1], segments[2])
       );
     }
 
     // ─── /planning/mfp/{dept} ───────────────────────────────────────
     if (segments[0] === "mfp" && segments.length === 2) {
-      return NextResponse.json(await handleMfpDepartment(segments[1], currency));
+      return NextResponse.json(await handleMfpDepartment(segments[1]));
     }
 
     // ─── /planning/mfp ──────────────────────────────────────────────
     if (segments[0] === "mfp" && segments.length === 1) {
-      return NextResponse.json(await handleMfpRbu(currency));
+      return NextResponse.json(await handleMfpRbu());
     }
 
     // ─── /planning/otb/{dept} ───────────────────────────────────────
     if (segments[0] === "otb" && segments.length === 2) {
-      return NextResponse.json(await handleOtbDepartment(segments[1], currency));
+      return NextResponse.json(await handleOtbDepartment(segments[1]));
     }
 
     // ─── /planning/otb ──────────────────────────────────────────────
     if (segments[0] === "otb" && segments.length === 1) {
-      return NextResponse.json(await handleOtb(currency));
+      return NextResponse.json(await handleOtb());
     }
 
     // ─── /planning/commitments ──────────────────────────────────────
     if (segments[0] === "commitments" && segments.length === 1) {
       return NextResponse.json(
-        await handleCommitments(searchParams.get("department"), currency)
+        await handleCommitments(searchParams.get("department"))
       );
     }
 
@@ -131,8 +128,7 @@ export async function GET(
           segments[1],
           segments[2],
           searchParams.get("half"),
-          searchParams.get("scenario"),
-          currency
+          searchParams.get("scenario")
         )
       );
     }
@@ -140,19 +136,19 @@ export async function GET(
     // ─── /planning/options/{class} ──────────────────────────────────
     if (segments[0] === "options" && segments.length === 2) {
       return NextResponse.json(
-        await handleOptions(segments[1], searchParams.get("half"), currency)
+        await handleOptions(segments[1], searchParams.get("half"))
       );
     }
 
     // ─── /planning/scenarios ────────────────────────────────────────
     if (segments[0] === "scenarios" && segments.length === 1) {
-      return NextResponse.json(await handleScenarioList(currency));
+      return NextResponse.json(await handleScenarioList());
     }
 
     // ─── /planning/history ──────────────────────────────────────────
     if (segments[0] === "history" && segments.length === 1) {
       return NextResponse.json(
-        await handleHistory(searchParams.get("department"), currency)
+        await handleHistory(searchParams.get("department"))
       );
     }
 
@@ -162,9 +158,8 @@ export async function GET(
       return NextResponse.json(
         await handleVersionGrid(
           searchParams.get("versionId"),
-          searchParams.get("metric") ?? "SLS_PHP",
-          searchParams.get("half") ?? "H2",
-          currency
+          searchParams.get("metric") ?? "SLS_AUD",
+          searchParams.get("half") ?? "H2"
         )
       );
     }
@@ -183,7 +178,7 @@ export async function GET(
 
     // ─── /planning/audit ────────────────────────────────────────────
     if (segments[0] === "audit" && segments.length === 1) {
-      return NextResponse.json(await handleAudit(searchParams, currency));
+      return NextResponse.json(await handleAudit(searchParams));
     }
 
     return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -298,24 +293,19 @@ async function handleHierarchy() {
 
 // ─── Shared MFP row mapping ───────────────────────────────────────────────────
 
-/** Selects the PHP or AUD column pair for the requested currency.
- *  Only CURRENCY metrics differ between the two; growth rates, margin
- *  percentages, units and option counts are currency-invariant. */
-function mfpSelect(currency: string): string {
-  const sls = currency === "AUD" ? "SLS_FC_AUD" : "SLS_FC_PHP";
-  const bud = currency === "AUD" ? "SLS_BUD_AUD" : "SLS_BUD_PHP";
-  const f26 = currency === "AUD" ? "SLS_F26_AUD" : "SLS_F26_PHP";
-  const fx = currency === "AUD" ? "FX_RATE_PHP_AUD" : "1";
+/** The plan's money columns, named for the row mapping. Growth rates, margin
+ *  percentages, units and option counts come with MFP_COLS. */
+function mfpSelect(): string {
   return `
-    ${sls}                      AS SALES_FC,
-    ${bud}                      AS SALES_BUD,
-    ${f26}                      AS SALES_F26,
-    SLS_LY_PHP / ${fx}          AS SALES_LY,
-    NET_SLS_FC_PHP / ${fx}      AS NET_SALES_FC,
-    GP_FC_PHP / ${fx}           AS GP_FC,
-    VAR_TO_BUD_PHP / ${fx}      AS VAR_TO_BUD,
-    ASP_FC_PHP / ${fx}          AS ASP_FC,
-    ASP_LY_PHP / ${fx}          AS ASP_LY
+    SLS_FC_AUD      AS SALES_FC,
+    SLS_BUD_AUD     AS SALES_BUD,
+    SLS_F26_AUD     AS SALES_F26,
+    SLS_LY_AUD      AS SALES_LY,
+    NET_SLS_FC_AUD  AS NET_SALES_FC,
+    GP_FC_AUD       AS GP_FC,
+    VAR_TO_BUD_AUD  AS VAR_TO_BUD,
+    ASP_FC_AUD      AS ASP_FC,
+    ASP_LY_AUD      AS ASP_LY
   `;
 }
 
@@ -364,27 +354,26 @@ const MFP_COLS = `
 
 // ─── MFP: RBU level ───────────────────────────────────────────────────────────
 
-async function handleMfpRbu(currency: string) {
+async function handleMfpRbu() {
   const [totalRows, deptRows, trendRows] = await Promise.all([
     // VW_MFP_TOTAL, not PLAN_LEVEL = 'RBU'. There are now two RBUs, so the old
     // query returned two rows and totalRows[0] picked one of them arbitrarily --
     // printing a headline that did not equal the sum of the departments listed
     // directly beneath it.
     querySnowflake(`
-      SELECT ${MFP_COLS}, ${mfpSelect(currency)}
+      SELECT ${MFP_COLS}, ${mfpSelect()}
       FROM BABY_MART_DEMO.ANALYTICS.VW_MFP_TOTAL
     `),
     querySnowflake(`
-      SELECT ${MFP_COLS}, ${mfpSelect(currency)}
+      SELECT ${MFP_COLS}, ${mfpSelect()}
       FROM BABY_MART_DEMO.ANALYTICS.VW_MFP_SUMMARY
       WHERE PLAN_LEVEL = 'DEPARTMENT'
       ORDER BY DEPARTMENT_CODE
     `),
-    monthlyTrend(currency, null, null),
+    monthlyTrend(null, null),
   ]);
 
   return {
-    currency,
     level: "RBU",
     total: totalRows.length > 0 ? mapMfpRow(totalRows[0]) : null,
     rows: deptRows.map(mapMfpRow),
@@ -394,22 +383,22 @@ async function handleMfpRbu(currency: string) {
 
 // ─── MFP: department level ────────────────────────────────────────────────────
 
-async function handleMfpDepartment(department: string, currency: string) {
+async function handleMfpDepartment(department: string) {
   const dept = escapeSql(department.toUpperCase());
 
   const [totalRows, classRows, trendRows] = await Promise.all([
     querySnowflake(`
-      SELECT ${MFP_COLS}, ${mfpSelect(currency)}
+      SELECT ${MFP_COLS}, ${mfpSelect()}
       FROM BABY_MART_DEMO.ANALYTICS.VW_MFP_SUMMARY
       WHERE PLAN_LEVEL = 'DEPARTMENT' AND UPPER(DEPARTMENT) = '${dept}'
     `),
     querySnowflake(`
-      SELECT ${MFP_COLS}, ${mfpSelect(currency)}
+      SELECT ${MFP_COLS}, ${mfpSelect()}
       FROM BABY_MART_DEMO.ANALYTICS.VW_MFP_SUMMARY
       WHERE PLAN_LEVEL = 'CLASS' AND UPPER(DEPARTMENT) = '${dept}'
       ORDER BY CLASS_CODE
     `),
-    monthlyTrend(currency, department, null),
+    monthlyTrend(department, null),
   ]);
 
   if (totalRows.length === 0) {
@@ -417,7 +406,6 @@ async function handleMfpDepartment(department: string, currency: string) {
   }
 
   return {
-    currency,
     level: "DEPARTMENT",
     department,
     total: mapMfpRow(totalRows[0]),
@@ -430,15 +418,14 @@ async function handleMfpDepartment(department: string, currency: string) {
 
 async function handleMfpClass(
   department: string,
-  klass: string,
-  currency: string
+  klass: string
 ) {
   const dept = escapeSql(department.toUpperCase());
   const cls = escapeSql(klass.toUpperCase());
 
   const [totalRows, buyRows, trendRows, otbRows, poRows] = await Promise.all([
     querySnowflake(`
-      SELECT ${MFP_COLS}, ${mfpSelect(currency)}
+      SELECT ${MFP_COLS}, ${mfpSelect()}
       FROM BABY_MART_DEMO.ANALYTICS.VW_MFP_SUMMARY
       WHERE PLAN_LEVEL = 'CLASS'
         AND UPPER(DEPARTMENT) = '${dept}' AND UPPER(CLASS) = '${cls}'
@@ -449,23 +436,23 @@ async function handleMfpClass(
     // forward sales, so the final week disagreed with the OTB page (14.0w vs
     // 16.5w for the hero class) even though both were labelled "forward cover".
     querySnowflake(`
-      SELECT ${otbSelect(currency)}
+      SELECT ${otbSelect()}
       FROM BABY_MART_DEMO.ANALYTICS.VW_OTB_SUMMARY
       WHERE PLAN_LEVEL = 'CLASS'
         AND UPPER(DEPARTMENT) = '${dept}' AND UPPER(CLASS) = '${cls}'
     `),
-    monthlyTrend(currency, department, klass),
+    monthlyTrend(department, klass),
     // Weekly buy position for this class over the plan horizon.
     querySnowflake(`
       SELECT
         PERIOD_CODE, WEEK_LABEL, WEEK_ENDING_DATE,
-        OPENING_STOCK_PHP  / ${currency === "AUD" ? "FX_RATE_PHP_AUD" : "1"} AS OPENING_STOCK,
-        SALES_PHP          / ${currency === "AUD" ? "FX_RATE_PHP_AUD" : "1"} AS SALES,
-        RECEIPTS_PHP       / ${currency === "AUD" ? "FX_RATE_PHP_AUD" : "1"} AS RECEIPTS,
-        MARKDOWN_PHP       / ${currency === "AUD" ? "FX_RATE_PHP_AUD" : "1"} AS MARKDOWN,
-        CLOSING_STOCK_PHP  / ${currency === "AUD" ? "FX_RATE_PHP_AUD" : "1"} AS CLOSING_STOCK,
-        ON_ORDER_PHP       / ${currency === "AUD" ? "FX_RATE_PHP_AUD" : "1"} AS ON_ORDER,
-        OTB_AVAILABLE_PHP  / ${currency === "AUD" ? "FX_RATE_PHP_AUD" : "1"} AS OTB_AVAILABLE,
+        OPENING_STOCK_AUD AS OPENING_STOCK,
+        SALES_AUD AS SALES,
+        RECEIPTS_AUD AS RECEIPTS,
+        MARKDOWN_AUD AS MARKDOWN,
+        CLOSING_STOCK_AUD AS CLOSING_STOCK,
+        ON_ORDER_AUD AS ON_ORDER,
+        OTB_AVAILABLE_AUD AS OTB_AVAILABLE,
         FORWARD_COVER_WEEKS, TARGET_COVER_WEEKS, BUY_STATUS
       -- VW_OTB_WEEKLY, not FACT_OTB_POSITION: the fact's TARGET_COVER_WEEKS
       -- and BUY_STATUS are baked at generation time and go stale the moment a
@@ -478,7 +465,7 @@ async function handleMfpClass(
     querySnowflake(`
       SELECT PO_NUMBER, SUPPLIER_NAME, SOURCING_COUNTRY, ORDER_DATE, ETA_DATE,
              ORIGINAL_ETA_DATE, ETA_SLIP_DAYS, COMMITTED_UNITS, STATUS,
-             COMMITTED_PHP / ${currency === "AUD" ? "FX_RATE_PHP_AUD" : "1"} AS COMMITTED
+             COMMITTED_AUD AS COMMITTED
       FROM BABY_MART_DEMO.ANALYTICS.FACT_SUPPLIER_COMMITMENT
       WHERE UPPER(CLASS) = '${cls}'
       ORDER BY ETA_DATE
@@ -490,7 +477,6 @@ async function handleMfpClass(
   }
 
   return {
-    currency,
     level: "CLASS",
     department,
     class: klass,
@@ -525,7 +511,6 @@ async function handleMfpClass(
  *  DEPARTMENT and CLASS rows in the same table, so omitting it would add
  *  parents on top of their own children and double the totals. */
 async function monthlyTrend(
-  currency: string,
   department: string | null,
   klass: string | null
 ) {
@@ -533,12 +518,12 @@ async function monthlyTrend(
   const filters = [
     `PLAN_LEVEL = '${level}'`,
     `FISCAL_YEAR = 'F27'`,
-    `METRIC = 'SLS_PHP'`,
+    `METRIC = 'SLS_AUD'`,
   ];
   if (department) filters.push(`UPPER(DEPARTMENT) = '${escapeSql(department.toUpperCase())}'`);
   if (klass) filters.push(`UPPER(CLASS) = '${escapeSql(klass.toUpperCase())}'`);
 
-  const valueCol = currency === "AUD" ? "VALUE_AUD" : "VALUE_PHP";
+  const valueCol = "METRIC_VALUE";
 
   const rows = await querySnowflake(`
     SELECT
@@ -573,8 +558,7 @@ async function monthlyTrend(
 
 // ─── OTB / WISSI ──────────────────────────────────────────────────────────────
 
-function otbSelect(currency: string): string {
-  const fx = currency === "AUD" ? "FX_RATE_PHP_AUD" : "1";
+function otbSelect(): string {
   return `
     DEPARTMENT, DEPARTMENT_CODE, CLASS, CLASS_CODE, PLAN_LEVEL,
     AS_AT_WEEK, BUY_STATUS, FORWARD_COVER_WEEKS, TOTAL_COVER_WEEKS, TARGET_COVER_WEEKS,
@@ -583,12 +567,12 @@ function otbSelect(currency: string): string {
     -- multipliers. Three copies of that rule is what this replaces.
     OVERBUY_MULT, UNDERBUY_MULT,
     STOCK_UNITS, ON_ORDER_UNITS,
-    STOCK_PHP         / ${fx} AS STOCK,
-    ON_ORDER_PHP      / ${fx} AS ON_ORDER,
-    OTB_AVAILABLE_PHP / ${fx} AS OTB_AVAILABLE,
-    OTB_PLANNED_PHP   / ${fx} AS OTB_PLANNED,
-    HORIZON_SLS_PHP   / ${fx} AS HORIZON_SALES,
-    HORIZON_MD_PHP    / ${fx} AS HORIZON_MARKDOWN
+    STOCK_AUD AS STOCK,
+    ON_ORDER_AUD AS ON_ORDER,
+    OTB_AVAILABLE_AUD AS OTB_AVAILABLE,
+    OTB_PLANNED_AUD AS OTB_PLANNED,
+    HORIZON_SLS_AUD AS HORIZON_SALES,
+    HORIZON_MD_AUD AS HORIZON_MARKDOWN
   `;
 }
 
@@ -620,25 +604,24 @@ function mapOtbRow(r: Record<string, unknown>) {
   };
 }
 
-async function handleOtb(currency: string) {
+async function handleOtb() {
   const [deptRows, classRows, weekRows] = await Promise.all([
     querySnowflake(`
-      SELECT ${otbSelect(currency)}
+      SELECT ${otbSelect()}
       FROM BABY_MART_DEMO.ANALYTICS.VW_OTB_SUMMARY
       WHERE PLAN_LEVEL = 'DEPARTMENT'
       ORDER BY DEPARTMENT_CODE
     `),
     querySnowflake(`
-      SELECT ${otbSelect(currency)}
+      SELECT ${otbSelect()}
       FROM BABY_MART_DEMO.ANALYTICS.VW_OTB_SUMMARY
       WHERE PLAN_LEVEL = 'CLASS'
       ORDER BY FORWARD_COVER_WEEKS DESC
     `),
-    weeklyOtbTrend(currency, null),
+    weeklyOtbTrend(null),
   ]);
 
   return {
-    currency,
     level: "RBU",
     departments: deptRows.map(mapOtbRow),
     classes: classRows.map(mapOtbRow),
@@ -646,26 +629,26 @@ async function handleOtb(currency: string) {
   };
 }
 
-async function handleOtbDepartment(department: string, currency: string) {
+async function handleOtbDepartment(department: string) {
   const dept = escapeSql(department.toUpperCase());
 
   const [totalRows, classRows, weekRows, poRows] = await Promise.all([
     querySnowflake(`
-      SELECT ${otbSelect(currency)}
+      SELECT ${otbSelect()}
       FROM BABY_MART_DEMO.ANALYTICS.VW_OTB_SUMMARY
       WHERE PLAN_LEVEL = 'DEPARTMENT' AND UPPER(DEPARTMENT) = '${dept}'
     `),
     querySnowflake(`
-      SELECT ${otbSelect(currency)}
+      SELECT ${otbSelect()}
       FROM BABY_MART_DEMO.ANALYTICS.VW_OTB_SUMMARY
       WHERE PLAN_LEVEL = 'CLASS' AND UPPER(DEPARTMENT) = '${dept}'
       ORDER BY FORWARD_COVER_WEEKS DESC
     `),
-    weeklyOtbTrend(currency, department),
+    weeklyOtbTrend(department),
     querySnowflake(`
       SELECT PO_NUMBER, SUPPLIER_NAME, SOURCING_COUNTRY, CLASS, ORDER_DATE,
              ETA_DATE, ORIGINAL_ETA_DATE, ETA_SLIP_DAYS, COMMITTED_UNITS, STATUS,
-             COMMITTED_PHP / ${currency === "AUD" ? "FX_RATE_PHP_AUD" : "1"} AS COMMITTED
+             COMMITTED_AUD AS COMMITTED
       FROM BABY_MART_DEMO.ANALYTICS.FACT_SUPPLIER_COMMITMENT
       WHERE UPPER(DEPARTMENT) = '${dept}'
       ORDER BY ETA_DATE
@@ -677,7 +660,6 @@ async function handleOtbDepartment(department: string, currency: string) {
   }
 
   return {
-    currency,
     level: "DEPARTMENT",
     department,
     total: mapOtbRow(totalRows[0]),
@@ -690,8 +672,7 @@ async function handleOtbDepartment(department: string, currency: string) {
 /** Weekly stock, sales and receipts across the plan horizon. Cover is rebuilt
  *  from summed stock over summed sales rather than averaged, so a department's
  *  cover is not distorted by a small class with extreme cover. */
-async function weeklyOtbTrend(currency: string, department: string | null) {
-  const fx = currency === "AUD" ? "FX_RATE_PHP_AUD" : "1";
+async function weeklyOtbTrend(department: string | null) {
   const where = department
     ? `AND UPPER(DEPARTMENT) = '${escapeSql(department.toUpperCase())}'`
     : "";
@@ -700,13 +681,13 @@ async function weeklyOtbTrend(currency: string, department: string | null) {
     SELECT
       WEEK_ENDING_DATE,
       MAX(PERIOD_CODE)                        AS PERIOD_CODE,
-      SUM(SALES_PHP         / ${fx})          AS SALES,
-      SUM(RECEIPTS_PHP      / ${fx})          AS RECEIPTS,
-      SUM(MARKDOWN_PHP      / ${fx})          AS MARKDOWN,
-      SUM(CLOSING_STOCK_PHP / ${fx})          AS CLOSING_STOCK,
-      SUM(ON_ORDER_PHP      / ${fx})          AS ON_ORDER,
-      SUM(OTB_AVAILABLE_PHP / ${fx})          AS OTB_AVAILABLE,
-      ROUND(SUM(CLOSING_STOCK_PHP) / NULLIF(SUM(SALES_PHP), 0), 1) AS COVER_WEEKS
+      SUM(SALES_AUD)          AS SALES,
+      SUM(RECEIPTS_AUD)          AS RECEIPTS,
+      SUM(MARKDOWN_AUD)          AS MARKDOWN,
+      SUM(CLOSING_STOCK_AUD)          AS CLOSING_STOCK,
+      SUM(ON_ORDER_AUD)          AS ON_ORDER,
+      SUM(OTB_AVAILABLE_AUD)          AS OTB_AVAILABLE,
+      ROUND(SUM(CLOSING_STOCK_AUD) / NULLIF(SUM(SALES_AUD), 0), 1) AS COVER_WEEKS
     -- Live view, same reason as the class-level query above.
     FROM BABY_MART_DEMO.ANALYTICS.VW_OTB_WEEKLY
     WHERE PERIOD_TYPE = 'PLAN' ${where}
@@ -745,8 +726,7 @@ function mapPoRow(r: Record<string, unknown>) {
 
 // ─── Commitments ──────────────────────────────────────────────────────────────
 
-async function handleCommitments(department: string | null, currency: string) {
-  const fx = currency === "AUD" ? "FX_RATE_PHP_AUD" : "1";
+async function handleCommitments(department: string | null) {
   const where = department
     ? `WHERE UPPER(DEPARTMENT) = '${escapeSql(department.toUpperCase())}'`
     : "";
@@ -755,7 +735,7 @@ async function handleCommitments(department: string | null, currency: string) {
     querySnowflake(`
       SELECT PO_NUMBER, SUPPLIER_NAME, SOURCING_COUNTRY, CLASS, ORDER_DATE,
              ETA_DATE, ORIGINAL_ETA_DATE, ETA_SLIP_DAYS, COMMITTED_UNITS, STATUS,
-             COMMITTED_PHP / ${fx} AS COMMITTED
+             COMMITTED_AUD AS COMMITTED
       FROM BABY_MART_DEMO.ANALYTICS.FACT_SUPPLIER_COMMITMENT
       ${where}
       ORDER BY ETA_DATE
@@ -766,7 +746,7 @@ async function handleCommitments(department: string | null, currency: string) {
         COUNT(*)                                  AS PO_COUNT,
         COUNT_IF(STATUS = 'DELAYED')              AS DELAYED_COUNT,
         ROUND(AVG(IFF(STATUS = 'DELAYED', ETA_SLIP_DAYS, NULL)), 1) AS AVG_SLIP_DAYS,
-        SUM(COMMITTED_PHP / ${fx})                AS COMMITTED
+        SUM(COMMITTED_AUD)                AS COMMITTED
       FROM BABY_MART_DEMO.ANALYTICS.FACT_SUPPLIER_COMMITMENT
       ${where}
       GROUP BY SUPPLIER_NAME, SOURCING_COUNTRY
@@ -775,7 +755,6 @@ async function handleCommitments(department: string | null, currency: string) {
   ]);
 
   return {
-    currency,
     purchaseOrders: poRows.map(mapPoRow),
     suppliers: supplierRows.map((r) => ({
       supplierName: String(r.SUPPLIER_NAME),
@@ -793,7 +772,7 @@ async function handleCommitments(department: string | null, currency: string) {
 async function handleExceptions() {
   const rows = await querySnowflake(`
     SELECT EXCEPTION_TYPE, SEVERITY, PLAN_LEVEL, NODE, DEPARTMENT, CLASS,
-           METRIC, VARIANCE_PCT, VARIANCE_PHP, HEADLINE
+           METRIC, VARIANCE_PCT, VARIANCE_AUD, HEADLINE
     FROM BABY_MART_DEMO.ANALYTICS.VW_PLANNING_EXCEPTIONS
     ORDER BY CASE SEVERITY WHEN 'HIGH' THEN 1 ELSE 2 END, EXCEPTION_TYPE, NODE
   `);
@@ -808,7 +787,7 @@ async function handleExceptions() {
       class: r.CLASS ? String(r.CLASS) : null,
       metric: String(r.METRIC),
       variancePct: numOrNull(r.VARIANCE_PCT),
-      variancePhp: numOrNull(r.VARIANCE_PHP),
+      varianceAud: numOrNull(r.VARIANCE_AUD),
       headline: String(r.HEADLINE),
     })),
   };
@@ -816,15 +795,15 @@ async function handleExceptions() {
 
 // ─── Overview (planning dashboard) ────────────────────────────────────────────
 
-async function handleOverview(currency: string) {
+async function handleOverview() {
   const [mfp, otb, exceptions] = await Promise.all([
-    handleMfpRbu(currency),
+    handleMfpRbu(),
     querySnowflake(`
       SELECT
-        SUM(STOCK_PHP         / ${currency === "AUD" ? "FX_RATE_PHP_AUD" : "1"}) AS STOCK,
-        SUM(ON_ORDER_PHP      / ${currency === "AUD" ? "FX_RATE_PHP_AUD" : "1"}) AS ON_ORDER,
-        SUM(OTB_AVAILABLE_PHP / ${currency === "AUD" ? "FX_RATE_PHP_AUD" : "1"}) AS OTB_AVAILABLE,
-        ROUND(SUM(STOCK_PHP) / NULLIF(SUM(AVG_WK_SLS_PHP), 0), 1) AS COVER_WEEKS,
+        SUM(STOCK_AUD) AS STOCK,
+        SUM(ON_ORDER_AUD) AS ON_ORDER,
+        SUM(OTB_AVAILABLE_AUD) AS OTB_AVAILABLE,
+        ROUND(SUM(STOCK_AUD) / NULLIF(SUM(AVG_WK_SLS_AUD), 0), 1) AS COVER_WEEKS,
         COUNT_IF(BUY_STATUS = 'OVERBUY')  AS OVERBUY_CLASSES,
         COUNT_IF(BUY_STATUS = 'UNDERBUY') AS UNDERBUY_CLASSES
       FROM BABY_MART_DEMO.ANALYTICS.VW_OTB_SUMMARY
@@ -836,7 +815,6 @@ async function handleOverview(currency: string) {
   const o = otb[0] || {};
 
   return {
-    currency,
     mfp: mfp.total,
     departments: mfp.rows,
     trend: mfp.trend,
@@ -868,7 +846,7 @@ async function handleInsights(request: NextRequest) {
   }
   if (!["RBU", "DEPARTMENT", "CLASS"].includes(level)) {
     return NextResponse.json(
-      { error: `level must be RBU, DEPARTMENT or CLASS, got "${level}"` },
+      { error: `level must be RBU (division), DEPARTMENT or CLASS, got "${level}"` },
       { status: 400 }
     );
   }

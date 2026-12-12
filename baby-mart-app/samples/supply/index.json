@@ -1,0 +1,1768 @@
+{
+ "version": 1,
+ "persona": "supply",
+ "entries": {
+  "0b9h4hf0yhx9t7": {
+   "key": "GET /api/supply/profiles",
+   "kind": "json",
+   "ms": 600
+  },
+  "1760f7m1fgxfga": {
+   "key": "GET /api/supply/alerts",
+   "kind": "json",
+   "ms": 3197
+  },
+  "1mp566g14hcxqo": {
+   "key": "GET /api/supply/purchase-orders",
+   "kind": "json",
+   "ms": 2465
+  },
+  "1gjz01z1by9467": {
+   "key": "GET /api/supply/planning/demand?channel=all&includePY=false",
+   "kind": "json",
+   "ms": 1109
+  },
+  "1gnabyt1vl6olp": {
+   "key": "GET /api/supply/planning/difot/landing?fairView=false",
+   "kind": "json",
+   "ms": 2639
+  },
+  "0oijqim1cuc4di": {
+   "key": "GET /api/supply/planning/leadtime",
+   "kind": "json",
+   "ms": 735
+  },
+  "1sdines17w6vks": {
+   "key": "GET /api/supply/planning/overtrading",
+   "kind": "json",
+   "ms": 956
+  },
+  "09acrzw01k16mc": {
+   "key": "GET /api/supply/ops/capacity",
+   "kind": "json",
+   "ms": 1683
+  },
+  "1c2z6fs1djlg00": {
+   "key": "GET /api/supply/ops/inbound?dc=all&period=today",
+   "kind": "json",
+   "ms": 3278
+  },
+  "1jye25r0ntqa87": {
+   "key": "GET /api/supply/ops/outbound?channel=all&dc=all",
+   "kind": "json",
+   "ms": 1651
+  },
+  "1jux9e61xnieti": {
+   "key": "GET /api/supply/ops/workforce?dc=all",
+   "kind": "json",
+   "ms": 2016
+  },
+  "10tmu3r0fim4xb": {
+   "key": "GET /api/supply/demand/NUK/Breast%20Pumps/detail",
+   "kind": "json",
+   "ms": 1416
+  },
+  "030myna0tnecr2": {
+   "key": "GET /api/supply/demand/Infasecure/Convertible%20(0-4y)/detail",
+   "kind": "json",
+   "ms": 1890
+  },
+  "01ome4o0jf4n40": {
+   "key": "GET /api/supply/demand/Mountain%20Buggy/Single%20Stroller/detail",
+   "kind": "json",
+   "ms": 1393
+  },
+  "1go0hdg1xaghcc": {
+   "key": "GET /api/supply/demand/Infasecure/Capsule%20(0-6m)/detail",
+   "kind": "json",
+   "ms": 7718
+  },
+  "05fvtts1xc4smw": {
+   "key": "GET /api/supply/demand/Pampers/Pull-Ups/detail",
+   "kind": "json",
+   "ms": 3038
+  },
+  "0f2hlnw0fw79lg": {
+   "key": "GET /api/supply/demand/Tommee%20Tippee/Bottles/detail",
+   "kind": "json",
+   "ms": 6488
+  },
+  "1fphgpy1w67626": {
+   "key": "GET /api/supply/demand/Maxi-Cosi/Booster%20(4-8y)/detail",
+   "kind": "json",
+   "ms": 1238
+  },
+  "1vvi6ri1anvik6": {
+   "key": "GET /api/supply/demand/Uppababy/Travel%20System/detail",
+   "kind": "json",
+   "ms": 3757
+  },
+  "07qhcsk0uatwoc": {
+   "key": "GET /api/supply/demand/Purebaby/Accessories/detail",
+   "kind": "json",
+   "ms": 2614
+  },
+  "0bqfk421lki6ay": {
+   "key": "GET /api/supply/demand/Britax/Accessories/detail",
+   "kind": "json",
+   "ms": 3266
+  },
+  "0ukh6nx1nz7at1": {
+   "key": "GET /api/supply/demand/Britax/Harness%20Booster/detail",
+   "kind": "json",
+   "ms": 5066
+  },
+  "0bclbe61xg1lo6": {
+   "key": "GET /api/supply/demand/Babyzen/Double%20Stroller/detail",
+   "kind": "json",
+   "ms": 2741
+  },
+  "01eghne0pqbu3m": {
+   "key": "GET /api/supply/demand/Mountain%20Buggy/Travel%20System/detail",
+   "kind": "json",
+   "ms": 7703
+  },
+  "13gsniv0mclxbz": {
+   "key": "GET /api/supply/demand/Maxi-Cosi/Capsule%20(0-6m)/detail",
+   "kind": "json",
+   "ms": 4713
+  },
+  "0qzg6sh1g5tri1": {
+   "key": "GET /api/supply/demand/NUK/Sterilisers/detail",
+   "kind": "json",
+   "ms": 1862
+  },
+  "00m0e5e15o5f4q": {
+   "key": "GET /api/supply/demand/Huggies/Wipes/detail",
+   "kind": "json",
+   "ms": 1992
+  },
+  "1iccff212ngiba": {
+   "key": "GET /api/supply/demand/Bonds%20Baby/Bodysuits%20%26%20Onesies/detail",
+   "kind": "json",
+   "ms": 2630
+  },
+  "0y1d3y61379bk6": {
+   "key": "GET /api/supply/demand/Dr%20Browns/Highchairs/detail",
+   "kind": "json",
+   "ms": 2261
+  },
+  "14mllg207z6fru": {
+   "key": "GET /api/supply/demand/Cybex/Harness%20Booster/detail",
+   "kind": "json",
+   "ms": 2064
+  },
+  "0vchdo10azecwp": {
+   "key": "GET /api/supply/demand/Pampers/Crawler%20Nappies/detail",
+   "kind": "json",
+   "ms": 1793
+  },
+  "1p3wsle0pskgfe": {
+   "key": "GET /api/supply/demand/Babyzen/Capsule%20Stroller/detail",
+   "kind": "json",
+   "ms": 1716
+  },
+  "1ca1e6l1i5b7wl": {
+   "key": "GET /api/supply/demand/Pampers/Toddler%20Nappies/detail",
+   "kind": "json",
+   "ms": 2910
+  },
+  "07po0jc1m80q74": {
+   "key": "GET /api/supply/demand/Pigeon/Highchairs/detail",
+   "kind": "json",
+   "ms": 2383
+  },
+  "11oo0ie01ljom6": {
+   "key": "GET /api/supply/demand/Tommee%20Tippee/Breast%20Pumps/detail",
+   "kind": "json",
+   "ms": 1471
+  },
+  "0c1zsdj01afhf3": {
+   "key": "GET /api/supply/demand/Mountain%20Buggy/Capsule%20Stroller/detail",
+   "kind": "json",
+   "ms": 3048
+  },
+  "0qnx8nt1wfpoip": {
+   "key": "GET /api/supply/demand/Cybex/Accessories/detail",
+   "kind": "json",
+   "ms": 2697
+  },
+  "0et2id21le55ni": {
+   "key": "GET /api/supply/demand/NUK/Highchairs/detail",
+   "kind": "json",
+   "ms": 1123
+  },
+  "0pc2qty0lmxm72": {
+   "key": "GET /api/supply/demand/Tooshies/Newborn%20Nappies/detail",
+   "kind": "json",
+   "ms": 2044
+  },
+  "0zzdgjl06h1v95": {
+   "key": "GET /api/supply/demand/ECO%20by%20Naty/Crawler%20Nappies/detail",
+   "kind": "json",
+   "ms": 2730
+  },
+  "0jobh3b0bsxc9b": {
+   "key": "GET /api/supply/demand/NUK/Bottles/detail",
+   "kind": "json",
+   "ms": 1287
+  },
+  "1ceurdb1m9qmmv": {
+   "key": "GET /api/supply/demand/Dr%20Browns/Breast%20Pumps/detail",
+   "kind": "json",
+   "ms": 1583
+  },
+  "1ia18yp0wk4n6h": {
+   "key": "GET /api/supply/demand/Tooshies/Toddler%20Nappies/detail",
+   "kind": "json",
+   "ms": 1896
+  },
+  "1kngisn0ga6h5b": {
+   "key": "GET /api/supply/demand/Tommee%20Tippee/Highchairs/detail",
+   "kind": "json",
+   "ms": 1604
+  },
+  "00owqhh19k81nx": {
+   "key": "GET /api/supply/demand/Infasecure/Booster%20(4-8y)/detail",
+   "kind": "json",
+   "ms": 1528
+  },
+  "11s9dtu1aaqvbe": {
+   "key": "GET /api/supply/demand/Dr%20Browns/Accessories/detail",
+   "kind": "json",
+   "ms": 1622
+  },
+  "1mw12jo05e2bx8": {
+   "key": "GET /api/supply/demand/Bugaboo/Double%20Stroller/detail",
+   "kind": "json",
+   "ms": 1830
+  },
+  "0sd1jkh0jhmzzt": {
+   "key": "GET /api/supply/demand/Britax/Convertible%20(0-4y)/detail",
+   "kind": "json",
+   "ms": 1456
+  },
+  "0f7w5it0i1lswt": {
+   "key": "GET /api/supply/demand/Pigeon/Breast%20Pumps/detail",
+   "kind": "json",
+   "ms": 3203
+  },
+  "1hq16lv12091nf": {
+   "key": "GET /api/supply/demand/Marquise/Sleepwear/detail",
+   "kind": "json",
+   "ms": 3511
+  },
+  "1i8ky4m0omlw9a": {
+   "key": "GET /api/supply/demand/Cotton%20On%20Baby/Sleepwear/detail",
+   "kind": "json",
+   "ms": 1242
+  },
+  "0hyzn721wce3fa": {
+   "key": "GET /api/supply/demand/Maxi-Cosi/Accessories/detail",
+   "kind": "json",
+   "ms": 2314
+  },
+  "001imft1i4bt9d": {
+   "key": "GET /api/supply/demand/Maxi-Cosi/Harness%20Booster/detail",
+   "kind": "json",
+   "ms": 1520
+  },
+  "1lktv541t7vj34": {
+   "key": "GET /api/supply/demand/Huggies/Newborn%20Nappies/detail",
+   "kind": "json",
+   "ms": 2544
+  },
+  "0g5839w0liucdo": {
+   "key": "GET /api/supply/demand/Avent/Highchairs/detail",
+   "kind": "json",
+   "ms": 1177
+  },
+  "04d1sfd16546s1": {
+   "key": "GET /api/supply/demand/Mountain%20Buggy/Double%20Stroller/detail",
+   "kind": "json",
+   "ms": 1220
+  },
+  "1yn4rp20wofxf2": {
+   "key": "GET /api/supply/demand/Nuna/Booster%20(4-8y)/detail",
+   "kind": "json",
+   "ms": 2495
+  },
+  "1nxmjg41jbum24": {
+   "key": "GET /api/supply/demand/Mountain%20Buggy/Accessories/detail",
+   "kind": "json",
+   "ms": 1382
+  },
+  "169eb7w18i2kpw": {
+   "key": "GET /api/supply/demand/Marquise/Bodysuits%20%26%20Onesies/detail",
+   "kind": "json",
+   "ms": 1357
+  },
+  "0il2u5s0u3ekmw": {
+   "key": "GET /api/supply/demand/Uppababy/Accessories/detail",
+   "kind": "json",
+   "ms": 1266
+  },
+  "1aqhb6e1wa1g26": {
+   "key": "GET /api/supply/demand/Rascal%20%2B%20Friends/Newborn%20Nappies/detail",
+   "kind": "json",
+   "ms": 1604
+  },
+  "1mht0jv02m162r": {
+   "key": "GET /api/supply/demand/Uppababy/Capsule%20Stroller/detail",
+   "kind": "json",
+   "ms": 1812
+  },
+  "0bmov2s0meubr0": {
+   "key": "GET /api/supply/demand/Pigeon/Accessories/detail",
+   "kind": "json",
+   "ms": 1313
+  },
+  "0oqaarg0hed3z8": {
+   "key": "GET /api/supply/demand/Rascal%20%2B%20Friends/Pull-Ups/detail",
+   "kind": "json",
+   "ms": 1610
+  },
+  "0umwc4g0pkpppk": {
+   "key": "GET /api/supply/demand/Pampers/Wipes/detail",
+   "kind": "json",
+   "ms": 5679
+  },
+  "1lwxmmh1r2l4kh": {
+   "key": "GET /api/supply/demand/Nuna/Harness%20Booster/detail",
+   "kind": "json",
+   "ms": 1710
+  },
+  "04nbrc10mxjfux": {
+   "key": "GET /api/supply/demand/Rascal%20%2B%20Friends/Toddler%20Nappies/detail",
+   "kind": "json",
+   "ms": 1869
+  },
+  "1rzr36t11c6zi5": {
+   "key": "GET /api/supply/demand/Silver%20Cross/Double%20Stroller/detail",
+   "kind": "json",
+   "ms": 1395
+  },
+  "12pgtng00uvysk": {
+   "key": "GET /api/supply/demand/Silver%20Cross/Single%20Stroller/detail",
+   "kind": "json",
+   "ms": 1881
+  },
+  "08xhnr917orfy5": {
+   "key": "GET /api/supply/demand/Marquise/Accessories/detail",
+   "kind": "json",
+   "ms": 5398
+  },
+  "0e9ttqx17n9i4x": {
+   "key": "GET /api/supply/demand/Dr%20Browns/Sterilisers/detail",
+   "kind": "json",
+   "ms": 1945
+  },
+  "1tpsz6y1jur77m": {
+   "key": "GET /api/supply/demand/Purebaby/Outerwear/detail",
+   "kind": "json",
+   "ms": 1468
+  },
+  "12wa0ei1773spu": {
+   "key": "GET /api/supply/demand/Bebe/Accessories/detail",
+   "kind": "json",
+   "ms": 2643
+  },
+  "0sfzffz1yn3zef": {
+   "key": "GET /api/supply/demand/Avent/Sterilisers/detail",
+   "kind": "json",
+   "ms": 1265
+  },
+  "1tythv916hju5p": {
+   "key": "GET /api/supply/demand/Bonds%20Baby/Outerwear/detail",
+   "kind": "json",
+   "ms": 1629
+  },
+  "1q82mk41cy3qks": {
+   "key": "GET /api/supply/demand/Cotton%20On%20Baby/Accessories/detail",
+   "kind": "json",
+   "ms": 1567
+  },
+  "0ydnobh1ljji79": {
+   "key": "GET /api/supply/demand/Bugaboo/Single%20Stroller/detail",
+   "kind": "json",
+   "ms": 3586
+  },
+  "1x2q9bv0ie4zar": {
+   "key": "GET /api/supply/demand/Purebaby/Footwear/detail",
+   "kind": "json",
+   "ms": 1267
+  },
+  "18fxjhd1dt346x": {
+   "key": "GET /api/supply/demand/Avent/Breast%20Pumps/detail",
+   "kind": "json",
+   "ms": 1364
+  },
+  "0fo9gmj0rt8vur": {
+   "key": "GET /api/supply/demand/Babyzen/Single%20Stroller/detail",
+   "kind": "json",
+   "ms": 1378
+  },
+  "1xw1jju0vj1lr6": {
+   "key": "GET /api/supply/demand/Cotton%20On%20Baby/Outerwear/detail",
+   "kind": "json",
+   "ms": 3041
+  },
+  "0be4vm20wcjoiq": {
+   "key": "GET /api/supply/demand/Bonds%20Baby/Footwear/detail",
+   "kind": "json",
+   "ms": 2238
+  },
+  "1as9kmk1oadhqs": {
+   "key": "GET /api/supply/demand/Tooshies/Wipes/detail",
+   "kind": "json",
+   "ms": 2769
+  },
+  "0tnoxr81942fi4": {
+   "key": "GET /api/supply/demand/Bugaboo/Capsule%20Stroller/detail",
+   "kind": "json",
+   "ms": 1119
+  },
+  "0tkqjdl1oqg4yp": {
+   "key": "GET /api/supply/demand/Tommee%20Tippee/Accessories/detail",
+   "kind": "json",
+   "ms": 1461
+  },
+  "1hp2asv07q9itz": {
+   "key": "GET /api/supply/demand/Dr%20Browns/Bottles/detail",
+   "kind": "json",
+   "ms": 2128
+  },
+  "17k324y10q31re": {
+   "key": "GET /api/supply/demand/Britax/Booster%20(4-8y)/detail",
+   "kind": "json",
+   "ms": 2142
+  },
+  "0bn9jig0elt0bk": {
+   "key": "GET /api/supply/demand/Avent/Accessories/detail",
+   "kind": "json",
+   "ms": 1597
+  },
+  "1v7fip70jwevv7": {
+   "key": "GET /api/supply/demand/Cotton%20On%20Baby/Footwear/detail",
+   "kind": "json",
+   "ms": 1128
+  },
+  "05zycm70hg4w4n": {
+   "key": "GET /api/supply/demand/Cybex/Booster%20(4-8y)/detail",
+   "kind": "json",
+   "ms": 1270
+  },
+  "0iobass1o4ztg4": {
+   "key": "GET /api/supply/demand/Uppababy/Single%20Stroller/detail",
+   "kind": "json",
+   "ms": 1191
+  },
+  "1hinrik0ujtamc": {
+   "key": "GET /api/supply/recovery?plan=RCV-12080949415",
+   "kind": "json",
+   "ms": 1682
+  },
+  "1uv6iqq1etkyoq": {
+   "key": "POST /api/agent/chat {\"agent\":\"supplyRecovery\",\"message\":\"Rascal + Friends Crawler Nappies are out of stock in NSW. Get them back on shelf.\",\"stage\":\"SUPPLY_RECOVERY\"}",
+   "kind": "ndjson",
+   "ms": 45810
+  },
+  "1yaza031omoyor": {
+   "key": "GET /api/supply/recovery?plan=RCV-12080950539",
+   "kind": "json",
+   "ms": 974
+  },
+  "1nz8z4x1fazmd5": {
+   "key": "POST /api/agent/chat {\"agent\":\"supplyRecovery\",\"message\":\"Build a recovery plan for Rascal + Friends with 6 weeks of cover.\",\"stage\":\"SUPPLY_RECOVERY\"}",
+   "kind": "ndjson",
+   "ms": 66465
+  },
+  "1lrqo7v0fyy9kz": {
+   "key": "GET /api/supply/recovery?plan=RCV-12080952137",
+   "kind": "json",
+   "ms": 1172
+  },
+  "1bq74zg1pzybjo": {
+   "key": "POST /api/agent/chat {\"agent\":\"supplyRecovery\",\"message\":\"Uppababy is running short. What are our options?\",\"stage\":\"SUPPLY_RECOVERY\"}",
+   "kind": "ndjson",
+   "ms": 61634
+  },
+  "1938a1u03f9k4q": {
+   "key": "GET /api/supply/recovery",
+   "kind": "json",
+   "ms": 866
+  },
+  "0tovyi20jvstc2": {
+   "key": "POST /api/agent/chat {\"agent\":\"supplierDifot\",\"message\":\"Why is Kimberly-Clark missing DIFOT on Huggies Crawler Nappies?\",\"stage\":\"SUPPLY_DIFOT\"}",
+   "kind": "ndjson",
+   "ms": 55135
+  },
+  "1agv2vi06mu646": {
+   "key": "POST /api/agent/chat {\"agent\":\"supplierDifot\",\"message\":\"Why has Rascal & Co's DIFOT dropped since April?\",\"stage\":\"SUPPLY_DIFOT\"}",
+   "kind": "ndjson",
+   "ms": 56074
+  },
+  "0nq8bk81umx25s": {
+   "key": "POST /api/agent/chat {\"agent\":\"supplierDifot\",\"message\":\"Which suppliers are below the DIFOT target, and is it them or us?\",\"stage\":\"SUPPLY_DIFOT\"}",
+   "kind": "ndjson",
+   "ms": 80018
+  },
+  "0pac0hq1es422u": {
+   "key": "GET /api/supply/demand/by-state",
+   "kind": "json",
+   "ms": 911
+  },
+  "1cz14sj0ubnyff": {
+   "key": "GET /api/supply/demand/acceleration",
+   "kind": "json",
+   "ms": 1303
+  },
+  "1rod6al15g3hb9": {
+   "key": "GET /api/supply/demand/trends?includePY=false",
+   "kind": "json",
+   "ms": 2287
+  },
+  "1ubwzus04c4hgs": {
+   "key": "GET /api/supply/brand/Uppababy/skus",
+   "kind": "json",
+   "ms": 756
+  },
+  "0z7sqht0eq5nyx": {
+   "key": "GET /api/supply/brand/Uppababy",
+   "kind": "json",
+   "ms": 1026
+  },
+  "0cr93901arzfx8": {
+   "key": "GET /api/supply/brand/Huggies/skus",
+   "kind": "json",
+   "ms": 786
+  },
+  "195wqvl044cf61": {
+   "key": "GET /api/supply/brand/Huggies",
+   "kind": "json",
+   "ms": 1211
+  },
+  "1vf9zv21ure6hi": {
+   "key": "GET /api/supply/brand/Rascal%20%2B%20Friends/skus",
+   "kind": "json",
+   "ms": 704
+  },
+  "1sryugf1auahvr": {
+   "key": "GET /api/supply/brand/Rascal%20%2B%20Friends",
+   "kind": "json",
+   "ms": 1046
+  },
+  "0juswwf0cg0hnb": {
+   "key": "GET /api/supply/brand/Bonds%20Baby/skus",
+   "kind": "json",
+   "ms": 696
+  },
+  "0ibf0as1uy8av0": {
+   "key": "GET /api/supply/brand/Bonds%20Baby",
+   "kind": "json",
+   "ms": 2392
+  },
+  "00h49qy0epjjuq": {
+   "key": "GET /api/supply/brand/Dr%20Browns/skus",
+   "kind": "json",
+   "ms": 737
+  },
+  "18yb6370t757qj": {
+   "key": "GET /api/supply/brand/Dr%20Browns",
+   "kind": "json",
+   "ms": 1272
+  },
+  "04hl2kv0sknns7": {
+   "key": "GET /api/supply/brand/Maxi-Cosi",
+   "kind": "json",
+   "ms": 1352
+  },
+  "0hyxs320856fau": {
+   "key": "GET /api/supply/brand/Maxi-Cosi/skus",
+   "kind": "json",
+   "ms": 882
+  },
+  "1gwx86a04weeqi": {
+   "key": "GET /api/supply/brand/Pampers/skus",
+   "kind": "json",
+   "ms": 692
+  },
+  "1z0haob15ozemr": {
+   "key": "GET /api/supply/brand/Pampers",
+   "kind": "json",
+   "ms": 945
+  },
+  "1nni1cp0j379nl": {
+   "key": "GET /api/supply/brand/Cybex/skus",
+   "kind": "json",
+   "ms": 800
+  },
+  "1oxzc7608lmm3e": {
+   "key": "GET /api/supply/brand/Cybex",
+   "kind": "json",
+   "ms": 2783
+  },
+  "1hfm6ur0vorfyj": {
+   "key": "GET /api/supply/brand/Infasecure/skus",
+   "kind": "json",
+   "ms": 959
+  },
+  "0l7fh0g1atrgh4": {
+   "key": "GET /api/supply/brand/Infasecure",
+   "kind": "json",
+   "ms": 1210
+  },
+  "0o2gfd50ve8c4x": {
+   "key": "GET /api/supply/brand/Bugaboo/skus",
+   "kind": "json",
+   "ms": 724
+  },
+  "072ys8i1oqggq2": {
+   "key": "GET /api/supply/brand/Bugaboo",
+   "kind": "json",
+   "ms": 1018
+  },
+  "18lsoa90s2mxs9": {
+   "key": "GET /api/supply/demand/Bonds%20Baby/Sleepwear/detail",
+   "kind": "json",
+   "ms": 2449
+  },
+  "1t6pfs01u3ao4o": {
+   "key": "GET /api/supply/demand/Marquise/Footwear/detail",
+   "kind": "json",
+   "ms": 1618
+  },
+  "1iwkuvq15d3m26": {
+   "key": "GET /api/supply/demand/Purebaby/Sleepwear/detail",
+   "kind": "json",
+   "ms": 1523
+  },
+  "1sagch81djt4g4": {
+   "key": "GET /api/supply/demand/Rascal%20%2B%20Friends/Wipes/detail",
+   "kind": "json",
+   "ms": 2125
+  },
+  "0f2uyvu1qnzddu": {
+   "key": "GET /api/supply/demand/Huggies/Pull-Ups/detail",
+   "kind": "json",
+   "ms": 1604
+  },
+  "0rq9olv135nqh7": {
+   "key": "GET /api/supply/demand/Babyzen/Accessories/detail",
+   "kind": "json",
+   "ms": 2103
+  },
+  "150hctx1p31ii5": {
+   "key": "GET /api/supply/demand/Uppababy/Double%20Stroller/detail",
+   "kind": "json",
+   "ms": 2527
+  },
+  "0nsjr1f0guxz57": {
+   "key": "GET /api/supply/demand/Bonds%20Baby/Accessories/detail",
+   "kind": "json",
+   "ms": 1377
+  },
+  "0aschst1wtnl9h": {
+   "key": "GET /api/supply/demand/Tooshies/Crawler%20Nappies/detail",
+   "kind": "json",
+   "ms": 1891
+  },
+  "0wb8ea517yw1k5": {
+   "key": "GET /api/supply/demand/Maxi-Cosi/Convertible%20(0-4y)/detail",
+   "kind": "json",
+   "ms": 1397
+  },
+  "19019970plb19v": {
+   "key": "GET /api/supply/demand/Silver%20Cross/Capsule%20Stroller/detail",
+   "kind": "json",
+   "ms": 2551
+  },
+  "0i9snvw0zilpyc": {
+   "key": "GET /api/supply/demand/Cybex/Convertible%20(0-4y)/detail",
+   "kind": "json",
+   "ms": 1563
+  },
+  "0niqf1p033j1ud": {
+   "key": "GET /api/supply/demand/Purebaby/Bodysuits%20%26%20Onesies/detail",
+   "kind": "json",
+   "ms": 1444
+  },
+  "1jrhg1m0r0en8y": {
+   "key": "GET /api/supply/demand/Tommee%20Tippee/Sterilisers/detail",
+   "kind": "json",
+   "ms": 3871
+  },
+  "0sztjlz1lvyqnz": {
+   "key": "GET /api/supply/demand/Nuna/Capsule%20(0-6m)/detail",
+   "kind": "json",
+   "ms": 2073
+  },
+  "0rn34z70e16d5n": {
+   "key": "GET /api/supply/demand/Huggies/Toddler%20Nappies/detail",
+   "kind": "json",
+   "ms": 3510
+  },
+  "0s7g4vi0l6dfk6": {
+   "key": "GET /api/supply/demand/Silver%20Cross/Travel%20System/detail",
+   "kind": "json",
+   "ms": 2841
+  },
+  "03vygz218a3xzq": {
+   "key": "GET /api/supply/demand/Cybex/Capsule%20(0-6m)/detail",
+   "kind": "json",
+   "ms": 2775
+  },
+  "1l3v2no1d7j48s": {
+   "key": "GET /api/supply/demand/Bebe/Sleepwear/detail",
+   "kind": "json",
+   "ms": 1709
+  },
+  "08q0tx81xv2as4": {
+   "key": "GET /api/supply/demand/Tooshies/Pull-Ups/detail",
+   "kind": "json",
+   "ms": 4652
+  },
+  "17cusj01p61ho4": {
+   "key": "GET /api/supply/demand/Bebe/Outerwear/detail",
+   "kind": "json",
+   "ms": 2184
+  },
+  "0xusvqn04fsjvr": {
+   "key": "GET /api/supply/demand/Infasecure/Accessories/detail",
+   "kind": "json",
+   "ms": 1842
+  },
+  "11hal2z09yw1lf": {
+   "key": "GET /api/supply/demand/Bugaboo/Travel%20System/detail",
+   "kind": "json",
+   "ms": 1693
+  },
+  "0y97oe51dntdr9": {
+   "key": "GET /api/supply/demand/ECO%20by%20Naty/Toddler%20Nappies/detail",
+   "kind": "json",
+   "ms": 1578
+  },
+  "1awuy4j0060mnv": {
+   "key": "GET /api/supply/demand/Britax/Capsule%20(0-6m)/detail",
+   "kind": "json",
+   "ms": 2132
+  },
+  "1rc2umo1vuswew": {
+   "key": "GET /api/supply/demand/ECO%20by%20Naty/Pull-Ups/detail",
+   "kind": "json",
+   "ms": 2091
+  },
+  "0hu7elv1k0aim3": {
+   "key": "GET /api/supply/demand/Marquise/Outerwear/detail",
+   "kind": "json",
+   "ms": 1611
+  },
+  "0d1rcbx1jw3m79": {
+   "key": "GET /api/supply/demand/Avent/Bottles/detail",
+   "kind": "json",
+   "ms": 2301
+  },
+  "1vqk3x60jb34gy": {
+   "key": "GET /api/supply/demand/Pampers/Newborn%20Nappies/detail",
+   "kind": "json",
+   "ms": 1960
+  },
+  "15yf4590k2bts5": {
+   "key": "GET /api/supply/demand/Bebe/Footwear/detail",
+   "kind": "json",
+   "ms": 2211
+  },
+  "0r2bec90boecm9": {
+   "key": "GET /api/supply/demand/Pigeon/Bottles/detail",
+   "kind": "json",
+   "ms": 1740
+  },
+  "1ggafeo08b4oa0": {
+   "key": "GET /api/supply/demand/Silver%20Cross/Accessories/detail",
+   "kind": "json",
+   "ms": 2389
+  },
+  "1psw2bu1v4pls2": {
+   "key": "GET /api/supply/demand/ECO%20by%20Naty/Newborn%20Nappies/detail",
+   "kind": "json",
+   "ms": 2318
+  },
+  "0ynhplp1smyued": {
+   "key": "GET /api/supply/demand/Nuna/Convertible%20(0-4y)/detail",
+   "kind": "json",
+   "ms": 2554
+  },
+  "0lwxvvg14lajmc": {
+   "key": "GET /api/supply/demand/Infasecure/Harness%20Booster/detail",
+   "kind": "json",
+   "ms": 1502
+  },
+  "1vrotsu0wccy8m": {
+   "key": "GET /api/supply/demand/Nuna/Accessories/detail",
+   "kind": "json",
+   "ms": 1630
+  },
+  "0bhc4m21n33o4i": {
+   "key": "GET /api/supply/demand/NUK/Accessories/detail",
+   "kind": "json",
+   "ms": 2355
+  },
+  "03eia8j0cvxze3": {
+   "key": "GET /api/supply/demand/Pigeon/Sterilisers/detail",
+   "kind": "json",
+   "ms": 1620
+  },
+  "04qptl10b28clp": {
+   "key": "GET /api/supply/demand/Babyzen/Travel%20System/detail",
+   "kind": "json",
+   "ms": 2441
+  },
+  "1bmewrb04bdlv3": {
+   "key": "GET /api/supply/demand/Bebe/Bodysuits%20%26%20Onesies/detail",
+   "kind": "json",
+   "ms": 1858
+  },
+  "0rqk5h90fqlqt1": {
+   "key": "GET /api/supply/demand/Cotton%20On%20Baby/Bodysuits%20%26%20Onesies/detail",
+   "kind": "json",
+   "ms": 1550
+  },
+  "1pd4dk90ewucc1": {
+   "key": "GET /api/supply/demand/Bugaboo/Accessories/detail",
+   "kind": "json",
+   "ms": 1497
+  },
+  "18c9xcg0zo7iyw": {
+   "key": "GET /api/supply/demand/ECO%20by%20Naty/Wipes/detail",
+   "kind": "json",
+   "ms": 2600
+  },
+  "1nyiloi0o3xmzu": {
+   "key": "GET /api/supply/brand/Huggies/sku/Crawler%20Nappies/stores",
+   "kind": "json",
+   "ms": 1112
+  },
+  "0f9k6vn101gvaj": {
+   "key": "GET /api/supply/brand/Huggies/sku/Crawler%20Nappies",
+   "kind": "json",
+   "ms": 3211
+  },
+  "0x95ezr1vqozkv": {
+   "key": "GET /api/supply/brand/Huggies/sku/Pull-Ups/stores",
+   "kind": "json",
+   "ms": 3259
+  },
+  "1qsayso0oib9io": {
+   "key": "GET /api/supply/brand/Huggies/sku/Pull-Ups",
+   "kind": "json",
+   "ms": 7361
+  },
+  "1p3sypq0bad512": {
+   "key": "GET /api/supply/brand/Huggies/sku/Toddler%20Nappies/stores",
+   "kind": "json",
+   "ms": 1579
+  },
+  "17kvo5j1n5p19r": {
+   "key": "GET /api/supply/brand/Huggies/sku/Toddler%20Nappies",
+   "kind": "json",
+   "ms": 3146
+  },
+  "0or9o6p1uxd9o9": {
+   "key": "GET /api/supply/brand/Huggies/sku/Newborn%20Nappies/stores",
+   "kind": "json",
+   "ms": 809
+  },
+  "1oosw3u0zth8aq": {
+   "key": "GET /api/supply/brand/Huggies/sku/Newborn%20Nappies",
+   "kind": "json",
+   "ms": 2597
+  },
+  "19qd9k709rxjan": {
+   "key": "GET /api/supply/brand/Huggies/sku/Wipes/stores",
+   "kind": "json",
+   "ms": 2453
+  },
+  "1mwjw2w1jjzm8w": {
+   "key": "GET /api/supply/brand/Huggies/sku/Wipes",
+   "kind": "json",
+   "ms": 3365
+  },
+  "1u2ix5y0671yri": {
+   "key": "GET /api/supply/dc/Bonds%20Baby/Sleepwear/store-forecast?change=-3.9",
+   "kind": "json",
+   "ms": 2016
+  },
+  "0n1f67z0s2nacn": {
+   "key": "GET /api/supply/dc/Marquise/Footwear/store-forecast?change=-4",
+   "kind": "json",
+   "ms": 2136
+  },
+  "1c5tcya1r7lgai": {
+   "key": "GET /api/supply/dc/Purebaby/Sleepwear/store-forecast?change=-4.7",
+   "kind": "json",
+   "ms": 1715
+  },
+  "1xv91gc0ke0vis": {
+   "key": "GET /api/supply/dc/Rascal%20%2B%20Friends/Wipes/store-forecast?change=-5",
+   "kind": "json",
+   "ms": 1903
+  },
+  "1pmyqm606m5cl2": {
+   "key": "GET /api/supply/dc/Huggies/Pull-Ups/store-forecast?change=-5.2",
+   "kind": "json",
+   "ms": 3018
+  },
+  "08mo5460fdqtri": {
+   "key": "GET /api/supply/dc/Babyzen/Accessories/store-forecast?change=-5.5",
+   "kind": "json",
+   "ms": 2194
+  },
+  "12i7w2k0d1qo7o": {
+   "key": "GET /api/supply/dc/Uppababy/Double%20Stroller/store-forecast?change=-5.9",
+   "kind": "json",
+   "ms": 3898
+  },
+  "18l0uoh0bl53nt": {
+   "key": "GET /api/supply/dc/Bonds%20Baby/Accessories/store-forecast?change=-6.3",
+   "kind": "json",
+   "ms": 1509
+  },
+  "13udlps0jp7vu0": {
+   "key": "GET /api/supply/dc/Tooshies/Crawler%20Nappies/store-forecast?change=-7.7",
+   "kind": "json",
+   "ms": 1527
+  },
+  "0jvw55l0mcwwdt": {
+   "key": "GET /api/supply/dc/Maxi-Cosi/Convertible%20(0-4y)/store-forecast?change=-8.3",
+   "kind": "json",
+   "ms": 2348
+  },
+  "0kgwaci162gaqi": {
+   "key": "GET /api/supply/dc/Silver%20Cross/Capsule%20Stroller/store-forecast?change=-8.4",
+   "kind": "json",
+   "ms": 1891
+  },
+  "0tuyopq0idtx9y": {
+   "key": "GET /api/supply/dc/Cybex/Convertible%20(0-4y)/store-forecast?change=-8.5",
+   "kind": "json",
+   "ms": 1827
+  },
+  "0w9i3791gy4bwt": {
+   "key": "GET /api/supply/dc/Purebaby/Bodysuits%20%26%20Onesies/store-forecast?change=-9",
+   "kind": "json",
+   "ms": 2002
+  },
+  "1mspqqr0n0jkt7": {
+   "key": "GET /api/supply/dc/Tommee%20Tippee/Sterilisers/store-forecast?change=-9.5",
+   "kind": "json",
+   "ms": 1807
+  },
+  "0406qrm1kh975m": {
+   "key": "GET /api/supply/dc/Nuna/Capsule%20(0-6m)/store-forecast?change=-9.5",
+   "kind": "json",
+   "ms": 1698
+  },
+  "0r5m40e1o7n1x2": {
+   "key": "GET /api/supply/dc/Huggies/Toddler%20Nappies/store-forecast?change=-9.5",
+   "kind": "json",
+   "ms": 1844
+  },
+  "0zcqtj40ubdvl4": {
+   "key": "GET /api/supply/dc/Silver%20Cross/Travel%20System/store-forecast?change=-9.8",
+   "kind": "json",
+   "ms": 2108
+  },
+  "1briyr414dcxiw": {
+   "key": "GET /api/supply/dc/Cybex/Capsule%20(0-6m)/store-forecast?change=-10.4",
+   "kind": "json",
+   "ms": 2820
+  },
+  "0fsnhka1w3pqnm": {
+   "key": "GET /api/supply/dc/Bebe/Sleepwear/store-forecast?change=-10.4",
+   "kind": "json",
+   "ms": 2563
+  },
+  "12mmzb40zwv0t4": {
+   "key": "GET /api/supply/dc/Tooshies/Pull-Ups/store-forecast?change=-10.6",
+   "kind": "json",
+   "ms": 1828
+  },
+  "0xzgb9v0drxsmz": {
+   "key": "GET /api/supply/dc/Bebe/Outerwear/store-forecast?change=-11.2",
+   "kind": "json",
+   "ms": 1617
+  },
+  "0g2nk521dignou": {
+   "key": "GET /api/supply/dc/Infasecure/Accessories/store-forecast?change=-11.2",
+   "kind": "json",
+   "ms": 1652
+  },
+  "05nt7su0zx30qe": {
+   "key": "GET /api/supply/dc/Bugaboo/Travel%20System/store-forecast?change=-12.5",
+   "kind": "json",
+   "ms": 3013
+  },
+  "1f1046e0lfdj1a": {
+   "key": "GET /api/supply/dc/ECO%20by%20Naty/Toddler%20Nappies/store-forecast?change=-13",
+   "kind": "json",
+   "ms": 2149
+  },
+  "0c4xyfk0gija5k": {
+   "key": "GET /api/supply/dc/Britax/Capsule%20(0-6m)/store-forecast?change=-13.2",
+   "kind": "json",
+   "ms": 2083
+  },
+  "0zp5oke00oeerq": {
+   "key": "GET /api/supply/dc/ECO%20by%20Naty/Pull-Ups/store-forecast?change=-13.3",
+   "kind": "json",
+   "ms": 1839
+  },
+  "12y135l1aa5p1d": {
+   "key": "GET /api/supply/dc/Marquise/Outerwear/store-forecast?change=-15.3",
+   "kind": "json",
+   "ms": 1666
+  },
+  "1k380830dajlej": {
+   "key": "GET /api/supply/dc/Avent/Bottles/store-forecast?change=-15.7",
+   "kind": "json",
+   "ms": 1699
+  },
+  "14bu5l71688883": {
+   "key": "GET /api/supply/dc/Pampers/Newborn%20Nappies/store-forecast?change=-15.8",
+   "kind": "json",
+   "ms": 2566
+  },
+  "0qba4vj11ciyqf": {
+   "key": "GET /api/supply/dc/Bebe/Footwear/store-forecast?change=-16.4",
+   "kind": "json",
+   "ms": 1971
+  },
+  "0ycou900wvgsfw": {
+   "key": "GET /api/supply/dc/Pigeon/Bottles/store-forecast?change=-16.9",
+   "kind": "json",
+   "ms": 1548
+  },
+  "0tv0hzc07qbkog": {
+   "key": "GET /api/supply/dc/Silver%20Cross/Accessories/store-forecast?change=-17.1",
+   "kind": "json",
+   "ms": 1338
+  },
+  "1hsc0c61yj15wu": {
+   "key": "GET /api/supply/dc/ECO%20by%20Naty/Newborn%20Nappies/store-forecast?change=-17.1",
+   "kind": "json",
+   "ms": 1693
+  },
+  "0wmj2lu0a5pggq": {
+   "key": "GET /api/supply/dc/Nuna/Convertible%20(0-4y)/store-forecast?change=-17.2",
+   "kind": "json",
+   "ms": 1802
+  },
+  "0ky6fht1n04rmx": {
+   "key": "GET /api/supply/dc/Infasecure/Harness%20Booster/store-forecast?change=-17.2",
+   "kind": "json",
+   "ms": 2090
+  },
+  "1jt8uka1qiw2qq": {
+   "key": "GET /api/supply/dc/Nuna/Accessories/store-forecast?change=-18.6",
+   "kind": "json",
+   "ms": 1405
+  },
+  "17yb7h90u8fb1x": {
+   "key": "GET /api/supply/dc/NUK/Accessories/store-forecast?change=-18.7",
+   "kind": "json",
+   "ms": 1951
+  },
+  "1y0z80b1np5qg3": {
+   "key": "GET /api/supply/dc/Pigeon/Sterilisers/store-forecast?change=-18.8",
+   "kind": "json",
+   "ms": 1901
+  },
+  "1mgnpho1hyfbz8": {
+   "key": "GET /api/supply/dc/Babyzen/Travel%20System/store-forecast?change=-19.6",
+   "kind": "json",
+   "ms": 2139
+  },
+  "073841i1j5ar0u": {
+   "key": "GET /api/supply/dc/Bebe/Bodysuits%20%26%20Onesies/store-forecast?change=-20.6",
+   "kind": "json",
+   "ms": 1674
+  },
+  "01r9bj01mw4zb8": {
+   "key": "GET /api/supply/dc/Cotton%20On%20Baby/Bodysuits%20%26%20Onesies/store-forecast?change=-23.9",
+   "kind": "json",
+   "ms": 2462
+  },
+  "0k4gzsv0m4i8qf": {
+   "key": "GET /api/supply/dc/Bugaboo/Accessories/store-forecast?change=-25",
+   "kind": "json",
+   "ms": 1691
+  },
+  "14amh5r08qbb1j": {
+   "key": "GET /api/supply/dc/ECO%20by%20Naty/Wipes/store-forecast?change=-29.3",
+   "kind": "json",
+   "ms": 2590
+  },
+  "1kn8bte0chjsx6": {
+   "key": "GET /api/supply/difot/Cotton%20On%20Baby",
+   "kind": "json",
+   "ms": 1022
+  },
+  "1q7cw4p0xy75yp": {
+   "key": "GET /api/supply/difot/Cotton%20On%20Baby/skus",
+   "kind": "json",
+   "ms": 1022
+  },
+  "1r13d4v02m21zb": {
+   "key": "GET /api/supply/difot/Cotton%20On%20Baby/sku-trends",
+   "kind": "json",
+   "ms": 869
+  },
+  "0umldc81ne3wgg": {
+   "key": "GET /api/supply/difot/Huggies",
+   "kind": "json",
+   "ms": 814
+  },
+  "03zxs170xkgm3n": {
+   "key": "GET /api/supply/difot/Huggies/skus",
+   "kind": "json",
+   "ms": 811
+  },
+  "169ljih1b2bg3l": {
+   "key": "GET /api/supply/difot/Huggies/sku-trends",
+   "kind": "json",
+   "ms": 812
+  },
+  "04en09s1ut7au0": {
+   "key": "GET /api/supply/difot/Bonds%20Baby/sku-trends",
+   "kind": "json",
+   "ms": 1569
+  },
+  "11if7rr1rrr4kf": {
+   "key": "GET /api/supply/difot/Bonds%20Baby",
+   "kind": "json",
+   "ms": 1733
+  },
+  "0vo30va17tegse": {
+   "key": "GET /api/supply/difot/Bonds%20Baby/skus",
+   "kind": "json",
+   "ms": 2028
+  },
+  "04qoj7m1kkdtju": {
+   "key": "GET /api/supply/difot/Tommee%20Tippee/skus",
+   "kind": "json",
+   "ms": 695
+  },
+  "019tqlw0bkkdjg": {
+   "key": "GET /api/supply/difot/Tommee%20Tippee/sku-trends",
+   "kind": "json",
+   "ms": 1125
+  },
+  "1cxe35717vmrkj": {
+   "key": "GET /api/supply/difot/Tommee%20Tippee",
+   "kind": "json",
+   "ms": 1406
+  },
+  "1ydpqa41n49klw": {
+   "key": "GET /api/supply/difot/Rascal%20%2B%20Friends",
+   "kind": "json",
+   "ms": 1236
+  },
+  "0feajn11f07znp": {
+   "key": "GET /api/supply/difot/Rascal%20%2B%20Friends/sku-trends",
+   "kind": "json",
+   "ms": 1416
+  },
+  "13915d306ncman": {
+   "key": "GET /api/supply/difot/Rascal%20%2B%20Friends/skus",
+   "kind": "json",
+   "ms": 1589
+  },
+  "1tr9v9f0evhgcr": {
+   "key": "GET /api/supply/difot/Britax/skus",
+   "kind": "json",
+   "ms": 781
+  },
+  "14g7u8x0js5j3d": {
+   "key": "GET /api/supply/difot/Britax/sku-trends",
+   "kind": "json",
+   "ms": 782
+  },
+  "117osa81kcxlt4": {
+   "key": "GET /api/supply/difot/Britax",
+   "kind": "json",
+   "ms": 2129
+  },
+  "1uoeh851hn5k3h": {
+   "key": "GET /api/supply/difot/Pampers/skus",
+   "kind": "json",
+   "ms": 971
+  },
+  "0zu72r70cxb7yz": {
+   "key": "GET /api/supply/difot/Pampers/sku-trends",
+   "kind": "json",
+   "ms": 982
+  },
+  "0m3075y1vhg09q": {
+   "key": "GET /api/supply/difot/Pampers",
+   "kind": "json",
+   "ms": 1120
+  },
+  "1vrbnm61vthzh2": {
+   "key": "GET /api/supply/difot/Maxi-Cosi",
+   "kind": "json",
+   "ms": 852
+  },
+  "1ymq6wd06ph139": {
+   "key": "GET /api/supply/difot/Maxi-Cosi/skus",
+   "kind": "json",
+   "ms": 852
+  },
+  "0izl26j045h5z7": {
+   "key": "GET /api/supply/difot/Maxi-Cosi/sku-trends",
+   "kind": "json",
+   "ms": 1384
+  },
+  "009epbj1tcmhfb": {
+   "key": "GET /api/supply/difot/Avent/skus",
+   "kind": "json",
+   "ms": 805
+  },
+  "1sho1yc11e06os": {
+   "key": "GET /api/supply/difot/Avent",
+   "kind": "json",
+   "ms": 801
+  },
+  "1ygfqqd0nhk60t": {
+   "key": "GET /api/supply/difot/Avent/sku-trends",
+   "kind": "json",
+   "ms": 924
+  },
+  "1a3rewh0fxw18p": {
+   "key": "GET /api/supply/difot/Marquise",
+   "kind": "json",
+   "ms": 865
+  },
+  "19ohpcm087u5mm": {
+   "key": "GET /api/supply/difot/Marquise/sku-trends",
+   "kind": "json",
+   "ms": 865
+  },
+  "1r5vyac0m9149o": {
+   "key": "GET /api/supply/difot/Marquise/skus",
+   "kind": "json",
+   "ms": 865
+  },
+  "11s8vbo0hxzk4c": {
+   "key": "GET /api/supply/difot/Babyzen/skus",
+   "kind": "json",
+   "ms": 878
+  },
+  "0adeb5d1228o7d": {
+   "key": "GET /api/supply/difot/Babyzen",
+   "kind": "json",
+   "ms": 1130
+  },
+  "01dsxg612tn1ha": {
+   "key": "GET /api/supply/difot/Babyzen/sku-trends",
+   "kind": "json",
+   "ms": 1485
+  },
+  "18w6krv12ut4tf": {
+   "key": "GET /api/supply/difot/overview",
+   "kind": "json",
+   "ms": 715
+  },
+  "0kokfkv1gk2hwn": {
+   "key": "GET /api/supply/difot/Bugaboo",
+   "kind": "json",
+   "ms": 1470
+  },
+  "0p4h0uw0vtbzzk": {
+   "key": "GET /api/supply/difot/Bugaboo/sku-trends",
+   "kind": "json",
+   "ms": 1462
+  },
+  "0eacm0u19g8lx2": {
+   "key": "GET /api/supply/difot/Bugaboo/skus",
+   "kind": "json",
+   "ms": 2175
+  },
+  "09b50ga0yco96a": {
+   "key": "GET /api/supply/difot/NUK",
+   "kind": "json",
+   "ms": 1168
+  },
+  "0ppdfwx0e5rpvt": {
+   "key": "GET /api/supply/difot/NUK/skus",
+   "kind": "json",
+   "ms": 1699
+  },
+  "11tujmv1bqspun": {
+   "key": "GET /api/supply/difot/NUK/sku-trends",
+   "kind": "json",
+   "ms": 1734
+  },
+  "0vdsxti1yluz8e": {
+   "key": "GET /api/supply/difot/Dr%20Browns",
+   "kind": "json",
+   "ms": 1322
+  },
+  "0b3q5ut0pv2uf1": {
+   "key": "GET /api/supply/difot/Dr%20Browns/skus",
+   "kind": "json",
+   "ms": 1336
+  },
+  "0cpchk31mkx3ff": {
+   "key": "GET /api/supply/difot/Dr%20Browns/sku-trends",
+   "kind": "json",
+   "ms": 1321
+  },
+  "0szfyxv1mono2z": {
+   "key": "GET /api/supply/difot/Nuna/skus",
+   "kind": "json",
+   "ms": 936
+  },
+  "15n245d1dl6a2x": {
+   "key": "GET /api/supply/difot/Nuna/sku-trends",
+   "kind": "json",
+   "ms": 1198
+  },
+  "0sbv70w197s56w": {
+   "key": "GET /api/supply/difot/Nuna",
+   "kind": "json",
+   "ms": 1712
+  },
+  "1d1qj7j0h426hj": {
+   "key": "GET /api/supply/demand/Huggies/Crawler%20Nappies/detail",
+   "kind": "json",
+   "ms": 1886
+  },
+  "0w6r2590koy60l": {
+   "key": "GET /api/supply/demand/Rascal%20%2B%20Friends/Crawler%20Nappies/detail",
+   "kind": "json",
+   "ms": 1632
+  },
+  "0n6ntr70n2mgcr": {
+   "key": "GET /api/supply/dc/Rascal%20%2B%20Friends/Crawler%20Nappies/store-forecast",
+   "kind": "json",
+   "ms": 4568
+  },
+  "0qd3ykm0anyr5a": {
+   "key": "GET /api/supply/dc/overview",
+   "kind": "json",
+   "ms": 1067
+  },
+  "0njk0fl1i8spmh": {
+   "key": "GET /api/supply/dc/Huggies/Crawler%20Nappies/store-forecast",
+   "kind": "json",
+   "ms": 4624
+  },
+  "0pyrlax0yjidhd": {
+   "key": "GET /api/supply/demand/store/Chatswood/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 4684
+  },
+  "14gxuvg0ebx6dw": {
+   "key": "GET /api/supply/demand/store/Warringah/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 4291
+  },
+  "1dd9wz01e31m6s": {
+   "key": "GET /api/supply/demand/store/Eastgardens/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 6928
+  },
+  "0ju3fyz1ohwrkz": {
+   "key": "GET /api/supply/demand/store/Miranda/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 7639
+  },
+  "0uux4ly0fc90f2": {
+   "key": "GET /api/supply/demand/store/Castle%2520Hill/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 6267
+  },
+  "1dila671728qd3": {
+   "key": "GET /api/supply/demand/store/Wollongong/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 3816
+  },
+  "06y3hg90hfqwq9": {
+   "key": "GET /api/supply/demand/store/Newcastle/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 4859
+  },
+  "0l2hxjx1ak8u79": {
+   "key": "GET /api/supply/demand/store/Belconnen/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 3506
+  },
+  "15xsfdf1m1ic8b": {
+   "key": "GET /api/supply/demand/store/Canberra/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 6084
+  },
+  "12jla220g9xgb6": {
+   "key": "GET /api/supply/demand/store/Albury/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 4791
+  },
+  "0flie1401ppy68": {
+   "key": "GET /api/supply/demand/store/Parramatta/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 6303
+  },
+  "1uv5tct0pe8xl1": {
+   "key": "GET /api/supply/demand/store/Penrith/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 3066
+  },
+  "0fxr1wt1q8zyxh": {
+   "key": "GET /api/supply/demand/store/Bondi%2520Junction/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 2164
+  },
+  "141vgrt04v1m4x": {
+   "key": "GET /api/supply/demand/store/Liverpool/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 4443
+  },
+  "08g4l8010yrkko": {
+   "key": "GET /api/supply/demand/store/Townsville/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 3254
+  },
+  "0m8yly11g68sj5": {
+   "key": "GET /api/supply/demand/store/Mt%2520Gravatt/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 3292
+  },
+  "0htm4sg084sgrc": {
+   "key": "GET /api/supply/demand/store/Robina/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 2296
+  },
+  "033860a15omtrm": {
+   "key": "GET /api/supply/demand/store/North%2520Lakes/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 10402
+  },
+  "0h2gl700n2h384": {
+   "key": "GET /api/supply/demand/store/Darwin/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 4280
+  },
+  "1l6oaww1yvpsvs": {
+   "key": "GET /api/supply/demand/store/Indooroopilly/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 3117
+  },
+  "1wvszqp0ao6w15": {
+   "key": "GET /api/supply/demand/store/Gold%2520Coast/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 3362
+  },
+  "06n05vp1c8sj71": {
+   "key": "GET /api/supply/demand/store/Cairns/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 4716
+  },
+  "1fc85hs19tksjc": {
+   "key": "GET /api/supply/demand/store/Carindale/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 3757
+  },
+  "0rpar7o0cntv24": {
+   "key": "GET /api/supply/demand/store/Sunshine%2520Coast/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 3280
+  },
+  "1qc57jg0spux90": {
+   "key": "GET /api/supply/demand/store/Toowoomba/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 2508
+  },
+  "060ndun1fkc7fb": {
+   "key": "GET /api/supply/demand/store/Rockhampton/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 5601
+  },
+  "0dbrnb01ajpw3o": {
+   "key": "GET /api/supply/demand/store/Brisbane%2520CBD/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 18505
+  },
+  "12vle4j0mgnsi3": {
+   "key": "GET /api/supply/demand/store/Chermside/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 3028
+  },
+  "0iq0ve912e3f5l": {
+   "key": "GET /api/supply/demand/store/Tea%2520Tree%2520Plaza/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 7341
+  },
+  "15lln6n17r0mfb": {
+   "key": "GET /api/supply/demand/store/Adelaide%2520CBD/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 2400
+  },
+  "13vnbpb0dvwa1j": {
+   "key": "GET /api/supply/demand/store/Elizabeth/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 9428
+  },
+  "1wqoqkr07122yb": {
+   "key": "GET /api/supply/demand/store/Marion/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 2076
+  },
+  "0l8pbtg0e6b0d8": {
+   "key": "GET /api/supply/demand/store/Ringwood/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 5509
+  },
+  "0nff2oc1vi5n5g": {
+   "key": "GET /api/supply/demand/store/Ballarat/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 2889
+  },
+  "0358py20aw5vxe": {
+   "key": "GET /api/supply/demand/store/Chadstone/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 2232
+  },
+  "0m4dtrg03qx3tg": {
+   "key": "GET /api/supply/demand/store/Geelong/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 4081
+  },
+  "135id0n14idnzj": {
+   "key": "GET /api/supply/demand/store/Launceston/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 3729
+  },
+  "0te4m1f0zg21hn": {
+   "key": "GET /api/supply/demand/store/Melbourne%2520CBD/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 4452
+  },
+  "1itc0fe1u7hg4y": {
+   "key": "GET /api/supply/demand/store/Epping/profile?brand=Rascal%20%2B%20Friends&sku=Crawler%20Nappies",
+   "kind": "json",
+   "ms": 5674
+  }
+ },
+ "pages": [
+  "/replenishment",
+  "/replenishment/alerts",
+  "/replenishment/brand/Bonds%20Baby",
+  "/replenishment/brand/Bugaboo",
+  "/replenishment/brand/Cybex",
+  "/replenishment/brand/Dr%20Browns",
+  "/replenishment/brand/Huggies",
+  "/replenishment/brand/Huggies/sku/Crawler%20Nappies",
+  "/replenishment/brand/Huggies/sku/Newborn%20Nappies",
+  "/replenishment/brand/Huggies/sku/Pull-Ups",
+  "/replenishment/brand/Huggies/sku/Toddler%20Nappies",
+  "/replenishment/brand/Huggies/sku/Wipes",
+  "/replenishment/brand/Infasecure",
+  "/replenishment/brand/Maxi-Cosi",
+  "/replenishment/brand/Pampers",
+  "/replenishment/brand/Rascal%20%2B%20Friends",
+  "/replenishment/brand/Uppababy",
+  "/replenishment/dc",
+  "/replenishment/demand",
+  "/replenishment/demand/Avent/Accessories",
+  "/replenishment/demand/Avent/Bottles",
+  "/replenishment/demand/Avent/Breast%20Pumps",
+  "/replenishment/demand/Avent/Highchairs",
+  "/replenishment/demand/Avent/Sterilisers",
+  "/replenishment/demand/Babyzen/Accessories",
+  "/replenishment/demand/Babyzen/Capsule%20Stroller",
+  "/replenishment/demand/Babyzen/Double%20Stroller",
+  "/replenishment/demand/Babyzen/Single%20Stroller",
+  "/replenishment/demand/Babyzen/Travel%20System",
+  "/replenishment/demand/Bebe/Accessories",
+  "/replenishment/demand/Bebe/Bodysuits%20%26%20Onesies",
+  "/replenishment/demand/Bebe/Footwear",
+  "/replenishment/demand/Bebe/Outerwear",
+  "/replenishment/demand/Bebe/Sleepwear",
+  "/replenishment/demand/Bonds%20Baby/Accessories",
+  "/replenishment/demand/Bonds%20Baby/Bodysuits%20%26%20Onesies",
+  "/replenishment/demand/Bonds%20Baby/Footwear",
+  "/replenishment/demand/Bonds%20Baby/Outerwear",
+  "/replenishment/demand/Bonds%20Baby/Sleepwear",
+  "/replenishment/demand/Britax/Accessories",
+  "/replenishment/demand/Britax/Booster%20(4-8y)",
+  "/replenishment/demand/Britax/Capsule%20(0-6m)",
+  "/replenishment/demand/Britax/Convertible%20(0-4y)",
+  "/replenishment/demand/Britax/Harness%20Booster",
+  "/replenishment/demand/Bugaboo/Accessories",
+  "/replenishment/demand/Bugaboo/Capsule%20Stroller",
+  "/replenishment/demand/Bugaboo/Double%20Stroller",
+  "/replenishment/demand/Bugaboo/Single%20Stroller",
+  "/replenishment/demand/Bugaboo/Travel%20System",
+  "/replenishment/demand/Cotton%20On%20Baby/Accessories",
+  "/replenishment/demand/Cotton%20On%20Baby/Bodysuits%20%26%20Onesies",
+  "/replenishment/demand/Cotton%20On%20Baby/Footwear",
+  "/replenishment/demand/Cotton%20On%20Baby/Outerwear",
+  "/replenishment/demand/Cotton%20On%20Baby/Sleepwear",
+  "/replenishment/demand/Cybex/Accessories",
+  "/replenishment/demand/Cybex/Booster%20(4-8y)",
+  "/replenishment/demand/Cybex/Capsule%20(0-6m)",
+  "/replenishment/demand/Cybex/Convertible%20(0-4y)",
+  "/replenishment/demand/Cybex/Harness%20Booster",
+  "/replenishment/demand/Dr%20Browns/Accessories",
+  "/replenishment/demand/Dr%20Browns/Bottles",
+  "/replenishment/demand/Dr%20Browns/Breast%20Pumps",
+  "/replenishment/demand/Dr%20Browns/Highchairs",
+  "/replenishment/demand/Dr%20Browns/Sterilisers",
+  "/replenishment/demand/ECO%20by%20Naty/Crawler%20Nappies",
+  "/replenishment/demand/ECO%20by%20Naty/Newborn%20Nappies",
+  "/replenishment/demand/ECO%20by%20Naty/Pull-Ups",
+  "/replenishment/demand/ECO%20by%20Naty/Toddler%20Nappies",
+  "/replenishment/demand/ECO%20by%20Naty/Wipes",
+  "/replenishment/demand/Huggies/Crawler%20Nappies",
+  "/replenishment/demand/Huggies/Newborn%20Nappies",
+  "/replenishment/demand/Huggies/Pull-Ups",
+  "/replenishment/demand/Huggies/Toddler%20Nappies",
+  "/replenishment/demand/Huggies/Wipes",
+  "/replenishment/demand/Infasecure/Accessories",
+  "/replenishment/demand/Infasecure/Booster%20(4-8y)",
+  "/replenishment/demand/Infasecure/Capsule%20(0-6m)",
+  "/replenishment/demand/Infasecure/Convertible%20(0-4y)",
+  "/replenishment/demand/Infasecure/Harness%20Booster",
+  "/replenishment/demand/Marquise/Accessories",
+  "/replenishment/demand/Marquise/Bodysuits%20%26%20Onesies",
+  "/replenishment/demand/Marquise/Footwear",
+  "/replenishment/demand/Marquise/Outerwear",
+  "/replenishment/demand/Marquise/Sleepwear",
+  "/replenishment/demand/Maxi-Cosi/Accessories",
+  "/replenishment/demand/Maxi-Cosi/Booster%20(4-8y)",
+  "/replenishment/demand/Maxi-Cosi/Capsule%20(0-6m)",
+  "/replenishment/demand/Maxi-Cosi/Convertible%20(0-4y)",
+  "/replenishment/demand/Maxi-Cosi/Harness%20Booster",
+  "/replenishment/demand/Mountain%20Buggy/Accessories",
+  "/replenishment/demand/Mountain%20Buggy/Capsule%20Stroller",
+  "/replenishment/demand/Mountain%20Buggy/Double%20Stroller",
+  "/replenishment/demand/Mountain%20Buggy/Single%20Stroller",
+  "/replenishment/demand/Mountain%20Buggy/Travel%20System",
+  "/replenishment/demand/NUK/Accessories",
+  "/replenishment/demand/NUK/Bottles",
+  "/replenishment/demand/NUK/Breast%20Pumps",
+  "/replenishment/demand/NUK/Highchairs",
+  "/replenishment/demand/NUK/Sterilisers",
+  "/replenishment/demand/Nuna/Accessories",
+  "/replenishment/demand/Nuna/Booster%20(4-8y)",
+  "/replenishment/demand/Nuna/Capsule%20(0-6m)",
+  "/replenishment/demand/Nuna/Convertible%20(0-4y)",
+  "/replenishment/demand/Nuna/Harness%20Booster",
+  "/replenishment/demand/Pampers/Crawler%20Nappies",
+  "/replenishment/demand/Pampers/Newborn%20Nappies",
+  "/replenishment/demand/Pampers/Pull-Ups",
+  "/replenishment/demand/Pampers/Toddler%20Nappies",
+  "/replenishment/demand/Pampers/Wipes",
+  "/replenishment/demand/Pigeon/Accessories",
+  "/replenishment/demand/Pigeon/Bottles",
+  "/replenishment/demand/Pigeon/Breast%20Pumps",
+  "/replenishment/demand/Pigeon/Highchairs",
+  "/replenishment/demand/Pigeon/Sterilisers",
+  "/replenishment/demand/Purebaby/Accessories",
+  "/replenishment/demand/Purebaby/Bodysuits%20%26%20Onesies",
+  "/replenishment/demand/Purebaby/Footwear",
+  "/replenishment/demand/Purebaby/Outerwear",
+  "/replenishment/demand/Purebaby/Sleepwear",
+  "/replenishment/demand/Rascal%20%2B%20Friends/Crawler%20Nappies",
+  "/replenishment/demand/Rascal%20%2B%20Friends/Newborn%20Nappies",
+  "/replenishment/demand/Rascal%20%2B%20Friends/Pull-Ups",
+  "/replenishment/demand/Rascal%20%2B%20Friends/Toddler%20Nappies",
+  "/replenishment/demand/Rascal%20%2B%20Friends/Wipes",
+  "/replenishment/demand/Silver%20Cross/Accessories",
+  "/replenishment/demand/Silver%20Cross/Capsule%20Stroller",
+  "/replenishment/demand/Silver%20Cross/Double%20Stroller",
+  "/replenishment/demand/Silver%20Cross/Single%20Stroller",
+  "/replenishment/demand/Silver%20Cross/Travel%20System",
+  "/replenishment/demand/Tommee%20Tippee/Accessories",
+  "/replenishment/demand/Tommee%20Tippee/Bottles",
+  "/replenishment/demand/Tommee%20Tippee/Breast%20Pumps",
+  "/replenishment/demand/Tommee%20Tippee/Highchairs",
+  "/replenishment/demand/Tommee%20Tippee/Sterilisers",
+  "/replenishment/demand/Tooshies/Crawler%20Nappies",
+  "/replenishment/demand/Tooshies/Newborn%20Nappies",
+  "/replenishment/demand/Tooshies/Pull-Ups",
+  "/replenishment/demand/Tooshies/Toddler%20Nappies",
+  "/replenishment/demand/Tooshies/Wipes",
+  "/replenishment/demand/Uppababy/Accessories",
+  "/replenishment/demand/Uppababy/Capsule%20Stroller",
+  "/replenishment/demand/Uppababy/Double%20Stroller",
+  "/replenishment/demand/Uppababy/Single%20Stroller",
+  "/replenishment/demand/Uppababy/Travel%20System",
+  "/replenishment/demand/store/Adelaide%20CBD",
+  "/replenishment/demand/store/Albury",
+  "/replenishment/demand/store/Ballarat",
+  "/replenishment/demand/store/Belconnen",
+  "/replenishment/demand/store/Bondi%20Junction",
+  "/replenishment/demand/store/Brisbane%20CBD",
+  "/replenishment/demand/store/Cairns",
+  "/replenishment/demand/store/Canberra",
+  "/replenishment/demand/store/Carindale",
+  "/replenishment/demand/store/Castle%20Hill",
+  "/replenishment/demand/store/Chadstone",
+  "/replenishment/demand/store/Chatswood",
+  "/replenishment/demand/store/Chermside",
+  "/replenishment/demand/store/Darwin",
+  "/replenishment/demand/store/Eastgardens",
+  "/replenishment/demand/store/Elizabeth",
+  "/replenishment/demand/store/Epping",
+  "/replenishment/demand/store/Geelong",
+  "/replenishment/demand/store/Gold%20Coast",
+  "/replenishment/demand/store/Indooroopilly",
+  "/replenishment/demand/store/Launceston",
+  "/replenishment/demand/store/Liverpool",
+  "/replenishment/demand/store/Marion",
+  "/replenishment/demand/store/Melbourne%20CBD",
+  "/replenishment/demand/store/Miranda",
+  "/replenishment/demand/store/Mt%20Gravatt",
+  "/replenishment/demand/store/Newcastle",
+  "/replenishment/demand/store/North%20Lakes",
+  "/replenishment/demand/store/Parramatta",
+  "/replenishment/demand/store/Penrith",
+  "/replenishment/demand/store/Ringwood",
+  "/replenishment/demand/store/Robina",
+  "/replenishment/demand/store/Rockhampton",
+  "/replenishment/demand/store/Sunshine%20Coast",
+  "/replenishment/demand/store/Tea%20Tree%20Plaza",
+  "/replenishment/demand/store/Toowoomba",
+  "/replenishment/demand/store/Townsville",
+  "/replenishment/demand/store/Warringah",
+  "/replenishment/demand/store/Wollongong",
+  "/replenishment/difot",
+  "/replenishment/difot/Avent",
+  "/replenishment/difot/Babyzen",
+  "/replenishment/difot/Bonds%20Baby",
+  "/replenishment/difot/Britax",
+  "/replenishment/difot/Bugaboo",
+  "/replenishment/difot/Cotton%20On%20Baby",
+  "/replenishment/difot/Dr%20Browns",
+  "/replenishment/difot/Huggies",
+  "/replenishment/difot/Marquise",
+  "/replenishment/difot/Maxi-Cosi",
+  "/replenishment/difot/NUK",
+  "/replenishment/difot/Nuna",
+  "/replenishment/difot/Pampers",
+  "/replenishment/difot/Rascal%20%2B%20Friends",
+  "/replenishment/difot/Tommee%20Tippee",
+  "/replenishment/investigate",
+  "/replenishment/ops/capacity",
+  "/replenishment/ops/inbound",
+  "/replenishment/ops/outbound",
+  "/replenishment/ops/workforce",
+  "/replenishment/planning/demand",
+  "/replenishment/planning/difot",
+  "/replenishment/planning/leadtime",
+  "/replenishment/planning/overtrading",
+  "/replenishment/recovery",
+  "/replenishment/reorder"
+ ]
+}

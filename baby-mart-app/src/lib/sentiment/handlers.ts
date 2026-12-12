@@ -11,7 +11,7 @@
 // three surveys a week, so store-level NPS is shown over four weeks.
 
 import { S } from "./schema";
-import { batch, q, CmpError, type Row } from "@/lib/campaign/db";
+import { batch, q, QueryError as CmpError, type Row } from "@/lib/db";
 
 const r1 = (v: number | null | undefined) => (v === null || v === undefined || !Number.isFinite(v) ? null : Math.round(v * 10) / 10);
 const n = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));

@@ -5,7 +5,7 @@ import {
   stanceTitle, RULE_META, type BriefRow, type Evidence, type NegotiationRule,
 } from "./meeting";
 
-// Huggies as NEGOTIATION_EVIDENCE returned it on Snowhouse (trimmed).
+// Huggies as NEGOTIATION_EVIDENCE returned it on a demo account (trimmed).
 const E = {
   ok: true, brand: "Huggies", category: "Nappies & Wipes", supplier: "Kimberly-Clark (Huggies)", distributor: "Kimberly-Clark ANZ",
   period: "FY2026 to date: 45 weeks to 7 May 2026 (POS)", weeks_traded: 45, annualise_factor: 1.16,

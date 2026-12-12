@@ -9,7 +9,29 @@
 // agent answers are live, so a run may word a finding differently. Keep a step's
 // route a real page: the guide matches the current path against it.
 
-export type DemoPersona = "category" | "supply" | "planning" | "hop" | "campaign" | "nps";
+export type DemoPersona =
+  // pack:only category
+  | "category"
+  // pack:end
+  // pack:only supply
+  | "supply"
+  // pack:end
+  // pack:only planning
+  | "planning"
+  // pack:end
+  // pack:only hop
+  | "hop"
+  // pack:end
+  // pack:only campaign
+  | "campaign"
+  // pack:end
+  // pack:only nps
+  | "nps"
+  // pack:end
+  // pack:only context
+  | "context"
+  // pack:end
+  ;
 
 export type DemoStep = {
   title: string;
@@ -41,19 +63,18 @@ export type DemoTrack = {
   snowflake: string[];
   /** Set-up and clean-up so the story lands the same way every time. */
   prep: string[];
-  /** Where this story meets another persona's. */
-  connects?: string;
 };
 
 const q = (s: string) => encodeURIComponent(s);
 
 export const DEMO_TRACKS: DemoTrack[] = [
+  // pack:only category
   {
     id: "category",
     role: "Category Manager",
     minutes: 10,
     hook:
-      "Imagine you wake up tomorrow and you run Nappies & Wipes. Your biggest brand, Huggies, is losing share and making less margin than the rest of the category, the supply team's feed says its Crawler Nappies are spiking, and Kimberly-Clark's account team is in your office at ten.",
+      "Imagine you wake up tomorrow and you run Nappies & Wipes. Your biggest brand, Huggies, is losing share and making less margin than the rest of the category, the demand feed says its Crawler Nappies are spiking, and Kimberly-Clark's account team is in your office at ten.",
     stakes:
       "Walk in with the wrong story and you either concede margin on a spike that never sold, or blame a supplier for misses that were your own orders, while the real decline goes unfixed.",
     today: [
@@ -87,7 +108,7 @@ export const DEMO_TRACKS: DemoTrack[] = [
         title: "The brand page",
         route: "/brand/Huggies",
         show: "The Huggies KPIs, the peer comparison and the class table, and an amber banner: \"Reported demand disagrees with POS\" for Crawler Nappies.",
-        say: "Two things to explain before Kimberly-Clark walk in: why is Huggies down, and why does the supply team's demand feed say Crawler Nappies are spiking when the tills don't? Let's take the decline first.",
+        say: "Two things to explain before Kimberly-Clark walk in: why is Huggies down, and why does the demand feed say Crawler Nappies are spiking when the tills don't? Let's take the decline first.",
         click: "Click Investigate decline.",
         proof: ["Revenue AUD 81.4K in 28 days, -4.5% vs last year", "Crawler Nappies reported demand +15.0% vs POS, FY2026 weeks 1-19"],
       },
@@ -103,7 +124,7 @@ export const DEMO_TRACKS: DemoTrack[] = [
         title: "Investigate the spike: it isn't in sales",
         route: `/agent?mode=investigate&q=${q("What drove the Huggies Crawler Nappies spike?")}`,
         show: "The root-cause card at High confidence with a \"figures verified\" badge: reported demand against POS, the four overrides, and DIFOT falling in the same weeks.",
-        say: "The spike isn't real. Four planner overrides entered on 2 April for a Kimberly-Clark TV campaign, due for review on 30 April, are still inflating the feed. The tills barely moved. Supply ordered against the inflated number, and that's when DIFOT collapsed, so some of the misses we'd want to blame on Kimberly-Clark are ours.",
+        say: "The spike isn't real. Four planner overrides entered on 2 April for a Kimberly-Clark TV campaign, due for review on 30 April, are still inflating the feed. The tills barely moved. The orders followed the inflated number, and that's when DIFOT collapsed, so some of the misses we'd want to blame on Kimberly-Clark are ours.",
         click: "Scroll to What we tested, then open Huggies and click Prepare supplier meeting.",
         proof: ["Reported demand +73.9% vs POS +3.7%, weeks 15-18", "Overrides DOV-26-0415 to 0418 (x1.35 to x2.20), Sam Patel, review 30 Apr, still active", "Crawler DIFOT down to 54% in week 18"],
       },
@@ -130,21 +151,21 @@ export const DEMO_TRACKS: DemoTrack[] = [
       "Category Agent: start with New so the thread is empty.",
       "Supplier Meeting: each brief build supersedes the brand's earlier drafts. Approve only if you want the approved state shown next time.",
       "If you edit the SOP or a negotiation rule live, change it back afterwards (the history keeps both edits). An edited SOP rewrites the battlecard the next time the meeting page opens.",
-      "If there's time after the meeting: the Ontology page shows the same question answered with and without the Business Ontology and Cortex Sense.",
     ],
-    connects: "The same Huggies override shows up for the Supply Chain Planner on the demand page and in the DIFOT Investigator.",
   },
+  // pack:end
+  // pack:only supply
   {
     id: "supply",
     role: "Supply Chain Planner",
     minutes: 9,
     hook:
-      "Imagine you wake up tomorrow and 12 of your 17 NSW stores have no Rascal + Friends Crawler Nappies, the DC has none to send, and Marketing has a live campaign pointing loyalty members straight at the empty shelves.",
+      "Imagine you wake up tomorrow and 12 of your 17 NSW stores have no Rascal + Friends Crawler Nappies, the DC has none to send, and the supplier's scorecard says it's not their fault.",
     stakes:
-      "Every week out costs sales, sends members to Woolworths, and drives the complaints the NPS team is about to find.",
+      "Every week out costs sales and sends customers to Woolworths, and chasing the wrong supplier wastes the week.",
     today: [
       "An exception email, a phone call to the supplier, and a guess at how much to transfer",
-      "No one tells Marketing their campaign is pointing at empty stores",
+      "Planner overrides in the demand feed that nobody reviews",
       "DIFOT penalties argued from the supplier's scorecard, not ours",
     ],
     withIt: [
@@ -156,8 +177,8 @@ export const DEMO_TRACKS: DemoTrack[] = [
       {
         title: "The morning picture",
         route: "/replenishment",
-        show: "Replenishment dashboard: weeks of cover by brand. Uppababy, Huggies and Rascal + Friends are critical; Bugaboo is overstocked.",
-        say: "POs, DC stock, the forecast and POS live in one place, so this is one view of the whole network. Three brands are below minimum cover, and Bugaboo is sitting on far too much.",
+        show: "Replenishment dashboard: weeks of cover by brand. Uppababy, Huggies, Rascal + Friends and Bonds Baby are critical; Bugaboo is overstocked.",
+        say: "POs, DC stock, the forecast and POS live in one place, so this is one view of the whole network. Four brands are critically low on cover, and Bugaboo is sitting on far too much.",
         click: "Open Alerts.",
         proof: ["Rascal + Friends 3 weeks of cover, below the 4-week minimum", "Bugaboo 18.3 weeks: overstock"],
       },
@@ -165,7 +186,7 @@ export const DEMO_TRACKS: DemoTrack[] = [
         title: "One alert, two problems",
         route: "/replenishment/alerts",
         show: "The critical Rascal + Friends card: Rascal & Co has short-shipped NSW Crawler Nappies since May and NSW stores are running out.",
-        say: "The supplier is short-shipping and the DC has nothing to send. And Marketing doesn't know yet: their live loyalty campaign is aimed at these same stores. We're paying to send members to empty shelves.",
+        say: "The supplier is short-shipping and the DC has nothing to send. Every day we wait is another day of empty shelves in NSW.",
         click: "Click Build a recovery plan on the Rascal + Friends card.",
       },
       {
@@ -173,7 +194,7 @@ export const DEMO_TRACKS: DemoTrack[] = [
         route: `/replenishment/recovery?q=${q("Rascal + Friends Crawler Nappies are out of stock in NSW. Get them back on shelf.")}`,
         show: "The Stockout Recovery agent's options: A transfer, B PO, C both, each costed, with the recommended option marked.",
         say: "It reads real demand from the tills and actual DC stock, then costs each way back to cover. Transfer alone isn't enough while supplier fill is under 90%, so it recommends both: move stock from VIC now and raise a PO to sustain it.",
-        click: "Approve the recommended option. NSW moves from SHORT to LOW, which clears the campaign's stock conflict too.",
+        click: "Approve the recommended option. NSW moves from SHORT to LOW.",
         proof: ["12 of 17 NSW stores out, about 0.6 weeks of cover", "About AUD 467 a week of lost sales", "Option C: 79 units from VIC plus a 240-unit PO"],
       },
       {
@@ -187,23 +208,24 @@ export const DEMO_TRACKS: DemoTrack[] = [
         title: "Find the source",
         route: "/replenishment/demand",
         show: "Customer Demand. Open Huggies, then a Crawler Nappies SKU: the override banner names the planner, the dates and the review date.",
-        say: "Here's where the inflated orders came from: a manual uplift for a TV campaign, never reviewed. One click hands it to the Category Manager's investigator.",
-        click: "Ask the Brand Investigator (it opens the Category Agent).",
+        say: "Here's where the inflated orders came from: a manual uplift for a supplier TV campaign, past its review date and still live. Fix the override and the next PO is sized on what the tills sell.",
+        click: "Point at the override banner. Check the DIFOT impact re-runs the investigator on that line, if there's time.",
       },
     ],
     close:
-      "Before the first coffee is cold, stock is moving back into NSW, Marketing's conflict is cleared, and you know which supplier to chase and which mistake was yours to fix.",
+      "Before the first coffee is cold, stock is moving back into NSW, and you know which supplier to chase and which mistake was yours to fix.",
     snowflake: [
       "Cortex Agents with procedure tools that write DRAFT plans",
       "Human approval writing back to Snowflake tables",
-      "One shared copy of data across supply, campaign and NPS",
+      "One copy of POs, DC stock, the forecast and POS",
     ],
     prep: [
-      "Stockout Recovery: press Reset demo before you present. Approving a plan lifts NSW from SHORT to LOW, which also changes the Campaign and NPS stories.",
+      "Stockout Recovery: press Reset demo before you present, so NSW is short again.",
       "Reset again after the demo.",
     ],
-    connects: "The NSW stockout is the root cause the NPS Investigator finds, and the conflict the Campaign Investigator flags on camp-001.",
   },
+  // pack:end
+  // pack:only planning
   {
     id: "planning",
     role: "Merchandise Planner",
@@ -226,7 +248,7 @@ export const DEMO_TRACKS: DemoTrack[] = [
       {
         title: "The exceptions",
         route: "/planning",
-        show: "The planning dashboard: departments against budget. Prams & Strollers is the worst sales exception; Nappies & Wipes and Feeding trade ahead. Amounts are in PHP.",
+        show: "The planning dashboard: departments against budget. Prams & Strollers is the worst sales exception; Nappies & Wipes and Feeding trade ahead. Amounts are in AUD.",
         say: "The hardgoods carry the shortfall and the consumables trade ahead: prams are the first purchase a nervous shopper delays. The question is whether Prams is underperforming, or the budget was wrong.",
         click: "Click Investigate why on PRAMS & STROLLERS.",
         proof: ["Prams & Strollers -14.2% to budget"],
@@ -237,7 +259,7 @@ export const DEMO_TRACKS: DemoTrack[] = [
         show: "The Plan Investigator's root-cause card: the gap is uniform across classes and months, volume-led, and the weeks already traded are on forecast.",
         say: "Every class and every month is about 14% short, and what we've already traded is on forecast. That pattern means the budget was set above demand. It ruled out a bad class, seasonality, Bugaboo's late POs and margin.",
         click: "Click Run in Scenario Builder on an action.",
-        proof: ["Gap about PHP -93.8M (-14.2%) in H1", "Traded weeks about -0.9% to forecast, -15.1% to budget"],
+        proof: ["Gap about -A$2.60M (-14.2%) in H1", "Traded weeks about +1.2% to forecast, -13.2% to budget"],
       },
       {
         title: "Options, with guardrails",
@@ -248,7 +270,7 @@ export const DEMO_TRACKS: DemoTrack[] = [
       },
       {
         title: "The near-miss",
-        route: `/planning/scenarios?builder=${q("Find PHP 2M of GP in H2 for SINGLE STROLLER and give me options")}`,
+        route: `/planning/scenarios?builder=${q("Find A$15K of GP in H2 for SINGLE STROLLER and give me options")}`,
         show: "The goal-seek options: the price route can't reach the target within the price elasticity, so the builder blocks it; adding options gets there but adds stock.",
         say: "It tells you when the maths doesn't work. That's the trade-off the meeting needs to see: margin through price is capped, and margin through range costs stock.",
       },
@@ -257,7 +279,7 @@ export const DEMO_TRACKS: DemoTrack[] = [
         route: "/planning/otb",
         show: "OTB Position: overbought overall, and the class table with Travel System's cover against its target and its negative open-to-buy.",
         say: "This is why the range cut matters: Travel System is already overbought, so every unit we don't buy frees open-to-buy for the classes trading ahead.",
-        proof: ["Open-to-buy -PHP 98.5M overall", "Travel System 14.4 weeks cover vs a 6.1-week target, OTB -PHP 62.6M"],
+        proof: ["Open-to-buy -A$2.73M overall", "Travel System 14.4 weeks cover vs a 6.1-week target, OTB -A$1.73M"],
       },
     ],
     close:
@@ -273,6 +295,8 @@ export const DEMO_TRACKS: DemoTrack[] = [
       "The approved Travel System v1 and the Single Stroller goal-seek drafts are seeded. Don't approve the goal-seek during rehearsal.",
     ],
   },
+  // pack:end
+  // pack:only hop
   {
     id: "hop",
     role: "Head of Planning",
@@ -342,6 +366,8 @@ export const DEMO_TRACKS: DemoTrack[] = [
       "Leave other users' sandboxes alone.",
     ],
   },
+  // pack:end
+  // pack:only campaign
   {
     id: "campaign",
     role: "Campaign Manager",
@@ -373,8 +399,8 @@ export const DEMO_TRACKS: DemoTrack[] = [
         title: "Why it's backfiring",
         route: "/campaigns/performance/camp-001?investigate=1",
         show: "The Campaign Investigator: lift by stock position, out-of-stock replies, and the root cause.",
-        say: "Members at short stores did worse than the holdout, and the replies are about empty shelves. The campaign isn't failing; supply is, and the campaign is amplifying it.",
-        click: "Click Ask Supply to recover stock. It hands off to the Supply Chain Planner's recovery agent.",
+        say: "Members at short stores did worse than the holdout, and the replies are about empty shelves. The campaign isn't failing on its own; it's sending members to empty shelves, and amplifying the stockout.",
+        click: "Point at the stock alert's fix: Suppress short-store members takes them out of the audience until their store has stock.",
         proof: ["About 263 out-of-stock replies from short stores"],
       },
       {
@@ -398,7 +424,7 @@ export const DEMO_TRACKS: DemoTrack[] = [
       },
     ],
     close:
-      "Before you spend another dollar, you know camp-001 is amplifying a stockout, Supply is already fixing it, and the next campaign is sized, checked and costed.",
+      "Before you spend another dollar, you know camp-001 is amplifying a stockout, the short-store members can come out of it, and the next campaign is sized, checked and costed.",
     snowflake: [
       "Cortex Agents (Campaign Builder, Campaign Investigator)",
       "AI_SENTIMENT and AI_CLASSIFY on customer voice",
@@ -407,11 +433,13 @@ export const DEMO_TRACKS: DemoTrack[] = [
       "Tools built from the same TypeScript as the app",
     ],
     prep: [
-      "Supply's Stockout Recovery must be RESET, or camp-001's stock conflict will already be resolved.",
+      "camp-001's stock conflict needs NSW Rascal + Friends to be short. If it has cleared, press Reset demo on /replenishment/recovery.",
+      "Suppressing the short-store members changes camp-001's audience. Show the button; only click it if you will reset afterwards.",
       "Saving a builder draft writes a BRIEF campaign and a DRAFT audience. Delete them after the demo.",
     ],
-    connects: "The stock conflict on camp-001 is the same NSW Rascal + Friends stockout Supply recovers and the NPS Analyst finds.",
   },
+  // pack:end
+  // pack:only nps
   {
     id: "nps",
     role: "NPS Analyst",
@@ -451,8 +479,8 @@ export const DEMO_TRACKS: DemoTrack[] = [
         title: "Explain it",
         route: `/sentiment/investigate?q=${q("Why did NSW NPS fall in late April?")}`,
         show: "The NPS Investigator: the exact split of the fall by category, the stock test, the campaign test, supplier DIFOT, and the root cause at High confidence.",
-        say: "Nappies & Wipes is almost 80% of the fall. Rascal + Friends is short in 12 of 15 stores, and it's DC-wide, not one store. And camp-001 has been pointing loyalty members straight at those stores. It hands off to Supply's recovery agent.",
-        click: "Click Build a recovery plan on the stock action.",
+        say: "Nappies & Wipes is almost 80% of the fall. Rascal + Friends is short in 12 of 15 stores, and it's DC-wide, not one store. And camp-001 has been pointing loyalty members straight at those stores.",
+        click: "Scroll to the actions: the stock fix and pausing camp-001 for the short stores.",
         proof: ["NSW NPS 15.6 to -9.6 (-25.2 pts)", "Nappies & Wipes 77.8% of the fall", "Rascal + Friends short in 12 of 15 stores", "263 of 267 out-of-stock replies from short stores"],
       },
       {
@@ -466,12 +494,12 @@ export const DEMO_TRACKS: DemoTrack[] = [
         route: "/sentiment/risk",
         show: "Risk radar: a Snowflake ML classification model scores every store for the six weeks after the voice clock. It shows the stores at HIGH or CRITICAL risk, the share of each state's stores at risk by week, the drivers, and the holdout AUC.",
         say: "Most of the flagged stores are short of a brand, so a recovery plan can stop the break before it happens. SA lights up next: Uppababy is short there, and customers haven't complained yet.",
-        click: "Re-score with live supply: after Supply approves a recovery, the risk moves.",
+        click: "Re-score with live supply: the scores follow today's stock position.",
         proof: ["16 stores at HIGH or CRITICAL, 14 of them short of a brand", "SA 50% of stores at risk in the week of 25 May", "Holdout AUC 0.79"],
       },
     ],
     close:
-      "By lunch the CEO hears it's a supply problem made louder by a campaign, not a service problem. Supply is already moving stock, and you've named the next stores at risk.",
+      "By lunch the CEO hears it's a supply problem made louder by a campaign, not a service problem, with the fix to ask for and the next stores at risk named.",
     snowflake: [
       "AI_SENTIMENT and AI_CLASSIFY",
       "Cortex Search over customer voice",
@@ -480,11 +508,85 @@ export const DEMO_TRACKS: DemoTrack[] = [
       "Semantic view",
     ],
     prep: [
-      "Supply's Stockout Recovery should be RESET so NSW still shows the shortage in the current supply view.",
+      "The NSW story needs Rascal + Friends to be short. If it has cleared, press Reset demo on /replenishment/recovery.",
       "Second story if there's time: \"What has driven the national NPS decline since February?\" (Gold & Platinum members, on price).",
     ],
-    connects: "The NSW break is the Supply Chain Planner's stockout and the Campaign Manager's camp-001 seen from the customer's side.",
   },
+  // pack:end
+  // pack:only context
+  {
+    id: "context",
+    role: "Category Manager Agent",
+    minutes: 8,
+    hook:
+      "Imagine you wake up tomorrow and the category team's new agent, over a clean semantic view, says every brand is shrinking and gets Huggies' delivery count wrong by 3,600 orders.",
+    stakes:
+      "An agent that reads the tables but not the business rules gives answers that look right and aren't. The fix isn't a better model: it's the context the agent is given.",
+    today: [
+      "Business rules live in people's heads and slide decks, not where an agent can read them",
+      "Every new agent re-learns that FY2026 is a part year, or that the DIFOT table's class rows double count",
+      "Nobody can see what an agent was given when it got an answer wrong",
+    ],
+    withIt: [
+      "The same question asked three ways side by side, each checked against the answer worked out from the base tables",
+      "A Business Ontology that carries the definitions, formulas and policies",
+      "Cortex Sense, which adds each table's grain and caveats, the ontology, and past queries",
+    ],
+    steps: [
+      {
+        title: "Three layers, one question",
+        route: "/agent-context",
+        show: "The compare page: the same agent three times over the same plain semantic view. Only the context changes: nothing, the Business Ontology, the ontology plus Cortex Sense.",
+        say: "Same model, same tables, same joins. The only variable is what the agent knows about the business.",
+        click: "Ask the preset \"Which brands are growing fastest this year?\"",
+      },
+      {
+        title: "The part-year trap",
+        route: `/agent-context?q=${encodeURIComponent("Which brands are growing fastest this year?")}`,
+        show: "The semantic-view column compares FY2026, which ends 7 May, with all of FY2025, so every brand looks down. The ontology's Like-for-like Period policy compares the same weeks of both years.",
+        say: "Without the rule, the agent tells you the whole category is collapsing. With it, Nuna is growing.",
+        click: "Ask \"What is the Huggies DIFOT this year, and how many orders was that?\"",
+        proof: ["Semantic view alone: no brand grew, Nuna -11.0%", "With the ontology: Nuna +2.9% like-for-like, 5 of 25 brands grew"],
+      },
+      {
+        title: "The double count only Cortex Sense knows",
+        route: `/agent-context?q=${encodeURIComponent("What is the Huggies DIFOT this year, and how many orders was that?")}`,
+        show: "The ontology weights DIFOT by orders but still adds the class rows to the brand totals. Cortex Sense's page for the DIFOT table says its rows hold brand totals and class detail side by side, so the third agent counts the brand rows only.",
+        say: "The ontology knows what DIFOT means. Cortex Sense knows how this table is built. You need both.",
+        click: "Ask \"Which suppliers are a red flag on delivery?\"",
+        proof: ["Semantic view: 92.8% on 8,822 orders", "+ ontology: 93.1% on 8,822 orders", "+ Cortex Sense: 93.7% on 5,222 orders, the reference"],
+      },
+      {
+        title: "When the tables are enough",
+        route: `/agent-context?q=${encodeURIComponent("Which suppliers are a red flag on delivery?")}`,
+        show: "All three name the same seven suppliers below 90%. The context only adds why it matters: the DIFOT Target policy (96%, below 90% is a red flag).",
+        say: "Context isn't magic: where the tables already carry the answer, all three agree. It matters where the business rule isn't in the data.",
+        click: "Open the Context explorer.",
+        proof: ["7 suppliers below 90% DIFOT in FY2026, Infasecure lowest at 82.3%"],
+      },
+      {
+        title: "See what the agent was given",
+        route: "/agent-context/explorer",
+        show: "The Context explorer: the plain semantic view, the ontology's 29 nodes with their formulas and policies, and the documents Cortex Sense returns for each question.",
+        say: "When an answer is wrong you can see why: here is exactly what each agent had to work with.",
+        proof: ["29 ontology nodes: 6 entities, 5 dimensions, 14 metrics, 3 policies, 1 term"],
+      },
+    ],
+    close:
+      "You leave with the case for governing context, not just data: the same agent goes from confidently wrong to right when it is given the business's rules and the tables' caveats.",
+    snowflake: [
+      "Cortex Agents",
+      "Semantic views and Cortex Analyst",
+      "Business Ontology",
+      "Cortex Sense",
+    ],
+    prep: [
+      "Each preset takes one to three minutes: the three agents run side by side.",
+      "Agent wording varies run to run; each column is checked on its figures against the reference.",
+      "On a new install, Cortex Sense builds in the background after setup. Until it's ready the third column answers without its documents; the explorer's Cortex Sense tab shows when they arrive.",
+    ],
+  },
+  // pack:end
 ];
 
 export const trackById = (id: string | null | undefined): DemoTrack | undefined =>

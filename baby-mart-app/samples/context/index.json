@@ -1,0 +1,85 @@
+{
+ "version": 1,
+ "persona": "context",
+ "entries": {
+  "11u7wwq1hlhxuq": {
+   "key": "GET /api/agent-context/ontology",
+   "kind": "json",
+   "ms": 928
+  },
+  "1hyxxaj1tb2fyb": {
+   "key": "GET /api/agent-context/sense?q=What%20is%20the%20Huggies%20DIFOT%20this%20year%2C%20and%20how%20many%20orders%20was%20that%3F",
+   "kind": "json",
+   "ms": 6159
+  },
+  "1w1cpc31lha67f": {
+   "key": "GET /api/agent-context/sense?q=Which%20brands%20are%20growing%20fastest%20this%20year%3F",
+   "kind": "json",
+   "ms": 6704
+  },
+  "1brovw41ubw6do": {
+   "key": "GET /api/agent-context/sense?q=Which%20suppliers%20are%20a%20red%20flag%20on%20delivery%3F",
+   "kind": "json",
+   "ms": 4855
+  },
+  "1cemi800jg0s08": {
+   "key": "POST /api/agent/chat {\"agent\":\"cmpOntology\",\"message\":\"Which brands are growing fastest this year?\"}",
+   "kind": "ndjson",
+   "ms": 17335
+  },
+  "0fqh00k13dwpr0": {
+   "key": "POST /api/agent/chat {\"agent\":\"cmpSv\",\"message\":\"Which brands are growing fastest this year?\"}",
+   "kind": "ndjson",
+   "ms": 31771
+  },
+  "0u3z6jd1q1e4dd": {
+   "key": "POST /api/agent/chat {\"agent\":\"cmpSense\",\"message\":\"Which brands are growing fastest this year?\"}",
+   "kind": "ndjson",
+   "ms": 39641
+  },
+  "0znxyxu1jovzlm": {
+   "key": "POST /api/agent/chat {\"agent\":\"cmpSv\",\"message\":\"Which suppliers are a red flag on delivery?\"}",
+   "kind": "ndjson",
+   "ms": 25322
+  },
+  "00boz7i1ayoxli": {
+   "key": "POST /api/agent/chat {\"agent\":\"cmpOntology\",\"message\":\"Which suppliers are a red flag on delivery?\"}",
+   "kind": "ndjson",
+   "ms": 39671
+  },
+  "1b26tin0jgypuv": {
+   "key": "POST /api/agent/chat {\"agent\":\"cmpSense\",\"message\":\"Which suppliers are a red flag on delivery?\"}",
+   "kind": "ndjson",
+   "ms": 40765
+  },
+  "0tqmlw0052woig": {
+   "key": "POST /api/agent/chat {\"agent\":\"cmpOntology\",\"message\":\"What is the Huggies DIFOT this year, and how many orders was that?\"}",
+   "kind": "ndjson",
+   "ms": 17290
+  },
+  "0z2qixo0sgut50": {
+   "key": "POST /api/agent/chat {\"agent\":\"cmpSv\",\"message\":\"What is the Huggies DIFOT this year, and how many orders was that?\"}",
+   "kind": "ndjson",
+   "ms": 16589
+  },
+  "0jaf2931osytlb": {
+   "key": "POST /api/agent/chat {\"agent\":\"cmpSense\",\"message\":\"What is the Huggies DIFOT this year, and how many orders was that?\"}",
+   "kind": "ndjson",
+   "ms": 27568
+  },
+  "18jwi3j1jrsxt3": {
+   "key": "GET /api/agent-context/semantic-view",
+   "kind": "json",
+   "ms": 897
+  },
+  "05ansdg0i5s0mk": {
+   "key": "GET /api/agent-context/reference",
+   "kind": "json",
+   "ms": 1012
+  }
+ },
+ "pages": [
+  "/agent-context",
+  "/agent-context/explorer"
+ ]
+}

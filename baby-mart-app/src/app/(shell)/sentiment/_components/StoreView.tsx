@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { Bot, MessageSquare, Star, Mail, Smartphone, Reply, Truck, Store as StoreIcon, Radar } from "lucide-react";
 import { useSentiment, urlParam } from "./useSentiment";
 import { Card, ErrorState, Loading, Kpi, StepHeader, WeekSelect, StepLink, NpsChip, Pill, fmt, fmtDate, weekEnd, PLOT_FONT, PLOT_CONFIG } from "./ui";
+import { withBase } from "@/lib/sample/config";
 
 const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
 
@@ -58,7 +59,7 @@ export function StoreView({ code }: { code: string | null }) {
         </div>}
         right={<>
           {meta.data && (
-            <select value={s.code} onChange={(e) => { window.location.href = `/sentiment/store/${e.target.value}?week=${data.week}`; }}
+            <select value={s.code} onChange={(e) => { window.location.href = withBase(`/sentiment/store/${e.target.value}?week=${data.week}`); }}
               className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:border-rose-500 focus:outline-none" aria-label="Store">
               {meta.data.stores.map((x) => <option key={x.code} value={x.code}>{x.state} · {x.suburb}</option>)}
             </select>
@@ -105,7 +106,7 @@ export function StoreView({ code }: { code: string | null }) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card title="What the store could sell" subtitle={`Supply status by brand, week by week (stock alerts; an approved recovery plan applies after the voice clock, ${fmtDate(data.asOf)}). The outlined week is the focus week.`}>
+        <Card title="What the store could sell" subtitle={`Supply status by brand, week by week (stock alerts; a planned restock applies after the voice clock, ${fmtDate(data.asOf)}). The outlined week is the focus week.`}>
           {data.supply.length === 0 ? <div className="text-xs text-slate-500">Every brand in stock across these weeks.</div> : (
             <div className="overflow-x-auto">
               <table className="text-[10px]">
@@ -121,7 +122,7 @@ export function StoreView({ code }: { code: string | null }) {
                       <td className="pr-2 py-0.5 whitespace-nowrap text-xs text-slate-700" title={b.reason}>{b.brand}</td>
                       {b.cells.map((c, i) => (
                         <td key={c.week} className="px-0.5 py-0.5">
-                          <div title={`${b.brand}, week of ${fmtDate(c.week)}: ${c.status}${c.recovering ? " (recovery plan)" : ""}`}
+                          <div title={`${b.brand}, week of ${fmtDate(c.week)}: ${c.status}${c.recovering ? " (restock due)" : ""}`}
                             className={`h-5 w-9 rounded-sm text-center leading-5 ${STATUS_CLS[c.status] ?? STATUS_CLS.OK} ${i === nowIdx ? "ring-2 ring-rose-700" : ""} ${c.week > data.asOf ? "opacity-60" : ""}`}>
                             {c.status === "OK" ? "" : c.recovering ? "↑" : c.status[0]}
                           </div>

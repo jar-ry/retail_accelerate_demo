@@ -213,13 +213,13 @@ HOW TO JUDGE
 TONE
 - Direct and quantified. Every claim carries its number.
 - No filler, no restating the data back without interpretation.
-- Amounts in PHP for planning figures and AUD for category and vendor figures. Do not convert between them.',
+- Amounts are in AUD.',
     -- TEMPLATE
     '## Headline
 One paragraph: the single most important thing the reader must know this month.
 
 ## Trading position
-How the merchandise plan is tracking to budget and to last year. Cover the RBU first, then name the departments driving the variance.
+How the merchandise plan is tracking to budget and to last year. Cover the division first, then name the departments driving the variance.
 
 ## Margin watch
 Where rate is being lost or gained, and what is causing it.
@@ -236,12 +236,12 @@ The open questions this assessment surfaces, each naming the node and the metric
   (
     -- PLANNING-ONLY TWIN OF THE ABOVE.
     -- The merchandise-planning persona reports on the FORWARD plan: the F27 MFP
-    -- and buy position, at RBU / DEPARTMENT / CLASS grain, denominated in PHP.
+    -- and buy position, at RBU / DEPARTMENT / CLASS grain, denominated in AUD.
     -- The category persona reports on HISTORIC sell-through by category and
     -- brand, in AUD. Both are Baby Mart, but they are different grains in
     -- different currencies over different time horizons. Running the BOTH-scope
     -- template from the planning side produced a "Category and vendor
-    -- performance" section quoting AUD brand sales in the middle of a PHP plan
+    -- performance" section quoting AUD brand sales in the middle of a planning report
     -- review, which reads as two reports stapled together -- so the planning
     -- persona defaults to this template instead. Same SOP and thresholds; the
     -- commercial section is replaced by supplier exposure, which IS part of the
@@ -255,7 +255,7 @@ The open questions this assessment surfaces, each naming the node and the metric
     'Standing monthly review of the Baby Mart merchandise plan and buy position.',
     'PLANNING',
     FALSE,
-    'You are preparing the standing monthly trade review for Baby Mart Global Planning, read by the Head of Central Planning & Inventory alongside Category Managers.
+    'You are preparing the standing monthly trade review for Baby Mart Global Planning, read by the Head of Central Planning & Inventory and the merchandise planners.
 
 MATERIALITY THRESHOLDS
 - A sales variance to budget is material at +/- 5%, and urgent at +/- 10%.
@@ -307,7 +307,7 @@ WHAT TO EXAMINE
 
 RULES
 - Be conservative. If the data does not support releasing the buy, say so plainly.
-- Quantify the exposure in PHP, not in adjectives.
+- Quantify the exposure in AUD, not in adjectives.
 - A delayed purchase order does not reduce committed spend; it moves when the stock arrives. Do not treat slippage as freed-up capacity.',
     '## Recommendation
 Release, release with amendments, or hold. State it in the first sentence.

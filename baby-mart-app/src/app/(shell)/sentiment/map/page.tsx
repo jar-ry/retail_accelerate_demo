@@ -5,6 +5,7 @@ import { Pause, Play, ChevronLeft, ArrowRight, Bot } from "lucide-react";
 import { useSentiment, urlParam } from "../_components/useSentiment";
 import { AuMap, type MapState, type MapStore } from "../_components/AuMap";
 import { Card, ErrorState, Loading, StepHeader, Segmented, StepLink, NpsChip, npsColor, NPS_LEGEND, fmt, signed, fmtDate, Pill } from "../_components/ui";
+import { withBase } from "@/lib/sample/config";
 
 // ─── 2 · Locate: where is sentiment breaking? ───────────────────────────────
 //
@@ -103,7 +104,7 @@ export default function StateMapPage() {
               <div className="text-[11px] text-slate-500">Bubbles: stores sized by surveys, coloured by NPS over four weeks; a dark ring = a brand SHORT</div>
             </div>
           )}
-          <AuMap states={states} focus={focus} onFocus={setFocus} stores={stores.data?.stores} onStore={(c) => { window.location.href = `/sentiment/store/${c}?week=${wk}`; }} />
+          <AuMap states={states} focus={focus} onFocus={setFocus} stores={stores.data?.stores} onStore={(c) => { window.location.href = withBase(`/sentiment/store/${c}?week=${wk}`); }} />
           <div className="flex items-center gap-2 px-2 pt-1 text-[10px] text-slate-500">
             NPS
             {NPS_LEGEND.map((v) => <span key={v} className="flex items-center gap-1"><span className="inline-block h-2.5 w-5 rounded-sm" style={{ background: npsColor(v) }} />{v}</span>)}
@@ -135,7 +136,7 @@ export default function StateMapPage() {
             )}
             {stores.error && <div className="text-xs text-rose-700">{String((stores.error as Error).message)}</div>}
             {stores.data?.stores.map((s) => (
-              <a key={s.code} href={`/sentiment/store/${s.code}?week=${wk}`} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-slate-50">
+              <a key={s.code} href={withBase(`/sentiment/store/${s.code}?week=${wk}`)} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-slate-50">
                 <NpsChip v={s.responses ? s.nps : null} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-xs font-semibold text-slate-800">{s.suburb}</div>

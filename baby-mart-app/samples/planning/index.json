@@ -1,0 +1,493 @@
+{
+ "version": 1,
+ "persona": "planning",
+ "entries": {
+  "10tm92k0we4alg": {
+   "key": "GET /api/planning/overview",
+   "kind": "json",
+   "ms": 4859
+  },
+  "1ej3m300bbvxgk": {
+   "key": "GET /api/planning/mfp",
+   "kind": "json",
+   "ms": 3154
+  },
+  "1ig7yva0g0t5fi": {
+   "key": "GET /api/planning/otb",
+   "kind": "json",
+   "ms": 6517
+  },
+  "00ys2q30wkxx0z": {
+   "key": "GET /api/planning/commitments",
+   "kind": "json",
+   "ms": 2239
+  },
+  "1j3w7jh02sqlcl": {
+   "key": "GET /api/planning/history",
+   "kind": "json",
+   "ms": 2808
+  },
+  "1ux65221uvfoxe": {
+   "key": "GET /api/planning/audit",
+   "kind": "json",
+   "ms": 10400
+  },
+  "11nysz818nw0oc": {
+   "key": "GET /api/assessment/templates/Monthly%20trade%20review/history",
+   "kind": "json",
+   "ms": 580
+  },
+  "1wv2duh1f6wh1d": {
+   "key": "GET /api/planning/mfp/CLOTHING",
+   "kind": "json",
+   "ms": 3449
+  },
+  "0tudnfn0x7bhgr": {
+   "key": "GET /api/planning/mfp/PRAMS%20%26%20STROLLERS/DOUBLE%20STROLLER",
+   "kind": "json",
+   "ms": 1573
+  },
+  "0bjumbg1vybs9g": {
+   "key": "GET /api/planning/mfp/CAR%20SEATS/HARNESS%20BOOSTER",
+   "kind": "json",
+   "ms": 1640
+  },
+  "1dzx2621wukzky": {
+   "key": "GET /api/planning/mfp/CLOTHING/OUTERWEAR",
+   "kind": "json",
+   "ms": 5034
+  },
+  "12l1msq0bnpmxe": {
+   "key": "GET /api/planning/mfp/PRAMS%20%26%20STROLLERS/TRAVEL%20SYSTEM",
+   "kind": "json",
+   "ms": 1233
+  },
+  "1wt0gqs1z0ankc": {
+   "key": "GET /api/planning/mfp/CAR%20SEATS",
+   "kind": "json",
+   "ms": 1334
+  },
+  "0vbig491q11ttt": {
+   "key": "GET /api/planning/mfp/PRAMS%20%26%20STROLLERS",
+   "kind": "json",
+   "ms": 1924
+  },
+  "0ngwn8h164a83d": {
+   "key": "GET /api/planning/mfp/FEEDING/BOTTLES",
+   "kind": "json",
+   "ms": 2786
+  },
+  "1dyop7r1gmgujz": {
+   "key": "GET /api/planning/mfp/FEEDING",
+   "kind": "json",
+   "ms": 1874
+  },
+  "0nmw4to1pnja3o": {
+   "key": "GET /api/planning/mfp/NAPPIES%20%26%20WIPES",
+   "kind": "json",
+   "ms": 1091
+  },
+  "1qtftss0tv4qic": {
+   "key": "GET /api/planning/mfp/NAPPIES%20%26%20WIPES/CRAWLER%20NAPPIES",
+   "kind": "json",
+   "ms": 1454
+  },
+  "09pussb003o0b7": {
+   "key": "GET /api/planning/mfp/NAPPIES%20%26%20WIPES/WIPES",
+   "kind": "json",
+   "ms": 1401
+  },
+  "1bioc4a0jkcbf6": {
+   "key": "GET /api/planning/otb/NAPPIES%20%26%20WIPES",
+   "kind": "json",
+   "ms": 1186
+  },
+  "1knup9d1544iuh": {
+   "key": "GET /api/planning/otb/FEEDING",
+   "kind": "json",
+   "ms": 4202
+  },
+  "1k8qmgz0cmvtcb": {
+   "key": "GET /api/planning/otb/CLOTHING",
+   "kind": "json",
+   "ms": 2059
+  },
+  "1exgkce02ypkp2": {
+   "key": "GET /api/planning/otb/CAR%20SEATS",
+   "kind": "json",
+   "ms": 1261
+  },
+  "054gbz70hb4anf": {
+   "key": "GET /api/planning/otb/PRAMS%20%26%20STROLLERS",
+   "kind": "json",
+   "ms": 1706
+  },
+  "1dhaoxq1bagt8m": {
+   "key": "GET /api/planning/mfp/CLOTHING/SLEEPWEAR",
+   "kind": "json",
+   "ms": 3984
+  },
+  "1ycgpl71wc4r4j": {
+   "key": "GET /api/planning/mfp/FEEDING/STERILISERS",
+   "kind": "json",
+   "ms": 2379
+  },
+  "0cl9rjp1fuustp": {
+   "key": "GET /api/planning/mfp/NAPPIES%20%26%20WIPES/NEWBORN%20NAPPIES",
+   "kind": "json",
+   "ms": 2230
+  },
+  "12unh5s18zcuhk": {
+   "key": "GET /api/planning/mfp/PRAMS%20%26%20STROLLERS/SINGLE%20STROLLER",
+   "kind": "json",
+   "ms": 5212
+  },
+  "0jiucwv0a5bt6f": {
+   "key": "GET /api/planning/mfp/CAR%20SEATS/CAPSULE%200-6M",
+   "kind": "json",
+   "ms": 3343
+  },
+  "1k3lm0p1r5bma9": {
+   "key": "GET /api/planning/mfp/FEEDING/FEEDING%20ACCESSORIES",
+   "kind": "json",
+   "ms": 1953
+  },
+  "1oce38k0d8s9rw": {
+   "key": "GET /api/planning/mfp/CAR%20SEATS/BOOSTER%204-8Y",
+   "kind": "json",
+   "ms": 1300
+  },
+  "08yda8h1rznznd": {
+   "key": "GET /api/planning/mfp/PRAMS%20%26%20STROLLERS/CAPSULE%20STROLLER",
+   "kind": "json",
+   "ms": 1605
+  },
+  "11w6nec0m6zmzg": {
+   "key": "GET /api/planning/mfp/NAPPIES%20%26%20WIPES/TODDLER%20NAPPIES",
+   "kind": "json",
+   "ms": 1263
+  },
+  "1foz0r11xy6845": {
+   "key": "GET /api/planning/mfp/CLOTHING/FOOTWEAR",
+   "kind": "json",
+   "ms": 1829
+  },
+  "07a53mj1atyinn": {
+   "key": "GET /api/planning/mfp/CLOTHING/CLOTHING%20ACCESSORIES",
+   "kind": "json",
+   "ms": 1747
+  },
+  "0yu49a9063x955": {
+   "key": "GET /api/planning/mfp/CAR%20SEATS/CONVERTIBLE%200-4Y",
+   "kind": "json",
+   "ms": 2990
+  },
+  "1k30y61052l375": {
+   "key": "GET /api/planning/mfp/FEEDING/BREAST%20PUMPS",
+   "kind": "json",
+   "ms": 2960
+  },
+  "1hkyzja0x9jnn2": {
+   "key": "GET /api/planning/mfp/CAR%20SEATS/CAR%20SEAT%20ACCESSORIES",
+   "kind": "json",
+   "ms": 2366
+  },
+  "1si5uzt1dq1yhd": {
+   "key": "GET /api/planning/mfp/NAPPIES%20%26%20WIPES/PULL-UPS",
+   "kind": "json",
+   "ms": 3354
+  },
+  "1mss9y712vmsjb": {
+   "key": "GET /api/planning/mfp/CLOTHING/BODYSUITS%20%26%20ONESIES",
+   "kind": "json",
+   "ms": 1695
+  },
+  "1o2d80z1lr41rv": {
+   "key": "GET /api/planning/mfp/PRAMS%20%26%20STROLLERS/PRAM%20ACCESSORIES",
+   "kind": "json",
+   "ms": 2162
+  },
+  "13wzc2614gy18m": {
+   "key": "GET /api/planning/mfp/FEEDING/HIGHCHAIRS",
+   "kind": "json",
+   "ms": 1513
+  },
+  "14eaxw51xkj2xp": {
+   "key": "GET /api/planning/grid/PRAMS%20%26%20STROLLERS/DOUBLE%20STROLLER?half=H2",
+   "kind": "json",
+   "ms": 2463
+  },
+  "0lg6som0y90dqm": {
+   "key": "GET /api/planning/grid/CAR%20SEATS/HARNESS%20BOOSTER?half=H2",
+   "kind": "json",
+   "ms": 2256
+  },
+  "1ravrs6022awy6": {
+   "key": "GET /api/planning/grid/CLOTHING/OUTERWEAR?half=H2",
+   "kind": "json",
+   "ms": 3742
+  },
+  "1uu8d241lhce90": {
+   "key": "GET /api/planning/grid/PRAMS%20%26%20STROLLERS/TRAVEL%20SYSTEM?half=H2",
+   "kind": "json",
+   "ms": 3452
+  },
+  "10fpwfr00odx9r": {
+   "key": "GET /api/planning/grid/FEEDING/BOTTLES?half=H2",
+   "kind": "json",
+   "ms": 1558
+  },
+  "0l2q12a0rsurfe": {
+   "key": "GET /api/planning/grid/NAPPIES%20%26%20WIPES/CRAWLER%20NAPPIES?half=H2",
+   "kind": "json",
+   "ms": 1131
+  },
+  "1tsobvp1rg5wwt": {
+   "key": "GET /api/planning/grid/NAPPIES%20%26%20WIPES/WIPES?half=H2",
+   "kind": "json",
+   "ms": 4282
+  },
+  "17o925e0etj6ju": {
+   "key": "GET /api/planning/grid/CLOTHING/SLEEPWEAR?half=H2",
+   "kind": "json",
+   "ms": 3307
+  },
+  "1sw59610hmgktt": {
+   "key": "GET /api/planning/grid/FEEDING/STERILISERS?half=H2",
+   "kind": "json",
+   "ms": 1335
+  },
+  "1rnl8tn0q5iu3n": {
+   "key": "GET /api/planning/grid/NAPPIES%20%26%20WIPES/NEWBORN%20NAPPIES?half=H2",
+   "kind": "json",
+   "ms": 1377
+  },
+  "087qt0y1p8silm": {
+   "key": "GET /api/planning/grid/PRAMS%20%26%20STROLLERS/SINGLE%20STROLLER?half=H2",
+   "kind": "json",
+   "ms": 1858
+  },
+  "1vkf7330qiv5br": {
+   "key": "GET /api/planning/grid/CAR%20SEATS/CAPSULE%200-6M?half=H2",
+   "kind": "json",
+   "ms": 1962
+  },
+  "0auqeez0fq53zn": {
+   "key": "GET /api/planning/grid/FEEDING/FEEDING%20ACCESSORIES?half=H2",
+   "kind": "json",
+   "ms": 1048
+  },
+  "0usyv7c1g37g9c": {
+   "key": "GET /api/planning/grid/CAR%20SEATS/BOOSTER%204-8Y?half=H2",
+   "kind": "json",
+   "ms": 1070
+  },
+  "1h9rkxp08gnvgl": {
+   "key": "GET /api/planning/grid/PRAMS%20%26%20STROLLERS/CAPSULE%20STROLLER?half=H2",
+   "kind": "json",
+   "ms": 1109
+  },
+  "07fygam14odpja": {
+   "key": "GET /api/planning/grid/NAPPIES%20%26%20WIPES/TODDLER%20NAPPIES?half=H2",
+   "kind": "json",
+   "ms": 2784
+  },
+  "1jketx71vep94z": {
+   "key": "GET /api/planning/grid/CLOTHING/FOOTWEAR?half=H2",
+   "kind": "json",
+   "ms": 1288
+  },
+  "1nbfneh0i2wkr5": {
+   "key": "GET /api/planning/grid/CLOTHING/CLOTHING%20ACCESSORIES?half=H2",
+   "kind": "json",
+   "ms": 2800
+  },
+  "1eau9xx0gkqg4d": {
+   "key": "GET /api/planning/grid/CAR%20SEATS/CONVERTIBLE%200-4Y?half=H2",
+   "kind": "json",
+   "ms": 1718
+  },
+  "0c4hdix0764o0h": {
+   "key": "GET /api/planning/grid/FEEDING/BREAST%20PUMPS?half=H2",
+   "kind": "json",
+   "ms": 1164
+  },
+  "0797arq1n3tgry": {
+   "key": "GET /api/planning/grid/CAR%20SEATS/CAR%20SEAT%20ACCESSORIES?half=H2",
+   "kind": "json",
+   "ms": 3480
+  },
+  "1abch11163mtq5": {
+   "key": "GET /api/planning/grid/NAPPIES%20%26%20WIPES/PULL-UPS?half=H2",
+   "kind": "json",
+   "ms": 1393
+  },
+  "0l2nuu70cleys7": {
+   "key": "GET /api/planning/grid/CLOTHING/BODYSUITS%20%26%20ONESIES?half=H2",
+   "kind": "json",
+   "ms": 1106
+  },
+  "1htma0j0istbhn": {
+   "key": "GET /api/planning/grid/PRAMS%20%26%20STROLLERS/PRAM%20ACCESSORIES?half=H2",
+   "kind": "json",
+   "ms": 1591
+  },
+  "14kh1pu1yo91qi": {
+   "key": "GET /api/planning/grid/FEEDING/HIGHCHAIRS?half=H2",
+   "kind": "json",
+   "ms": 1085
+  },
+  "1e5v4ke0iut252": {
+   "key": "GET /api/planning/settings",
+   "kind": "json",
+   "ms": 1086
+  },
+  "1wxlq1818ryon8": {
+   "key": "POST /api/agent/chat {\"agent\":\"planInvestigator\",\"message\":\"Why is CAR SEATS forecast below budget?\",\"stage\":\"PLAN_INVESTIGATE\"}",
+   "kind": "ndjson",
+   "ms": 60999
+  },
+  "1j65sj70ep9tor": {
+   "key": "POST /api/agent/chat {\"agent\":\"planInvestigator\",\"message\":\"Why is PRAMS & STROLLERS behind budget?\",\"stage\":\"PLAN_INVESTIGATE\"}",
+   "kind": "ndjson",
+   "ms": 48652
+  },
+  "0jjvpcn13he06n": {
+   "key": "POST /api/agent/chat {\"agent\":\"planBuilder\",\"message\":\"PRAMS & STROLLERS is behind budget and overbought. What can we do in H2?\",\"stage\":\"PLAN_BUILDER\"}",
+   "kind": "ndjson",
+   "ms": 64870
+  },
+  "0nif9ms0tyrze4": {
+   "key": "POST /api/agent/chat {\"agent\":\"planBuilder\",\"message\":\"Find A$15K of GP in H2 for SINGLE STROLLER and give me options\",\"stage\":\"PLAN_BUILDER\"}",
+   "kind": "ndjson",
+   "ms": 80127
+  },
+  "0dmwixm0h7hiki": {
+   "key": "POST /api/agent/chat {\"agent\":\"planBuilder\",\"message\":\"Rationalise the bottom 25% of TRAVEL SYSTEM in H2\",\"stage\":\"PLAN_BUILDER\"}",
+   "kind": "ndjson",
+   "ms": 57665
+  },
+  "1q7jy4u15miq12": {
+   "key": "GET /api/planning/scenarios",
+   "kind": "json",
+   "ms": 4111
+  },
+  "02gwmi31uojxmb": {
+   "key": "GET /api/planning/parameters",
+   "kind": "json",
+   "ms": 1090
+  },
+  "1josqcm1es1phq": {
+   "key": "GET /api/planning/hierarchy",
+   "kind": "json",
+   "ms": 885
+  },
+  "0dtw8yd1sqjjgt": {
+   "key": "POST /api/planning/insights {\"level\":\"DEPARTMENT\",\"node\":\"NAPPIES & WIPES\",\"scenario\":null}",
+   "kind": "json",
+   "ms": 27270
+  },
+  "0nsx0mc1oo5b7w": {
+   "key": "POST /api/assessment/generate {\"save\":true,\"scope\":\"PLANNING\",\"templateName\":\"Monthly merchandise review\"}",
+   "kind": "json",
+   "ms": 52809
+  },
+  "0oierws1xh9on8": {
+   "key": "GET /api/assessment/runs",
+   "kind": "json",
+   "ms": 3097
+  },
+  "0gv41g307ttscb": {
+   "key": "GET /api/assessment/templates/Monthly%20trade%20review",
+   "kind": "json",
+   "ms": 738
+  },
+  "081q5cn1fc7oen": {
+   "key": "GET /api/assessment/templates/Monthly%20merchandise%20review/history",
+   "kind": "json",
+   "ms": 696
+  },
+  "1jpes7t0auuez5": {
+   "key": "GET /api/assessment/templates",
+   "kind": "json",
+   "ms": 2207
+  },
+  "1g8xbtc1140rrs": {
+   "key": "GET /api/assessment/templates/Monthly%20merchandise%20review",
+   "kind": "json",
+   "ms": 1840
+  }
+ },
+ "pages": [
+  "/assessment",
+  "/planning",
+  "/planning/commitments",
+  "/planning/grid/CAR%20SEATS/BOOSTER%204-8Y",
+  "/planning/grid/CAR%20SEATS/CAPSULE%200-6M",
+  "/planning/grid/CAR%20SEATS/CAR%20SEAT%20ACCESSORIES",
+  "/planning/grid/CAR%20SEATS/CONVERTIBLE%200-4Y",
+  "/planning/grid/CAR%20SEATS/HARNESS%20BOOSTER",
+  "/planning/grid/CLOTHING/BODYSUITS%20%26%20ONESIES",
+  "/planning/grid/CLOTHING/CLOTHING%20ACCESSORIES",
+  "/planning/grid/CLOTHING/FOOTWEAR",
+  "/planning/grid/CLOTHING/OUTERWEAR",
+  "/planning/grid/CLOTHING/SLEEPWEAR",
+  "/planning/grid/FEEDING/BOTTLES",
+  "/planning/grid/FEEDING/BREAST%20PUMPS",
+  "/planning/grid/FEEDING/FEEDING%20ACCESSORIES",
+  "/planning/grid/FEEDING/HIGHCHAIRS",
+  "/planning/grid/FEEDING/STERILISERS",
+  "/planning/grid/NAPPIES%20%26%20WIPES/CRAWLER%20NAPPIES",
+  "/planning/grid/NAPPIES%20%26%20WIPES/NEWBORN%20NAPPIES",
+  "/planning/grid/NAPPIES%20%26%20WIPES/PULL-UPS",
+  "/planning/grid/NAPPIES%20%26%20WIPES/TODDLER%20NAPPIES",
+  "/planning/grid/NAPPIES%20%26%20WIPES/WIPES",
+  "/planning/grid/PRAMS%20%26%20STROLLERS/CAPSULE%20STROLLER",
+  "/planning/grid/PRAMS%20%26%20STROLLERS/DOUBLE%20STROLLER",
+  "/planning/grid/PRAMS%20%26%20STROLLERS/PRAM%20ACCESSORIES",
+  "/planning/grid/PRAMS%20%26%20STROLLERS/SINGLE%20STROLLER",
+  "/planning/grid/PRAMS%20%26%20STROLLERS/TRAVEL%20SYSTEM",
+  "/planning/history",
+  "/planning/insights",
+  "/planning/investigate",
+  "/planning/mfp",
+  "/planning/mfp/CAR%20SEATS",
+  "/planning/mfp/CAR%20SEATS/BOOSTER%204-8Y",
+  "/planning/mfp/CAR%20SEATS/CAPSULE%200-6M",
+  "/planning/mfp/CAR%20SEATS/CAR%20SEAT%20ACCESSORIES",
+  "/planning/mfp/CAR%20SEATS/CONVERTIBLE%200-4Y",
+  "/planning/mfp/CAR%20SEATS/HARNESS%20BOOSTER",
+  "/planning/mfp/CLOTHING",
+  "/planning/mfp/CLOTHING/BODYSUITS%20%26%20ONESIES",
+  "/planning/mfp/CLOTHING/CLOTHING%20ACCESSORIES",
+  "/planning/mfp/CLOTHING/FOOTWEAR",
+  "/planning/mfp/CLOTHING/OUTERWEAR",
+  "/planning/mfp/CLOTHING/SLEEPWEAR",
+  "/planning/mfp/FEEDING",
+  "/planning/mfp/FEEDING/BOTTLES",
+  "/planning/mfp/FEEDING/BREAST%20PUMPS",
+  "/planning/mfp/FEEDING/FEEDING%20ACCESSORIES",
+  "/planning/mfp/FEEDING/HIGHCHAIRS",
+  "/planning/mfp/FEEDING/STERILISERS",
+  "/planning/mfp/NAPPIES%20%26%20WIPES",
+  "/planning/mfp/NAPPIES%20%26%20WIPES/CRAWLER%20NAPPIES",
+  "/planning/mfp/NAPPIES%20%26%20WIPES/NEWBORN%20NAPPIES",
+  "/planning/mfp/NAPPIES%20%26%20WIPES/PULL-UPS",
+  "/planning/mfp/NAPPIES%20%26%20WIPES/TODDLER%20NAPPIES",
+  "/planning/mfp/NAPPIES%20%26%20WIPES/WIPES",
+  "/planning/mfp/PRAMS%20%26%20STROLLERS",
+  "/planning/mfp/PRAMS%20%26%20STROLLERS/CAPSULE%20STROLLER",
+  "/planning/mfp/PRAMS%20%26%20STROLLERS/DOUBLE%20STROLLER",
+  "/planning/mfp/PRAMS%20%26%20STROLLERS/PRAM%20ACCESSORIES",
+  "/planning/mfp/PRAMS%20%26%20STROLLERS/SINGLE%20STROLLER",
+  "/planning/mfp/PRAMS%20%26%20STROLLERS/TRAVEL%20SYSTEM",
+  "/planning/otb",
+  "/planning/otb/CAR%20SEATS",
+  "/planning/otb/CLOTHING",
+  "/planning/otb/FEEDING",
+  "/planning/otb/NAPPIES%20%26%20WIPES",
+  "/planning/otb/PRAMS%20%26%20STROLLERS",
+  "/planning/scenarios",
+  "/settings"
+ ]
+}

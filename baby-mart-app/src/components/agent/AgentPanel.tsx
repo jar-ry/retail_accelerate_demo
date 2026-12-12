@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Loader2, RotateCcw, Send } from "lucide-react";
-import type { BlockTag } from "@/lib/campaign/agent-answer";
+import type { BlockTag } from "@/lib/agent/answer";
 import { inputCls, Button } from "@/components/ui/kit";
 import { ProgressTrail } from "./ProgressTrail";
 import { AgentAnswer } from "./AgentCards";

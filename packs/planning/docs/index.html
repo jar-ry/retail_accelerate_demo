@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Merchandise Planning: Budget Gaps to Costed Scenarios · Snow Pack</title>
+  <meta name="description" content="Find out whether a department is really behind or the budget was wrong, then cost a range cut, a price move or more options in a sandbox and approve one. An illustrative Snowflake example on synthetic data." />
+  <link rel="icon" href="try/favicon.svg" />
+  <style>
+    :root { --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --blue: #6d28d9; --blue-soft: #f5f3ff; --amber: #92400e; --amber-soft: #fffbeb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff; line-height: 1.55; }
+    a { color: var(--blue); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .mark { font-weight: 700; font-size: 14px; letter-spacing: .02em; }
+    .mark span { color: var(--muted); font-weight: 500; }
+    nav a { font-size: 14px; color: var(--muted); text-decoration: none; margin-left: 18px; }
+    nav a:hover { color: var(--ink); }
+    .hero { padding-top: 56px; padding-bottom: 28px; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+    h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.12; margin: 10px 0 14px; letter-spacing: -.01em; }
+    .lede { font-size: 18px; color: var(--muted); max-width: 720px; margin: 0 0 24px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none; }
+    .btn.primary { background: var(--blue); color: #fff; }
+    .btn.ghost { border: 1px solid var(--line); color: var(--ink); }
+    .note { margin-top: 26px; padding: 12px 14px; border: 1px solid #fde68a; background: var(--amber-soft); color: var(--amber); border-radius: 8px; font-size: 13.5px; }
+    figure { margin: 0; }
+    .shot { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, .08); background: #fff; }
+    .shot img { display: block; width: 100%; height: auto; }
+    figcaption { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+    .hero-shot { margin-top: 36px; }
+    section { padding: 48px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: -.01em; }
+    .sub { color: var(--muted); margin: 0 0 28px; max-width: 760px; }
+    .steps { display: grid; gap: 40px; }
+    .step { display: grid; grid-template-columns: 1fr 1.35fr; gap: 28px; align-items: center; }
+    .step:nth-child(even) .text { order: 2; }
+    .num { display: inline-flex; width: 28px; height: 28px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); align-items: center; justify-content: center; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+    .step h3 { font-size: 20px; margin: 0 0 8px; }
+    .step p { margin: 0 0 10px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+    .card h4 { margin: 0 0 6px; font-size: 15px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+    ol.run { padding-left: 20px; margin: 0; }
+    ol.run li { margin-bottom: 8px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+    footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13px; color: var(--muted); }
+    @media (max-width: 760px) {
+      .step { grid-template-columns: 1fr; }
+      .step:nth-child(even) .text { order: 0; }
+      .grid { grid-template-columns: 1fr; }
+      nav a.hide-sm { display: none; }
+      .hero { padding-top: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="mark">Snow Pack <span>· Retail</span></div>
+      <nav>
+        <a href="try/">Try it</a>
+        <a class="hide-sm" href="https://github.com/jar-ry/sfguide-merch-plan-scenarios/blob/main/BUILD-GUIDE.md">Build guide</a>
+        <a href="https://github.com/jar-ry/sfguide-merch-plan-scenarios">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div class="eyebrow">Merchandise planning · Cortex Agents</div>
+      <h1>Merchandise Planning: Budget Gaps to Costed Scenarios</h1>
+      <p class="lede">Find out whether a department is really behind or the budget was wrong, then cost the fixes in a sandbox and approve one as a versioned forecast.</p>
+      <div class="cta">
+        <a class="btn primary" href="try/">Try it in your browser</a>
+        <a class="btn ghost" href="https://github.com/jar-ry/sfguide-merch-plan-scenarios#run-it-live">Run it on your account</a>
+      </div>
+      <figure class="hero-shot">
+        <div class="shot"><img src="images/pln-02-investigate.png" alt="The Plan Investigator's root cause for Prams & Strollers: a uniform, volume-led gap with the traded weeks on forecast" width="1035" height="790" /></div>
+        <figcaption>The Plan Investigator tests every candidate cause before it names one, and checks every figure it quotes.</figcaption>
+      </figure>
+      <div class="note">An illustrative example on synthetic data. Not a production solution and not official Snowflake software. Supplier names belong to their owners; every figure is synthetic and describes no real company. The hosted example replays recorded AI runs and saves nothing.</div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <h2>The scenario</h2>
+        <p class="sub">A merchandise planner at Baby Mart, a specialty baby retailer with 60 stores, has to explain to the trading meeting why Prams &amp; Strollers is 14% behind budget, and what to do before the next buys are locked.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="text">
+              <div class="num">1</div>
+              <h3>The exceptions</h3>
+              <p>The plan against budget, the buy position and the exceptions in one place. The hardgoods carry the shortfall, the consumables trade ahead, and every exception comes with an Investigate why.</p>
+            </div>
+            <figure><div class="shot"><img src="images/pln-01-dashboard.png" alt="Planning dashboard with the plan against budget and the exceptions" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">2</div>
+              <h3>Budget, not trading</h3>
+              <p>The Plan Investigator tests class, month, price against volume, late suppliers and the buy. The gap is about 14% everywhere and the traded weeks are on forecast: the budget was set above demand.</p>
+            </div>
+            <figure><div class="shot"><img src="images/pln-02-investigate.png" alt="The Plan Investigator's root cause and what it ruled out" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">3</div>
+              <h3>Options, with guardrails</h3>
+              <p>The Scenario Builder runs the range and goal-seek solvers and compares the drafts on sales, GP, GP rate and stock, with guardrails marked pass, caution or block.</p>
+            </div>
+            <figure><div class="shot"><img src="images/pln-03-builder.png" alt="The Scenario Builder's options with guardrails" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">4</div>
+              <h3>The near-miss</h3>
+              <p>Find A$15K of GP for Single Stroller: price alone tops out short of it under the elasticity, so it's blocked; adding options gets there but buys stock first. Every draft sits in a sandbox until a planner approves one.</p>
+            </div>
+            <figure><div class="shot"><img src="images/pln-04-sandbox.png" alt="The sandbox comparing the goal-seek options and the approved range cut" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">5</div>
+              <h3>Where the money is tied up</h3>
+              <p>Travel System is on a planned decline and still overbought, so every unit not bought frees open-to-buy for the classes trading ahead.</p>
+            </div>
+            <figure><div class="shot"><img src="images/pln-05-otb.png" alt="Open-to-buy with Travel System's cover against its target" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>What's inside</h2>
+        <p class="sub">One database, one XSMALL warehouse, and the app. <code>sql/setup.sql</code> creates it all in a worksheet; <code>sql/cleanup.sql</code> removes it.</p>
+        <div class="grid">
+          <div class="card"><h4>Cortex Agents</h4><p>A Plan Investigator that tests why a node is off budget, a Scenario Builder that runs the solvers, and a Merch Agent for questions.</p></div>
+          <div class="card"><h4>Solvers, not guesses</h4><p>Goal seek and range rationalisation cost every option in SQL; the agent only explains them.</p></div>
+          <div class="card"><h4>A person approves</h4><p>Drafts live in a sandbox. Approving one writes a new forecast version with its settings frozen on it.</p></div>
+          <div class="card"><h4>Semantic view and search</h4><p>Cortex Analyst over the plan, and Cortex Search over the option range.</p></div>
+          <div class="card"><h4>Checked answers</h4><p>Every figure an AI answer writes is matched to the tool results, and shown as verified or not.</p></div>
+          <div class="card"><h4>Git integration</h4><p>The synthetic data loads straight from this repository. There's nothing to upload.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Run it</h2>
+        <ol class="run">
+          <li><strong>In your browser:</strong> <a href="try/">open the hosted example</a>. Sample data, recorded AI runs, no account.</li>
+          <li><strong>On your laptop:</strong> clone the repository, <code>npm ci</code>, <code>npm run dev</code>. It starts on the sample data.</li>
+          <li><strong>On your account:</strong> run <code>sql/setup.sql</code>, add your account to <code>.env.local</code>, and switch to Live. <a href="https://github.com/jar-ry/sfguide-merch-plan-scenarios#run-it-live">Steps in the README</a>.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Illustrative example, provided under the Apache 2.0 license. Not an official Snowflake product and not supported by Snowflake Support. Running it in your account uses credits you pay for. AI output can be wrong; check it before you rely on it.</p>
+      <p>Owner: Jarry Chen · <a href="https://github.com/jar-ry/sfguide-merch-plan-scenarios">github.com/jar-ry/sfguide-merch-plan-scenarios</a></p>
+    </div>
+  </footer>
+</body>
+</html>

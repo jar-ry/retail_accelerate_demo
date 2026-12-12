@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronRight, Loader2, Network, Send, XCircle, CircleDashed } from "lucide-react";
 import { Markdown } from "@/components/agent/AgentCards";
 import { useAgentRun, type Turn } from "@/components/agent/useAgentRun";
@@ -10,7 +10,7 @@ import {
   type LayerId, type Reference,
 } from "@/lib/ontology-compare";
 
-// ─── Ontology: one question, three layers of context ─────────────────────────
+// ─── Agent Context: one question, three layers of context ────────────────────
 //
 // The same agent three times over the same plain semantic view (sql/55), with no
 // context, with the Business Ontology, and with the ontology plus Cortex Sense
@@ -18,7 +18,7 @@ import {
 // once, so a customer sees side by side what each layer changes: the answer, how
 // the agent read the question, the context it pulled in and the SQL it ran. For
 // the preset questions the right answer is computed from the base tables
-// (/api/ontology/reference) and each column is checked against it.
+// (/api/agent-context/reference) and each column is checked against it.
 
 const TONE: Record<string, { dot: string; ring: string; tint: string; text: string }> = {
   slate: { dot: "bg-slate-500", ring: "border-slate-300", tint: "bg-slate-50", text: "text-slate-700" },
@@ -39,7 +39,7 @@ export default function OntologyComparePage() {
   const busy = Object.values(runs).some((r) => r.busy);
 
   useEffect(() => {
-    fetch("/api/ontology/reference")
+    fetch("/api/agent-context/reference")
       .then((r) => r.json())
       .then((d) => (Array.isArray(d) ? setRefs(d) : setRefError(d?.error ?? "The reference answers could not be computed.")))
       .catch(() => setRefError("The reference answers could not be computed."));
@@ -59,12 +59,37 @@ export default function OntologyComparePage() {
     }
   };
 
+  // ?q= asks all three on arrival: the talk track's links and the screenshots.
+  // Once only: development mode runs effects twice. The page then lands on the
+  // answers, which is what the link was for.
+  const asked = useRef(false);
+  const answersRef = useRef<HTMLDivElement>(null);
+  const [scrollToAnswers, setScrollToAnswers] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q")?.slice(0, 500);
+    if (q && !asked.current) {
+      asked.current = true;
+      askAll(q);
+      setScrollToAnswers(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Twice: when the question card appears, and again once all three have
+  // answered (until then there is little below it to scroll to).
+  const allDone = Object.values(runs).every((r) => r.turns.length > 0 && r.turns[r.turns.length - 1].done);
+  useEffect(() => {
+    if (scrollToAnswers && answersRef.current) {
+      answersRef.current.scrollIntoView({ block: "start" });
+      if (allDone) setScrollToAnswers(false);
+    }
+  }, [scrollToAnswers, question, allDone]);
+
   return (
     <div className="p-6 space-y-5">
       <div className="flex items-start gap-3">
-        <Network className="w-5 h-5 text-blue-700 mt-1" />
+        <Network className="w-5 h-5 text-indigo-700 mt-1" />
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Ontology</h1>
+          <h1 className="text-xl font-bold text-slate-900">Compare the context</h1>
           <p className="text-sm text-slate-500 mt-0.5 max-w-4xl">
             One question, three layers of context. The same agent answers it three times over the same semantic view: once
             on its own, once with Baby Mart&apos;s Business Ontology, and once with the ontology and Cortex Sense. The only
@@ -115,7 +140,7 @@ export default function OntologyComparePage() {
       </div>
 
       {question && (
-        <div className="space-y-3">
+        <div ref={answersRef} className="space-y-3 scroll-mt-4">
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Question</div>
             <div className="mt-0.5 text-sm font-medium text-slate-900">{question}</div>

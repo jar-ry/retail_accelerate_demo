@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Category Performance &amp; Supplier Negotiation · Snow Pack</title>
+  <meta name="description" content="Find why a brand is slipping, spot demand that never sold, and walk into the supplier meeting with asks sized from evidence. An illustrative Snowflake example on synthetic data." />
+  <link rel="icon" href="try/favicon.svg" />
+  <style>
+    :root { --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --blue: #1d4ed8; --blue-soft: #eff6ff; --amber: #92400e; --amber-soft: #fffbeb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff; line-height: 1.55; }
+    a { color: var(--blue); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .mark { font-weight: 700; font-size: 14px; letter-spacing: .02em; }
+    .mark span { color: var(--muted); font-weight: 500; }
+    nav a { font-size: 14px; color: var(--muted); text-decoration: none; margin-left: 18px; }
+    nav a:hover { color: var(--ink); }
+    .hero { padding-top: 56px; padding-bottom: 28px; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+    h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.12; margin: 10px 0 14px; letter-spacing: -.01em; }
+    .lede { font-size: 18px; color: var(--muted); max-width: 720px; margin: 0 0 24px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none; }
+    .btn.primary { background: var(--blue); color: #fff; }
+    .btn.ghost { border: 1px solid var(--line); color: var(--ink); }
+    .note { margin-top: 26px; padding: 12px 14px; border: 1px solid #fde68a; background: var(--amber-soft); color: var(--amber); border-radius: 8px; font-size: 13.5px; }
+    figure { margin: 0; }
+    .shot { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, .08); background: #fff; }
+    .shot img { display: block; width: 100%; height: auto; }
+    figcaption { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+    .hero-shot { margin-top: 36px; }
+    section { padding: 48px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: -.01em; }
+    .sub { color: var(--muted); margin: 0 0 28px; max-width: 760px; }
+    .steps { display: grid; gap: 40px; }
+    .step { display: grid; grid-template-columns: 1fr 1.35fr; gap: 28px; align-items: center; }
+    .step:nth-child(even) .text { order: 2; }
+    .num { display: inline-flex; width: 28px; height: 28px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); align-items: center; justify-content: center; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+    .step h3 { font-size: 20px; margin: 0 0 8px; }
+    .step p { margin: 0 0 10px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+    .card h4 { margin: 0 0 6px; font-size: 15px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+    ol.run { padding-left: 20px; margin: 0; }
+    ol.run li { margin-bottom: 8px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+    footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13px; color: var(--muted); }
+    @media (max-width: 760px) {
+      .step { grid-template-columns: 1fr; }
+      .step:nth-child(even) .text { order: 0; }
+      .grid { grid-template-columns: 1fr; }
+      nav a.hide-sm { display: none; }
+      .hero { padding-top: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="mark">Snow Pack <span>· Retail</span></div>
+      <nav>
+        <a href="try/">Try it</a>
+        <a class="hide-sm" href="https://github.com/jar-ry/sfguide-supplier-negotiation-prep/blob/main/BUILD-GUIDE.md">Build guide</a>
+        <a href="https://github.com/jar-ry/sfguide-supplier-negotiation-prep">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div class="eyebrow">Category management · Cortex Agents</div>
+      <h1>Category Performance &amp; Supplier Negotiation</h1>
+      <p class="lede">Find out why a brand is slipping, catch demand that never sold, and walk into the supplier meeting with asks sized from evidence, written the way your head of department negotiates.</p>
+      <div class="cta">
+        <a class="btn primary" href="try/">Try it in your browser</a>
+        <a class="btn ghost" href="https://github.com/jar-ry/sfguide-supplier-negotiation-prep#run-it-live">Run it on your account</a>
+      </div>
+      <figure class="hero-shot">
+        <div class="shot"><img src="images/cat-03-spike.png" alt="The Brand Investigator's root cause card: the Huggies Crawler Nappies spike comes from four demand overrides, not sales, with figures verified" width="1035" height="790" /></div>
+        <figcaption>The Brand Investigator traces a demand spike to four planner overrides that never showed up at the tills, and checks every figure it quotes.</figcaption>
+      </figure>
+      <div class="note">An illustrative example on synthetic data. Not a production solution and not official Snowflake software. Brand and supplier names belong to their owners; every figure is synthetic and describes no real company. The hosted example replays recorded AI runs and saves nothing.</div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <h2>The scenario</h2>
+        <p class="sub">A category manager at Baby Mart, a specialty baby retailer with 60 stores, has a supplier meeting with Kimberly-Clark about Huggies. Three screens take them from "something's wrong" to a brief they can approve.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="text">
+              <div class="num">1</div>
+              <h3>See which brand is dragging the category</h3>
+              <p>Every brand on growth against margin, from the tills. Huggies is the category's largest brand and it's down 4.5% on last year while its category is roughly flat.</p>
+            </div>
+            <figure><div class="shot"><img src="images/cat-01-dashboard.png" alt="Category dashboard with a brand matrix of growth against margin" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">2</div>
+              <h3>Ask why, and don't trust the spike</h3>
+              <p>The brand page warns that reported demand for Crawler Nappies disagrees with POS. Ask the agent why Huggies is down: it tests the market, price and volume, timing, states, classes, segments, supply and competitor price, and finds guest shoppers buying less. Ask about the spike: it's four overrides past their review date.</p>
+            </div>
+            <figure><div class="shot"><img src="images/cat-02-brand.png" alt="Huggies brand page with KPIs, a demand warning and peer comparison" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">3</div>
+              <h3>Prepare the meeting from one set of facts</h3>
+              <p>The battlecard's arguments are written by Cortex AI to the head of department's SOP, from the same evidence as the facts above it. The supplier's DIFOT miss looks like leverage, until the evidence shows three quarters of the missed units were on our own inflated orders.</p>
+            </div>
+            <figure><div class="shot"><img src="images/cat-04-meeting.png" alt="Supplier Meeting facts: sales, margin gap, growth, DIFOT, promotions, price gap, switching and customer value" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">4</div>
+              <h3>Build the brief, then approve it</h3>
+              <p>Pick a stance. The Negotiation Brief agent sizes each ask (opening, target, walk-away) with a procedure that follows the negotiation rules, offers the DIFOT waiver as a give, and saves a draft. Nothing is agreed until a person approves it.</p>
+            </div>
+            <figure><div class="shot"><img src="images/cat-05-brief.png" alt="A balanced negotiation brief with three asks sized in AUD and a caution on the DIFOT waiver" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>What's inside</h2>
+        <p class="sub">One database, one XSMALL warehouse, and the app. <code>sql/setup.sql</code> creates it all in a worksheet; <code>sql/cleanup.sql</code> removes it.</p>
+        <div class="grid">
+          <div class="card"><h4>Cortex Agents</h4><p>A Category Manager agent for look-ups, a Brand Investigator that tests causes, and a Negotiation Brief agent that sizes asks.</p></div>
+          <div class="card"><h4>Semantic view</h4><p>Cortex Analyst answers category questions over one semantic view of POS, customers, promotions and supply.</p></div>
+          <div class="card"><h4>Procedures as tools</h4><p>Evidence, hypothesis tests and ask sizing are SQL, so the numbers never come from the model.</p></div>
+          <div class="card"><h4>Cortex AI with an SOP</h4><p>Battlecards are written by claude-sonnet-4-6 to an SOP stored in a table, versioned with who changed it.</p></div>
+          <div class="card"><h4>Checked answers</h4><p>Every figure an AI answer writes is matched to the tool results, and shown as verified or not.</p></div>
+          <div class="card"><h4>Git integration</h4><p>The synthetic data loads straight from this repository. There's nothing to upload.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Run it</h2>
+        <ol class="run">
+          <li><strong>In your browser:</strong> <a href="try/">open the hosted example</a>. Sample data, recorded AI runs, no account.</li>
+          <li><strong>On your laptop:</strong> clone the repository, <code>npm ci</code>, <code>npm run dev</code>. It starts on the sample data.</li>
+          <li><strong>On your account:</strong> run <code>sql/setup.sql</code>, add your account to <code>.env.local</code>, and switch to Live. <a href="https://github.com/jar-ry/sfguide-supplier-negotiation-prep#run-it-live">Steps in the README</a>.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Illustrative example, provided under the Apache 2.0 license. Not an official Snowflake product and not supported by Snowflake Support. Running it in your account uses credits you pay for. AI output can be wrong; check it before you rely on it.</p>
+      <p>Owner: Jarry Chen · <a href="https://github.com/jar-ry/sfguide-supplier-negotiation-prep">github.com/jar-ry/sfguide-supplier-negotiation-prep</a></p>
+    </div>
+  </footer>
+</body>
+</html>

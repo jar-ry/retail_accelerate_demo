@@ -1,0 +1,47 @@
+{
+  "id": "hop",
+  "persona": "hop",
+  "repo": "sfguide-plan-sign-off",
+  "title": "Head of Planning: Reconcile, Stress-Test and Sign Off the Plan",
+  "home": "/hop",
+  "database": "SFGUIDE_PLAN_SIGN_OFF",
+  "warehouse": "SFGUIDE_PLAN_SIGN_OFF_WH",
+  "role": "SFGUIDE_PLAN_SIGN_OFF_ROLE",
+  "schemas": [
+    "CURATED",
+    "ANALYTICS",
+    "AI",
+    "CAMPAIGN",
+    "HEAD_OF_PLANNING"
+  ],
+  "bareSchema": "HEAD_OF_PLANNING",
+  "pages": [
+    "hop",
+    "demo"
+  ],
+  "appExtra": [],
+  "api": [
+    "hop",
+    "hop-sandbox",
+    "agent"
+  ],
+  "agents": [
+    "HEAD_OF_PLANNING.HOP_INVESTIGATOR_AGENT",
+    "HEAD_OF_PLANNING.HOP_SANDBOX_AGENT"
+  ],
+  "extraObjects": [
+    "CAMPAIGN.AI_RUN"
+  ],
+  "emptyTables": [
+    "CAMPAIGN.AI_RUN"
+  ],
+  "schemaMap": {
+    "CAMPAIGN": "ANALYTICS"
+  },
+  "ddlEdits": [
+    [
+      "Every AI call the campaign persona makes -- ideas, audience requests, copy, QA, insights -- verified or not, including failures.",
+      "Every agent run the app logs, verified or not, including failures."
+    ]
+  ]
+}

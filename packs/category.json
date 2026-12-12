@@ -1,0 +1,98 @@
+{
+  "id": "category",
+  "persona": "category",
+  "repo": "sfguide-supplier-negotiation-prep",
+  "title": "Category Performance & Supplier Negotiation",
+  "home": "/dashboard",
+  "database": "SFGUIDE_SUPPLIER_NEGOTIATION",
+  "warehouse": "SFGUIDE_SUPPLIER_NEGOTIATION_WH",
+  "role": "SFGUIDE_SUPPLIER_NEGOTIATION_ROLE",
+  "pages": [
+    "dashboard",
+    "category",
+    "brand",
+    "meeting",
+    "agent",
+    "investigate",
+    "vendor",
+    "settings",
+    "demo"
+  ],
+  "appExtra": [
+    "meeting-pack"
+  ],
+  "api": [
+    "dashboard",
+    "brand",
+    "battlecard",
+    "negotiation",
+    "agent",
+    "vendor",
+    "assessment"
+  ],
+  "agents": [
+    "CATEGORY_MANAGER_AGENT",
+    "BRAND_INVESTIGATOR_AGENT",
+    "NEGOTIATION_BRIEF_AGENT"
+  ],
+  "extraObjects": [
+    "CAMPAIGN.AI_RUN"
+  ],
+  "emptyTables": [
+    "CAMPAIGN.AI_RUN",
+    "ANALYTICS.NEGOTIATION_BRIEF",
+    "ANALYTICS.NEGOTIATION_ASK",
+    "ANALYTICS.NEGOTIATION_SETTING_HISTORY",
+    "ANALYTICS.ASSESSMENT_RUN",
+    "ANALYTICS.ASSESSMENT_TEMPLATE_HISTORY"
+  ],
+  "textEdits": [
+    {
+      "file": "src/lib/demo/tracks.ts",
+      "remove": "Every number here comes straight from the tills, refreshed by dynamic tables, and every page below reads the same figures.",
+      "insert": "Every number here comes straight from the tills, and every page below reads the same figures."
+    },
+    {
+      "file": "src/lib/demo/tracks.ts",
+      "remove": "      \"Dynamic tables over POS\",\n",
+      "insert": "      \"Aggregate tables over POS\",\n"
+    },
+    {
+      "file": "src/lib/demo/tracks.ts",
+      "remove": "      \"Snowflake App Runtime\",\n",
+      "insert": "      \"Cortex AI_COMPLETE (claude-sonnet-4-6)\",\n"
+    }
+  ],
+  "pagesExclude": [
+    "vendor/scorecard/[supplier]"
+  ],
+  "dropAgentTools": [
+    "generate_planning_insights"
+  ],
+  "schemaMap": {
+    "CAMPAIGN": "ANALYTICS"
+  },
+  "rowFilters": {
+    "ANALYTICS.ASSESSMENT_TEMPLATE": "SCOPE = 'COMMERCIAL'"
+  },
+  "ddlEdits": [
+    [
+      "Every AI call the campaign persona makes -- ideas, audience requests, copy, QA, insights -- verified or not, including failures.",
+      "Every agent run the app logs, verified or not, including failures."
+    ],
+    [
+      "the campaign''s supply position",
+      "the supply position"
+    ]
+  ],
+  "sampleDrop": [
+    "\"scope\":\"PLANNING\"",
+    "\"scope\":\"BOTH\""
+  ],
+  "sampleExcludeKeys": [
+    "^(GET|POST) /api/assessment/(runs|generate)",
+    "Monthly%20trade%20review",
+    "Monthly%20merchandise%20review",
+    "Pre-buy%20sign-off"
+  ]
+}

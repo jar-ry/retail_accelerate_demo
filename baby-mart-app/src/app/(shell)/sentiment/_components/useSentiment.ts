@@ -5,7 +5,7 @@ import { useCallback, useState } from "react";
 
 // ─── Data access for the NPS Analyst pages ────────────────────────────────────
 //
-// The Campaign & CRM pattern: GET through react-query, POST through
+// GET through react-query, POST through
 // useSentimentAction, which invalidates every /sentiment query on success.
 
 async function getJson<T>(url: string): Promise<T> {

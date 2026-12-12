@@ -7,11 +7,10 @@ import {
   History as HistoryIcon, Loader2, FileClock, PencilLine, Sparkles, CheckCircle2,
 } from "lucide-react";
 import {
-  Breadcrumb, PageHeader, Card, CurrencyToggle, KpiCard,
+  Breadcrumb, PageHeader, Card, KpiCard,
   Loading, ErrorState, Th, Td,
-  fmtMoney, fmtNum, varianceClass, type Currency,
+  fmtMoney, fmtNum, varianceClass,
 } from "../_components/ui";
-import { SettingTip } from "../_components/settingTip";
 
 const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
 
@@ -56,7 +55,6 @@ type Version = {
 };
 
 type HistoryResponse = {
-  currency: Currency;
   department: string | null;
   periods: { periodCode: string; periodNo: number; monthName: string; half: string }[];
   /** live[metric][version][periodCode] */
@@ -87,7 +85,6 @@ type AuditEvent = {
 };
 
 type AuditResponse = {
-  currency: Currency;
   currentPlan: {
     source: string;
     versionId: string | null;
@@ -99,7 +96,6 @@ type AuditResponse = {
 };
 
 type VersionGridResponse = {
-  currency: Currency;
   metric: string;
   half: string;
   version: {
@@ -154,7 +150,7 @@ function fmtKSigned(v: number): string {
 }
 
 const METRICS = [
-  { id: "SLS_PHP", label: "Sales" },
+  { id: "SLS_AUD", label: "Sales" },
   { id: "POS_GP_AMT", label: "Gross profit" },
   { id: "SLS_UNITS", label: "Units" },
 ];
@@ -177,8 +173,7 @@ const SOURCE_ICON: Record<string, typeof PencilLine> = {
 const VERSION_COLOURS = ["#6d28d9", "#0891b2", "#c026d3", "#65a30d", "#ea580c"];
 
 export default function PlanHistoryPage() {
-  const [currency, setCurrency] = useState<Currency>("PHP");
-  const [metric, setMetric] = useState("SLS_PHP");
+  const [metric, setMetric] = useState("SLS_AUD");
   const [department, setDepartment] = useState<string>("");
   const [sourceFilter, setSourceFilter] = useState<string>("");
   const [classFilter, setClassFilter] = useState<string>("");
@@ -195,7 +190,7 @@ export default function PlanHistoryPage() {
   // moved" one, and forcing them to share controls makes both worse.
   const [view, setView] = useState<"chart" | "grid">("chart");
   const [gridVersionId, setGridVersionId] = useState<string>("");
-  const [gridMetric, setGridMetric] = useState<string>("SLS_PHP");
+  const [gridMetric, setGridMetric] = useState<string>("SLS_AUD");
   const [gridHalf, setGridHalf] = useState<string>("H2");
   const [changedOnly, setChangedOnly] = useState(false);
   const [vg, setVg] = useState<VersionGridResponse | null>(null);
@@ -203,9 +198,9 @@ export default function PlanHistoryPage() {
 
   const load = useCallback(() => {
     setLoading(true);
-    const hq = new URLSearchParams({ currency });
+    const hq = new URLSearchParams();
     if (department) hq.set("department", department);
-    const aq = new URLSearchParams({ currency });
+    const aq = new URLSearchParams();
     if (sourceFilter) aq.set("source", sourceFilter);
     if (classFilter) aq.set("class", classFilter);
 
@@ -223,7 +218,7 @@ export default function PlanHistoryPage() {
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : "Request failed"))
       .finally(() => setLoading(false));
-  }, [currency, department, sourceFilter, classFilter]);
+  }, [department, sourceFilter, classFilter]);
 
   useEffect(() => {
     load();
@@ -234,7 +229,7 @@ export default function PlanHistoryPage() {
   useEffect(() => {
     if (view !== "grid") return;
     setVgLoading(true);
-    const q = new URLSearchParams({ currency, metric: gridMetric, half: gridHalf });
+    const q = new URLSearchParams({ metric: gridMetric, half: gridHalf });
     if (gridVersionId) q.set("versionId", gridVersionId);
     fetch(`/api/planning/history/grid?${q}`)
       .then((r) => r.json())
@@ -246,7 +241,7 @@ export default function PlanHistoryPage() {
       })
       .catch(() => setVg(null))
       .finally(() => setVgLoading(false));
-  }, [view, currency, gridMetric, gridHalf, gridVersionId]);
+  }, [view, gridMetric, gridHalf, gridVersionId]);
 
   /** Week columns with a bold subtotal after each month, then the half total. */
   const diffCols = useMemo<DiffCol[]>(() => {
@@ -377,10 +372,6 @@ export default function PlanHistoryPage() {
       <PageHeader
         title="Plan History & Audit"
         subtitle="How the forecast has moved between planning meetings, and every change that moved it"
-        right={
-          <CurrencyToggle currency={currency} onChange={setCurrency}
-            fxTip={<SettingTip settingKeys={["FX_RATE_PHP_AUD"]} align="right" />} />
-        }
       />
 
       <div className="grid grid-cols-4 gap-3 mb-5">
@@ -489,7 +480,7 @@ export default function PlanHistoryPage() {
                   onChange={(e) => setDepartment(e.target.value)}
                   className="text-[11px] border border-slate-200 rounded-md px-2 py-1.5 cursor-pointer"
                 >
-                  <option value="">All departments (RBU)</option>
+                  <option value="">All departments (division)</option>
                   {depts.map((d) => (
                     <option key={d} value={d}>{d}</option>
                   ))}
@@ -522,7 +513,7 @@ export default function PlanHistoryPage() {
               showlegend: true,
               legend: { orientation: "h", y: -0.22, font: { size: 10 } },
               yaxis: {
-                title: { text: metric === "SLS_UNITS" ? "Units" : currency },
+                title: { text: metric === "SLS_UNITS" ? "Units" : "AUD" },
                 gridcolor: "#f1f5f9",
                 rangemode: "tozero",
               },
@@ -583,9 +574,6 @@ export default function PlanHistoryPage() {
                     <div className="text-[10px] text-slate-500 text-right shrink-0">
                       <div className="font-semibold text-slate-600 mb-0.5">Settings frozen</div>
                       <div className="font-mono">
-                        FX {String(v.settings.FX_RATE_PHP_AUD ?? "–")}
-                      </div>
-                      <div className="font-mono">
                         Bands {String(v.settings.BUY_OVERBUY_MULT ?? "–")} /{" "}
                         {String(v.settings.BUY_UNDERBUY_MULT ?? "–")}
                       </div>
@@ -602,7 +590,7 @@ export default function PlanHistoryPage() {
                       {v.adjustments.map((a, i) => (
                         <div key={i} className="flex items-baseline gap-2 text-[11px]">
                           <span className={`font-mono font-semibold w-24 text-right ${varianceClass(a.delta)}`}>
-                            {fmtMoney(a.delta, currency)}
+                            {fmtMoney(a.delta)}
                           </span>
                           <span className="font-medium text-slate-800">{a.class}</span>
                           {a.reasonLabel && (
@@ -697,7 +685,7 @@ export default function PlanHistoryPage() {
                       {e.detail}
                     </Td>
                     <Td align="right" mono className={varianceClass(e.delta)}>
-                      {e.delta !== null ? fmtMoney(e.delta, currency) : "–"}
+                      {e.delta !== null ? fmtMoney(e.delta) : "–"}
                     </Td>
                     <Td className="text-slate-500">{e.reasonNote ?? "–"}</Td>
                   </tr>
@@ -731,7 +719,7 @@ export default function PlanHistoryPage() {
                       <Td className="font-medium">{e.class ?? "–"}</Td>
                       <Td className="text-slate-500 font-mono text-[10px]">
                         {e.periodCode} W{e.weekNo} ·{" "}
-                        {e.metric === "SLS_PHP"
+                        {e.metric === "SLS_AUD"
                           ? "Sales"
                           : e.metric === "POS_GP_AMT"
                           ? "Margin"
@@ -741,21 +729,21 @@ export default function PlanHistoryPage() {
                         {e.oldValue !== null
                           ? e.metric === "SLS_UNITS"
                             ? fmtNum(e.oldValue)
-                            : fmtMoney(e.oldValue, currency)
+                            : fmtMoney(e.oldValue)
                           : "forecast"}
                       </Td>
                       <Td align="right" mono className="font-semibold">
                         {e.newValue !== null
                           ? e.metric === "SLS_UNITS"
                             ? fmtNum(e.newValue)
-                            : fmtMoney(e.newValue, currency)
+                            : fmtMoney(e.newValue)
                           : "–"}
                       </Td>
                       <Td align="right" mono className={varianceClass(e.delta)}>
                         {e.delta !== null
                           ? e.metric === "SLS_UNITS"
                             ? fmtNum(e.delta)
-                            : fmtMoney(e.delta, currency)
+                            : fmtMoney(e.delta)
                           : "–"}
                       </Td>
                       <Td className="text-slate-500">
@@ -792,8 +780,8 @@ export default function PlanHistoryPage() {
 // between them. Only the movement row is highlighted, and only where it is
 // non-zero, so a 25-column grid still points straight at what changed.
 //
-// Sub-peso movements are treated as unchanged. Allocating a monthly figure across
-// weeks by cumulative rounding leaves residue of a few centavos, and highlighting
+// Sub-dollar movements are treated as unchanged. Allocating a monthly figure across
+// weeks by cumulative rounding leaves residue of a few cents, and highlighting
 // that would mark cells nobody touched.
 function VersionDiffGrid({
   vg, loading, cols, groups, sumOver, changedOnly,
@@ -961,7 +949,7 @@ function VersionDiffGrid({
         <span className="inline-flex items-center gap-1">
           <span className="inline-block w-3 h-3 rounded bg-red-50 ring-1 ring-inset ring-violet-300" /> decrease
         </span>
-        <span>Figures in {vg.metric === "SLS_UNITS" ? "units" : `${vg.currency} 000's`}</span>
+        <span>Figures in {vg.metric === "SLS_UNITS" ? "units" : "AUD 000's"}</span>
       </div>
     </>
   );

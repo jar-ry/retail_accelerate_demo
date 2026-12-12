@@ -78,11 +78,6 @@ const CATEGORY_META: { id: string; label: string; blurb: string }[] = [
       "The behavioural assumptions behind every generated scenario. Elasticity in particular decides whether a goal-seek target is reachable at all, so it is the most consequential number on this page.",
   },
   {
-    id: "CURRENCY",
-    label: "Currency",
-    blurb: "The rate applied to every figure when the currency toggle is set to AUD.",
-  },
-  {
     id: "GRID",
     label: "Weekly grid",
     blurb:

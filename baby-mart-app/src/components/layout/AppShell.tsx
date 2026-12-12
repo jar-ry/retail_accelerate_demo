@@ -10,11 +10,15 @@ import {
   DollarSign, Sparkles, TrendingUp, PackageCheck, UserCheck, ArrowRightFromLine, BarChart3,
   Scale, Clock, Layers, SlidersHorizontal, Lightbulb, Boxes, Wallet,
   ClipboardCheck, Settings, History, CalendarRange, Filter, Lock, ShieldCheck,
-  PenTool, BookOpen, Activity, Map as MapIcon, Radar, Presentation, Network,
+  PenTool, BookOpen, Activity, Map as MapIcon, Radar, Presentation, Menu, Columns3, ScanSearch,
 } from "lucide-react";
 import { DemoGuide } from "@/components/demo/DemoGuide";
 import { DemoSwitch } from "@/components/demo/DemoSwitch";
 import { useDemoMode } from "@/lib/demo/demo-mode";
+// Patches window.fetch on import, before any page fetches: sample mode and capture.
+import "@/lib/sample/fetch";
+import { PACK_PERSONA, PACK_TITLE } from "@/lib/sample/config";
+import { SampleSwitch } from "@/components/sample/SampleSwitch";
 
 const categories = [
   { slug: "prams-strollers", label: "Prams & Strollers", icon: Baby },
@@ -32,15 +36,12 @@ const topBrands = [
   { name: "Maxi-Cosi", slug: "Maxi-Cosi" },
 ];
 
-type Persona = "category" | "supply" | "campaign" | "planning" | "hop" | "nps";
 
 // Persona metadata as a lookup rather than parallel ternary chains. Adding the
 // planning persona to the previous shape meant a fourth branch in each of three
 // separate `a ? x : b ? y : z` chains plus a hand-written dropdown entry, which
 // is four places to keep in sync for every future persona.
-const PERSONAS: Record<
-  Persona,
-  {
+type PersonaMeta = {
     title: string;
     role: string;
     subtitle: string;
@@ -52,8 +53,10 @@ const PERSONAS: Record<
      *  again, and keeping the seam means the next time only this table changes. */
     brand: string;
     monogram: string;
-  }
-> = {
+};
+
+const PERSONAS = {
+  // pack:only category
   category: {
     title: "Category Intelligence",
     role: "Category Manager",
@@ -63,6 +66,8 @@ const PERSONAS: Record<
     brand: "Baby Mart",
     monogram: "BM",
   },
+  // pack:end
+  // pack:only supply
   supply: {
     title: "Supply Chain",
     role: "Supply Chain Planner",
@@ -72,6 +77,8 @@ const PERSONAS: Record<
     brand: "Baby Mart",
     monogram: "BM",
   },
+  // pack:end
+  // pack:only planning
   planning: {
     title: "Global Planning",
     role: "Merchandise Planner",
@@ -81,6 +88,8 @@ const PERSONAS: Record<
     brand: "Baby Mart",
     monogram: "BM",
   },
+  // pack:end
+  // pack:only hop
   hop: {
     title: "Head of Planning",
     role: "Head of Planning",
@@ -90,6 +99,8 @@ const PERSONAS: Record<
     brand: "Baby Mart",
     monogram: "BM",
   },
+  // pack:end
+  // pack:only campaign
   campaign: {
     title: "Campaign & CRM",
     role: "Campaign Manager",
@@ -99,6 +110,8 @@ const PERSONAS: Record<
     brand: "Baby Mart",
     monogram: "BM",
   },
+  // pack:end
+  // pack:only nps
   nps: {
     title: "Customer Sentiment Health",
     role: "NPS Analyst",
@@ -108,9 +121,23 @@ const PERSONAS: Record<
     brand: "Baby Mart",
     monogram: "BM",
   },
-};
+  // pack:end
+  // pack:only context
+  context: {
+    title: "Category Manager Agent",
+    role: "Category Manager Agent",
+    subtitle: "Agent Context",
+    color: "indigo",
+    home: "/agent-context",
+    brand: "Baby Mart",
+    monogram: "BM",
+  },
+  // pack:end
+} satisfies Record<string, PersonaMeta>;
 
-const PERSONA_ORDER: Persona[] = ["category", "supply", "planning", "hop", "campaign", "nps"];
+type Persona = keyof typeof PERSONAS;
+
+const PERSONA_ORDER = Object.keys(PERSONAS) as Persona[];
 
 // Route prefix -> persona, so a deep link lands on the right sidebar.
 //
@@ -118,11 +145,25 @@ const PERSONA_ORDER: Persona[] = ["category", "supply", "planning", "hop", "camp
 // reachable from more than one persona, so a prefix rule would pin them to the
 // wrong one. They resolve via the `?persona=` override below instead.
 const PERSONA_ROUTES: [string, Persona][] = [
+  // pack:only supply
   ["/replenishment", "supply"],
+  // pack:end
+  // pack:only planning
   ["/planning", "planning"],
+  // pack:end
+  // pack:only hop
   ["/hop", "hop"],
+  // pack:end
+  // pack:only campaign
   ["/campaigns", "campaign"],
+  // pack:end
+  // pack:only nps
   ["/sentiment", "nps"],
+  // pack:end
+  // pack:only context
+  ["/agent-context", "context"],
+  ["/ontology", "context"],
+  // pack:end
 ];
 
 /** Resolve the active persona for a path.
@@ -138,11 +179,13 @@ const PERSONA_ROUTES: [string, Persona][] = [
  *  useSearchParams forces every page under this shell into a Suspense boundary
  *  at prerender time, and most of them are static. */
 function resolvePersona(pathname: string): Persona {
+  // A pack is one persona's app: nothing else to resolve to.
+  if (PACK_PERSONA && PACK_PERSONA in PERSONAS) return PACK_PERSONA as Persona;
   if (typeof window !== "undefined") {
     const p = new URLSearchParams(window.location.search).get("persona");
     if (p && p in PERSONAS) return p as Persona;
   }
-  return PERSONA_ROUTES.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? "category";
+  return PERSONA_ROUTES.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? PERSONA_ORDER[0];
 }
 
 // Tailwind cannot see dynamically built class names, so every variant a persona
@@ -199,14 +242,31 @@ const PERSONA_STYLES: Record<
     chevron: "text-rose-400",
     menuActive: "bg-rose-50",
   },
+  indigo: {
+    navActive: "bg-indigo-50 text-indigo-800 border-indigo-600 font-medium",
+    chip: "bg-indigo-50 border-indigo-200",
+    chipText: "text-indigo-700",
+    chipSub: "text-indigo-500",
+    chevron: "text-indigo-400",
+    menuActive: "bg-indigo-50",
+  },
 };
 
 // The sidebar monogram tile, per persona. Literal classes for the same reason as
 // PERSONA_STYLES.
 const MONOGRAM_TILE: Partial<Record<Persona, string>> = {
+  // pack:only planning
   planning: "bg-violet-700",
+  // pack:end
+  // pack:only hop
   hop: "bg-teal-700",
+  // pack:end
+  // pack:only nps
   nps: "bg-rose-700",
+  // pack:end
+  // pack:only context
+  context: "bg-indigo-700",
+  // pack:end
 };
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
@@ -247,6 +307,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [persona, setPersona] = useState<Persona>(() => resolvePersona(pathname));
   const [showPersonaMenu, setShowPersonaMenu] = useState(false);
+  // Phone width: the sidebar is a drawer behind a menu button.
+  const [navOpen, setNavOpen] = useState(false);
+  useEffect(() => setNavOpen(false), [pathname]);
 
   const meta = PERSONAS[persona];
   const demo = useDemoMode();
@@ -257,7 +320,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   // browser tab reading "Baby Mart Retail Platform". Persona is resolved on the
   // client, so the tab has to be corrected here, where the branding already is.
   useEffect(() => {
-    document.title = `${meta.brand} — ${meta.title}`;
+    document.title = PACK_TITLE || `${meta.brand} — ${meta.title}`;
   }, [meta.brand, meta.title]);
 
   const switchPersona = (p: Persona) => {
@@ -269,7 +332,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
         <div className="flex h-screen overflow-hidden bg-slate-50">
-          <aside className="w-64 bg-white border-r border-slate-200 flex flex-col">
+          {/* Below md the sidebar slides in over the page; from md it sits beside it. */}
+          {navOpen && <div className="fixed inset-0 z-30 bg-slate-900/30 md:hidden" onClick={() => setNavOpen(false)} aria-hidden />}
+          <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col transition-transform md:static md:translate-x-0 ${navOpen ? "translate-x-0" : "-translate-x-full"}`}>
             <div className="p-5 border-b border-slate-200">
               <div className="flex items-center gap-3">
                 <div
@@ -281,14 +346,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 </div>
                 <div>
                   <div className="font-bold text-slate-900 text-sm">{meta.brand}</div>
-                  <div className="text-[10px] text-slate-500 font-medium">{meta.title}</div>
+                  <div className="text-[10px] text-slate-500 font-medium">{PACK_TITLE || meta.title}</div>
                 </div>
               </div>
             </div>
             <div className="p-3 border-b border-slate-100 relative">
               <button
-                onClick={() => setShowPersonaMenu(!showPersonaMenu)}
-                className={`w-full px-3 py-2 rounded-md border flex items-center justify-between cursor-pointer transition-all ${style.chip}`}
+                onClick={() => !PACK_PERSONA && setShowPersonaMenu(!showPersonaMenu)}
+                className={`w-full px-3 py-2 rounded-md border flex items-center justify-between transition-all ${PACK_PERSONA ? "cursor-default" : "cursor-pointer"} ${style.chip}`}
               >
                 <div>
                   <div className={`text-[10px] font-bold uppercase tracking-wide ${style.chipText}`}>
@@ -296,7 +361,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   </div>
                   <div className={`text-[9px] mt-0.5 ${style.chipSub}`}>{meta.subtitle}</div>
                 </div>
-                <ChevronDown className={`w-3.5 h-3.5 ${style.chevron}`} />
+                {!PACK_PERSONA && <ChevronDown className={`w-3.5 h-3.5 ${style.chevron}`} />}
               </button>
               {showPersonaMenu && (
                 <div className="absolute top-full left-3 right-3 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg z-50 overflow-hidden">
@@ -320,7 +385,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               )}
             </div>
             <nav className="flex-1 py-3 overflow-y-auto">
-              {persona === "category" ? (
+              {/* pack:only category */}
+              {persona === "category" && (
                 <>
                   <NavItem href="/dashboard" icon={LayoutDashboard} label="Dashboard" color="blue" />
                   <SectionLabel>Categories</SectionLabel>
@@ -338,18 +404,29 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   <NavItem href="/vendor/profitability" icon={DollarSign} label="Vendor Profitability" color="blue" />
                   <NavItem href="/vendor/scorecard" icon={Scale} label="Vendor Scorecard" color="blue" />
                   <NavItem href="/vendor/benchmarking" icon={BarChart3} label="Vendor Benchmarking" color="blue" />
-                  {/* Cross-persona: the AI Assessment spans planning and commercial
-                      data, so it appears under both personas rather than being
-                      reachable from only one of its two audiences. */}
+                  {/* pack:full */}
+                  {/* The AI Assessment spans planning and commercial data, so in
+                      the full app it appears under both personas. A pack is one
+                      persona's app, so it is left out of this one. */}
                   <SectionLabel>Assessment</SectionLabel>
                   <NavItem href="/assessment" icon={ClipboardCheck} label="AI Assessment" color="blue" />
+                  {/* pack:end */}
                   <NavItem href="/settings" icon={Settings} label="Settings" color="blue" />
-                  {/* The same question asked of the semantic view alone, with the
-                      Business Ontology, and with Cortex Sense too. */}
-                  <SectionLabel>Semantic Layer</SectionLabel>
-                  <NavItem href="/ontology" icon={Network} label="Ontology" color="blue" />
                 </>
-              ) : persona === "supply" ? (
+              )}
+              {/* pack:end */}
+              {/* pack:only context */}
+              {persona === "context" && (
+                <>
+                  {/* One question, three layers of context, then what each layer
+                      actually hands the agent. */}
+                  <NavItem href="/agent-context" icon={Columns3} label="Compare" color="indigo" />
+                  <NavItem href="/agent-context/explorer" icon={ScanSearch} label="Context explorer" color="indigo" />
+                </>
+              )}
+              {/* pack:end */}
+              {/* pack:only supply */}
+              {persona === "supply" && (
                 <>
                   <NavItem href="/replenishment" icon={LayoutDashboard} label="Dashboard" color="emerald" />
                   <SectionLabel>Supply Chain</SectionLabel>
@@ -371,7 +448,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   <NavItem href="/replenishment/ops/outbound" icon={ArrowRightFromLine} label="Outbound" color="emerald" />
                   <NavItem href="/replenishment/ops/capacity" icon={BarChart3} label="DC Capacity" color="emerald" />
                 </>
-              ) : persona === "planning" ? (
+              )}
+              {/* pack:end */}
+              {/* pack:only planning */}
+              {persona === "planning" && (
                 <>
                   <NavItem href="/planning" icon={LayoutDashboard} label="Dashboard" color="violet" />
                   <SectionLabel>Merchandise Financial Plan</SectionLabel>
@@ -391,7 +471,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   <NavItem href="/agent?persona=planning" icon={Bot} label="Merch Agent" color="violet" />
                   <NavItem href="/settings?persona=planning" icon={Settings} label="Settings" color="violet" />
                 </>
-              ) : persona === "hop" ? (
+              )}
+              {/* pack:end */}
+              {/* pack:only hop */}
+              {persona === "hop" && (
                 <>
                   {/* Planning-sequence order: the store plan comes first because
                       like-for-like is a store concept, then the product plan that
@@ -409,7 +492,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   <NavItem href="/hop/ownership" icon={ShieldCheck} label="Ownership" color="teal" />
                   <NavItem href="/hop/settings" icon={Settings} label="Settings" color="teal" />
                 </>
-              ) : persona === "nps" ? (
+              )}
+              {/* pack:end */}
+              {/* pack:only nps */}
+              {persona === "nps" && (
                 <>
                   {/* Detect, locate, drill, explain, predict: the order an NPS
                       analyst works a sentiment break. */}
@@ -421,7 +507,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   <NavItem href="/sentiment/investigate" icon={Bot} label="NPS Investigator" color="rose" />
                   <NavItem href="/sentiment/risk" icon={Radar} label="Risk radar" color="rose" />
                 </>
-              ) : (
+              )}
+              {/* pack:end */}
+              {/* pack:only campaign */}
+              {persona === "campaign" && (
                 <>
                   {/* The four stages in order, each a step a campaign moves
                       through: idea, audience, content and channels, measurement. */}
@@ -440,8 +529,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   <NavItem href="/campaigns/settings" icon={Settings} label="Settings" color="amber" />
                 </>
               )}
+              {/* pack:end */}
             </nav>
             <div className="p-4 border-t border-slate-200 space-y-2">
+              {/* A pack shows which data it is on, and lets the reader switch. */}
+              {PACK_PERSONA && <SampleSwitch />}
               {/* Demo mode: the presenter guide docks beside the page and follows
                   the talk track (/demo). Shown on every persona. */}
               <div className="flex items-center gap-2">
@@ -458,6 +550,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {/* min-w-0: a flex child will not shrink below its content otherwise,
               so the demo guide's rail pushed wide pages under itself. */}
           <main className="flex-1 min-w-0 overflow-y-auto">
+            <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-2.5 md:hidden">
+              <button type="button" onClick={() => setNavOpen(true)} aria-label="Open navigation"
+                className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50">
+                <Menu className="h-4 w-4" />
+              </button>
+              <span className="truncate text-sm font-semibold text-slate-900">{PACK_TITLE || `${meta.brand} · ${meta.title}`}</span>
+            </div>
             {children}
           </main>
           <DemoGuide persona={persona} />

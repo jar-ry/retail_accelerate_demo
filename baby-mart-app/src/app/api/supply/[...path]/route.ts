@@ -102,9 +102,8 @@ export async function GET(
 
     // ─── /supply/demand/trends ──────────────────────────────────────
     if (segments[0] === "demand" && segments[1] === "trends" && segments.length === 2) {
-      const channel = searchParams.get("channel") || "all";
       const includePY = searchParams.get("includePY") === "true";
-      return NextResponse.json(await handleDemandTrends(channel, includePY));
+      return NextResponse.json(await handleDemandTrends(includePY));
     }
 
     // ─── /supply/demand/acceleration ────────────────────────────────
@@ -699,57 +698,50 @@ async function handleDemandDetail(brandName: string, skuClass: string) {
 
 // ─── /supply/demand/trends ────────────────────────────────────────────────────
 
-async function handleDemandTrends(channel: string = "all", includePY: boolean = false) {
-  // Channel filter on the daily forecast table
-  const channelFilter = channel === "instore" ? "AND CHANNEL = 'In-Store'"
-    : channel === "online" ? "AND CHANNEL = 'Online'" : "";
+async function handleDemandTrends(includePY: boolean = false) {
+  // The chart reads the same demand feed, over the same full fiscal weeks, as
+  // the acceleration table below it (V_DEMAND_ROLLUP, FY2026 weeks to 18). It
+  // used to read FORECAST_DEMAND_DAILY -- five brands, calendar weeks from 1
+  // March to the supply clock -- so its first week was one day and its last four,
+  // and it plunged where the table showed brands growing. Weeks 7-18 show the
+  // table's prior (11-14) and latest (15-18) windows with six weeks of run-in.
+  const FIRST = 7, LAST = 18;
+  const rows = await querySnowflake(`
+    SELECT FISCAL_YEAR, FISCAL_WEEK, BRAND_NAME, SUM(UNITS) AS UNITS
+    FROM BABY_MART_DEMO.ANALYTICS.V_DEMAND_ROLLUP
+    WHERE FISCAL_YEAR IN (2025, 2026) AND FISCAL_WEEK BETWEEN ${FIRST} AND ${LAST}
+    GROUP BY 1, 2, 3
+    ORDER BY 3, 1, 2
+  `);
+  const weekRows = await querySnowflake(`
+    SELECT FISCAL_WEEK, TO_CHAR(TO_DATE(MIN(DATE_KEY)::STRING, 'YYYYMMDD'), 'DD Mon') AS LABEL
+    FROM BABY_MART_DEMO.CURATED.DIM_DATE
+    WHERE FISCAL_YEAR = 2026 AND FISCAL_WEEK BETWEEN ${FIRST} AND ${LAST}
+    GROUP BY 1 ORDER BY 1
+  `);
+  const pick = (fy: number) => rows.filter((r) => Number(r.FISCAL_YEAR) === fy)
+    .map((r) => ({ brand: String(r.BRAND_NAME), week: Number(r.FISCAL_WEEK), units: safeInt(r.UNITS) }));
 
-  // Primary query: weekly demand from daily forecast, grouped by brand
-  const sql = `
-    SELECT BRAND_NAME, DATE_TRUNC('WEEK', FORECAST_DATE)::DATE AS WEEK_START,
-           SUM(COALESCE(ACTUAL_UNITS, FORECAST_UNITS)) AS UNITS
+  // Online share: only the daily channel forecast splits by channel, and only
+  // for the brands it covers, so the tile says so.
+  const shareRows = await querySnowflake(`
+    SELECT ROUND(SUM(CASE WHEN CHANNEL='Online' THEN COALESCE(ACTUAL_UNITS, FORECAST_UNITS) ELSE 0 END)::FLOAT
+      / NULLIF(SUM(COALESCE(ACTUAL_UNITS, FORECAST_UNITS)), 0) * 100, 1) AS ONLINE_PCT,
+      COUNT(DISTINCT BRAND_NAME) AS BRANDS
     FROM BABY_MART_DEMO.ANALYTICS.FORECAST_DEMAND_DAILY
-    WHERE FORECAST_DATE >= '2026-03-01' AND FORECAST_DATE <= BABY_MART_DEMO.ANALYTICS.SUPPLY_AS_OF()
-    ${channelFilter}
-    GROUP BY BRAND_NAME, WEEK_START
-    ORDER BY BRAND_NAME, WEEK_START
-  `;
-  const rows = await querySnowflake(sql);
+    WHERE FORECAST_DATE >= BABY_MART_DEMO.ANALYTICS.SUPPLY_AS_OF() - 28 AND FORECAST_DATE <= BABY_MART_DEMO.ANALYTICS.SUPPLY_AS_OF()
+  `);
 
-  // Convert to week numbers for compatibility with existing page
-  const baseDate = new Date("2026-03-01");
-  const result = rows.map((row) => {
-    const weekStart = new Date(row.WEEK_START as string);
-    const weekNum = Math.floor((weekStart.getTime() - baseDate.getTime()) / (7 * 24 * 60 * 60 * 1000)) + 1;
-    return {
-      brand: row.BRAND_NAME,
-      week: weekNum,
-      units: safeInt(row.UNITS),
-    };
-  });
-
-  // Online share KPI
-  let onlineShare = 0;
-  if (channel === "all") {
-    const shareRows = await querySnowflake(`
-      SELECT ROUND(SUM(CASE WHEN CHANNEL='Online' THEN COALESCE(ACTUAL_UNITS, FORECAST_UNITS) ELSE 0 END)::FLOAT
-        / NULLIF(SUM(COALESCE(ACTUAL_UNITS, FORECAST_UNITS)), 0) * 100, 1) AS ONLINE_PCT
-      FROM BABY_MART_DEMO.ANALYTICS.FORECAST_DEMAND_DAILY
-      WHERE FORECAST_DATE >= BABY_MART_DEMO.ANALYTICS.SUPPLY_AS_OF() - 28 AND FORECAST_DATE <= BABY_MART_DEMO.ANALYTICS.SUPPLY_AS_OF()
-    `);
-    onlineShare = safeFloat(shareRows[0]?.ONLINE_PCT);
-  }
-
-  // PY data (simulate as 80% of current)
-  let pyData: typeof result | null = null;
-  if (includePY) {
-    pyData = result.map(r => ({
-      ...r,
-      units: Math.round(r.units * (0.78 + (Math.abs(r.week * 7 + r.brand.length) % 15) / 100)),
-    }));
-  }
-
-  return { trends: result, onlineShare, pyData };
+  return {
+    trends: pick(2026),
+    // The same fiscal weeks of FY2025, from the same feed (it used to be this
+    // year's figures scaled by 78-92%).
+    pyData: includePY ? pick(2025) : null,
+    weeks: weekRows.map((r) => ({ week: Number(r.FISCAL_WEEK), label: String(r.LABEL) })),
+    windows: { prior: [11, 14], latest: [15, 18] },
+    onlineShare: safeFloat(shareRows[0]?.ONLINE_PCT),
+    onlineShareBrands: safeInt(shareRows[0]?.BRANDS),
+  };
 }
 
 // ─── /supply/demand/acceleration ──────────────────────────────────────────────

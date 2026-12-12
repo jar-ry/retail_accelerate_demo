@@ -1,0 +1,51 @@
+{
+  "emptyTables": [
+    "CAMPAIGN.AI_RUN",
+    "ANALYTICS.SUPPLY_RECOVERY_PLAN",
+    "ANALYTICS.SUPPLY_RECOVERY_STORE"
+  ],
+  "extraObjects": [
+    "CAMPAIGN.AI_RUN",
+    "SENTIMENT.RISK_TRAINING"
+  ],
+  "appExtra": [],
+  "id": "nps",
+  "persona": "nps",
+  "repo": "sfguide-customer-sentiment-health",
+  "title": "Customer Sentiment Health: NPS Root Cause",
+  "home": "/sentiment",
+  "database": "SFGUIDE_CUSTOMER_SENTIMENT",
+  "warehouse": "SFGUIDE_CUSTOMER_SENTIMENT_WH",
+  "role": "SFGUIDE_CUSTOMER_SENTIMENT_ROLE",
+  "pages": [
+    "sentiment",
+    "demo"
+  ],
+  "api": [
+    "sentiment",
+    "agent"
+  ],
+  "agents": [
+    "SENTIMENT.NPS_INVESTIGATOR_AGENT"
+  ],
+  "schemaMap": {
+    "CAMPAIGN": "ANALYTICS"
+  },
+  "excludeObjects": [
+    "ANALYTICS.RESET_RECOVERY_DEMO"
+  ],
+  "extraSql": [
+    "-- The store sentiment risk model (SNOWFLAKE.ML.CLASSIFICATION), trained on the same\n-- rows as the demo's. Takes about two minutes. Its holdout metrics and feature\n-- importance above are from the demo's training run; a retrain can differ slightly,\n-- which is why the risk bands are ranks, not fixed probabilities.\nUSE SCHEMA BABY_MART_DEMO.SENTIMENT",
+    "CREATE OR REPLACE SNOWFLAKE.ML.CLASSIFICATION BABY_MART_DEMO.SENTIMENT.STORE_SENTIMENT_RISK_MODEL(\n  INPUT_DATA => SYSTEM$REFERENCE('VIEW', 'BABY_MART_DEMO.SENTIMENT.RISK_TRAINING'),\n  TARGET_COLNAME => 'SENTIMENT_BREAK',\n  CONFIG_OBJECT => {'evaluate': TRUE, 'on_error': 'skip'}\n)"
+  ],
+  "ddlEdits": [
+    [
+      "Stockout recovery plans. The agent writes DRAFTs; a person approves one option on the Stockout recovery page.",
+      "Approved stock recovery plans, which change a store''s supply status from the week after the voice clock. Ships empty."
+    ],
+    [
+      "The stores a recovery plan covers, with their ANALYTICS.SUPPLY_POSITION row before approval, so RESET_RECOVERY_DEMO can restore it.",
+      "The stores a recovery plan covers, with their supply status before approval. Ships empty."
+    ]
+  ]
+}

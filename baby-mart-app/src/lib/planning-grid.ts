@@ -47,9 +47,6 @@ function parseProcResult(rows: Record<string, unknown>[]): Record<string, unknow
   }
 }
 
-/** SLS_UNITS is a count, so it must not be divided by the FX rate. Doing the
- *  split here rather than in SQL keeps one code path for all three metrics. */
-const CURRENCY_METRICS = new Set(["SLS_PHP", "POS_GP_AMT"]);
 
 /** Stable key for a week column. Period code plus week number, not the week
  *  ending date: the date would work today but breaks the moment two fiscal years
@@ -88,15 +85,14 @@ export async function handleGrid(
   department: string,
   klass: string,
   half: string | null,
-  scenarioId: string | null,
-  currency: string
+  scenarioId: string | null
 ) {
   const dept = escapeSql(department.toUpperCase());
   const cls = escapeSql(klass.toUpperCase());
   const halfFilter = half === "H1" || half === "H2" ? `AND w.HALF = '${half}'` : "";
   const sid = scenarioId ? escapeSql(scenarioId) : null;
 
-  const [valueRows, cellRows, annRows, settingRows, tabRows, fxRows] = await Promise.all([
+  const [valueRows, cellRows, annRows, settingRows, tabRows] = await Promise.all([
     // Stored versions only. ACT_FC is deliberately NOT read from VW_MFP_WEEKLY:
     // that view blends against the FACT forecast, which would ignore an active
     // scenario's edits. The client rebuilds the blend from ACT and the resolved
@@ -104,7 +100,7 @@ export async function handleGrid(
     querySnowflake(`
       SELECT
         w.PERIOD_CODE, w.PERIOD_NO, w.MONTH_NAME, w.HALF, w.WEEK_NO, w.WEEK_SEQ,
-        w.WEEK_ENDING_DATE, w.IS_CLOSED, w.VERSION, w.METRIC, w.VALUE_PHP,
+        w.WEEK_ENDING_DATE, w.IS_CLOSED, w.VERSION, w.METRIC, w.METRIC_VALUE,
         w.CLASS_CODE, w.PERIOD_TYPE
       FROM BABY_MART_DEMO.ANALYTICS.FACT_MFP_WEEKLY w
       WHERE w.PLAN_LEVEL = 'CLASS'
@@ -116,7 +112,7 @@ export async function handleGrid(
     `),
     sid
       ? querySnowflake(`
-          SELECT PERIOD_CODE, WEEK_NO, METRIC, VALUE_PHP, BASELINE_PHP,
+          SELECT PERIOD_CODE, WEEK_NO, METRIC, METRIC_VALUE, BASELINE_VALUE,
                  IS_PINNED, REASON_CODE, REASON_NOTE, EDITED_BY, EDITED_AT
           FROM BABY_MART_DEMO.ANALYTICS.PLANNING_SCENARIO_CELL
           WHERE SCENARIO_ID = '${sid}'
@@ -144,19 +140,11 @@ export async function handleGrid(
       WHERE UPPER(DEPARTMENT) = '${dept}'
       ORDER BY CLASS_CODE
     `),
-    // FX from VW_PLANNING_PARAM, not DIM_FISCAL_PERIOD. The FX_RATE_PHP_AUD
-    // setting already existed but every view read the calendar instead, so
-    // editing the setting changed nothing -- worse than not offering it.
-    querySnowflake(`
-      SELECT FX_RATE_PHP_AUD AS FX FROM BABY_MART_DEMO.ANALYTICS.VW_PLANNING_PARAM
-    `),
   ]);
 
   if (valueRows.length === 0) {
     return { error: `No weekly plan found for ${department} / ${klass}` };
   }
-
-  const fx = currency === "AUD" ? num(fxRows[0]?.FX) || 36.1 : 1;
 
   // Week columns, deduplicated in fiscal order.
   const weekMap = new Map<string, GridWeek>();
@@ -207,10 +195,9 @@ export async function handleGrid(
     const metric = String(r.METRIC);
     const version = String(r.VERSION);
     const k = weekKey(String(r.PERIOD_CODE), num(r.WEEK_NO));
-    const divisor = CURRENCY_METRICS.has(metric) ? fx : 1;
     values[metric] ??= {};
     values[metric][version] ??= {};
-    values[metric][version][k] = num(r.VALUE_PHP) / divisor;
+    values[metric][version][k] = num(r.METRIC_VALUE);
   }
 
   // Scenario overlay onto the FC row, plus the per-cell edit metadata that
@@ -226,10 +213,9 @@ export async function handleGrid(
   for (const r of cellRows) {
     const metric = String(r.METRIC);
     const k = weekKey(String(r.PERIOD_CODE), num(r.WEEK_NO));
-    const divisor = CURRENCY_METRICS.has(metric) ? fx : 1;
     values[metric] ??= {};
     values[metric]["FC"] ??= {};
-    values[metric]["FC"][k] = num(r.VALUE_PHP) / divisor;
+    values[metric]["FC"][k] = num(r.METRIC_VALUE);
     edited[metric] ??= {};
     edited[metric][k] = {
       pinned: r.IS_PINNED === true || r.IS_PINNED === "true",
@@ -237,7 +223,7 @@ export async function handleGrid(
       reasonNote: str(r.REASON_NOTE),
       editedBy: str(r.EDITED_BY),
       editedAt: toIsoDateTime(r.EDITED_AT),
-      baseline: num(r.BASELINE_PHP) / divisor,
+      baseline: num(r.BASELINE_VALUE),
     };
   }
 
@@ -269,8 +255,6 @@ export async function handleGrid(
     .pop() ?? null;
 
   return {
-    currency,
-    fxRate: currency === "AUD" ? fx : null,
     department: department.toUpperCase(),
     class: klass.toUpperCase(),
     classCode: str(valueRows[0].CLASS_CODE),
@@ -342,14 +326,6 @@ export async function handleGridSave(request: Request) {
     `);
   }
 
-  // Values arrive in the display currency, so convert back to PHP before
-  // storing. The fact is PHP-native and mixing the two in one column is how a
-  // stored plan silently becomes 36x too small.
-  const fxRows = await querySnowflake(`
-    SELECT FX_RATE_PHP_AUD AS FX FROM BABY_MART_DEMO.ANALYTICS.VW_PLANNING_PARAM
-  `);
-  const fx = body.currency === "AUD" ? num(fxRows[0]?.FX) || 36.1 : 1;
-
   const tuples = cells
     .filter(
       (c: Record<string, unknown>) =>
@@ -357,7 +333,7 @@ export async function handleGridSave(request: Request) {
     )
     .map((c: Record<string, unknown>) => {
       const metric = String(c.metric);
-      const raw = num(c.value) * (CURRENCY_METRICS.has(metric) ? fx : 1);
+      const raw = num(c.value);
       return `('${escapeSql(String(c.periodCode))}', ${num(c.weekNo)}, '${escapeSql(metric)}', ${raw})`;
     });
 
@@ -370,15 +346,15 @@ export async function handleGridSave(request: Request) {
   // would each report the full movement from the baseline and the trail would
   // double-count the same change.
   const priorRows = await querySnowflake(`
-    SELECT PERIOD_CODE, WEEK_NO, METRIC, VALUE_PHP, BASELINE_PHP
+    SELECT PERIOD_CODE, WEEK_NO, METRIC, METRIC_VALUE, BASELINE_VALUE
     FROM BABY_MART_DEMO.ANALYTICS.PLANNING_SCENARIO_CELL
     WHERE SCENARIO_ID = '${escapeSql(scenarioId)}' AND UPPER(CLASS) = '${cls}'
   `);
   const prior = new Map<string, { value: number; baseline: number }>();
   for (const r of priorRows) {
     prior.set(`${String(r.PERIOD_CODE)}|${num(r.WEEK_NO)}|${String(r.METRIC)}`, {
-      value: num(r.VALUE_PHP),
-      baseline: num(r.BASELINE_PHP),
+      value: num(r.METRIC_VALUE),
+      baseline: num(r.BASELINE_VALUE),
     });
   }
 
@@ -392,7 +368,7 @@ export async function handleGridSave(request: Request) {
       SELECT
         w.DEPARTMENT, w.CLASS, w.CLASS_CODE, w.FISCAL_YEAR,
         v.PERIOD_CODE, v.WEEK_NO, w.WEEK_SEQ, v.METRIC, v.NEW_VALUE,
-        w.VALUE_PHP AS BASELINE_PHP
+        w.METRIC_VALUE AS BASELINE_VALUE
       FROM (
         SELECT COLUMN1::VARCHAR AS PERIOD_CODE, COLUMN2::INT AS WEEK_NO,
                COLUMN3::VARCHAR AS METRIC, COLUMN4::FLOAT AS NEW_VALUE
@@ -413,7 +389,7 @@ export async function handleGridSave(request: Request) {
     AND t.WEEK_NO     = s.WEEK_NO
     AND t.METRIC      = s.METRIC
     WHEN MATCHED THEN UPDATE SET
-      t.VALUE_PHP   = s.NEW_VALUE,
+      t.METRIC_VALUE   = s.NEW_VALUE,
       t.IS_PINNED   = TRUE,
       t.REASON_CODE = ${reasonCode ? `'${escapeSql(reasonCode)}'` : "t.REASON_CODE"},
       t.REASON_NOTE = ${reasonNote ? `'${escapeSql(reasonNote)}'` : "t.REASON_NOTE"},
@@ -421,11 +397,11 @@ export async function handleGridSave(request: Request) {
       t.EDITED_AT   = CURRENT_TIMESTAMP()
     WHEN NOT MATCHED THEN INSERT
       (SCENARIO_ID, DEPARTMENT, CLASS, CLASS_CODE, FISCAL_YEAR, PERIOD_CODE,
-       WEEK_NO, WEEK_SEQ, METRIC, VALUE_PHP, BASELINE_PHP, IS_PINNED,
+       WEEK_NO, WEEK_SEQ, METRIC, METRIC_VALUE, BASELINE_VALUE, IS_PINNED,
        REASON_CODE, REASON_NOTE, EDITED_BY, EDITED_AT)
     VALUES
       ('${escapeSql(scenarioId)}', s.DEPARTMENT, s.CLASS, s.CLASS_CODE, s.FISCAL_YEAR,
-       s.PERIOD_CODE, s.WEEK_NO, s.WEEK_SEQ, s.METRIC, s.NEW_VALUE, s.BASELINE_PHP, TRUE,
+       s.PERIOD_CODE, s.WEEK_NO, s.WEEK_SEQ, s.METRIC, s.NEW_VALUE, s.BASELINE_VALUE, TRUE,
        ${reasonCode ? `'${escapeSql(reasonCode)}'` : "NULL"},
        ${reasonNote ? `'${escapeSql(reasonNote)}'` : "NULL"},
        '${escapeSql(editedBy)}', CURRENT_TIMESTAMP())
@@ -448,7 +424,7 @@ export async function handleGridSave(request: Request) {
       )
       .map((c: Record<string, unknown>) => {
         const metric = String(c.metric);
-        const newPhp = num(c.value) * (CURRENCY_METRICS.has(metric) ? fx : 1);
+        const newValue = num(c.value);
         const p = prior.get(`${String(c.periodCode)}|${num(c.weekNo)}|${metric}`);
         return {
           period_code: String(c.periodCode),
@@ -457,7 +433,7 @@ export async function handleGridSave(request: Request) {
           // No prior cell means this is the first edit to it, so the value it is
           // moving away from is the forecast rather than an earlier edit.
           old: p ? p.value : null,
-          new: newPhp,
+          new: newValue,
           baseline: p ? p.baseline : null,
           reason_code: reasonCode,
           reason_note: reasonNote,
@@ -486,24 +462,22 @@ export async function handleGridSave(request: Request) {
  *  come out", never "what is best". */
 export async function handleOptions(
   klass: string,
-  half: string | null,
-  currency: string
+  half: string | null
 ) {
   const cls = escapeSql(klass.toUpperCase());
   const h = half === "H1" || half === "H2" ? half : "H2";
-  const fx = currency === "AUD" ? "FX_RATE_PHP_AUD" : "1";
 
   const rows = await querySnowflake(`
     SELECT
       p.OPTION_ID, p.OPTION_CODE, p.OPTION_DESC, p.OPTION_STATUS,
       p.SUPPLIER_NAME, p.COUNTRY_OF_ORIGIN, p.CLASS, p.DEPARTMENT,
-      p.SLS_PHP    / ${fx} AS SLS,
+      p.SLS_AUD AS SLS,
       p.SLS_UNITS,
-      p.POS_GP_AMT / ${fx} AS GP,
-      p.STOCK_PHP  / ${fx} AS STOCK,
-      p.ASP_PHP    / ${fx} AS ASP,
+      p.POS_GP_AMT AS GP,
+      p.STOCK_AUD AS STOCK,
+      p.ASP_AUD AS ASP,
       p.GP_PCT, p.RATE_OF_SALE,
-      p.GP_PER_OPTION_WEEK / ${fx} AS GP_PER_WEEK,
+      p.GP_PER_OPTION_WEEK AS GP_PER_WEEK,
       p.SELL_THROUGH_PCT, p.STOCK_TURN, p.COVER_WEEKS,
       p.PRODUCTIVITY_RANK, p.PRODUCTIVITY_DECILE, p.CLASS_OPTION_COUNT,
       p.SHARE_OF_CLASS_GP_PCT, p.SHARE_OF_CLASS_SLS_PCT
@@ -514,7 +488,6 @@ export async function handleOptions(
   `);
 
   return {
-    currency,
     class: klass.toUpperCase(),
     half: h,
     options: rows.map((r) => ({
@@ -548,8 +521,7 @@ export async function handleOptions(
 
 /** Every scenario with its impact, plus the option actions and AI decision.
  *  This is the Step 3 comparison table's data source. */
-export async function handleScenarioList(currency: string) {
-  const fx = currency === "AUD" ? "f.FX_RATE_PHP_AUD" : "1";
+export async function handleScenarioList() {
 
   const [scenarioRows, optionRows, decisionRows] = await Promise.all([
     querySnowflake(`
@@ -557,25 +529,25 @@ export async function handleScenarioList(currency: string) {
         i.SCENARIO_ID, i.SCENARIO_NAME, i.SCENARIO_TYPE, i.PARENT_SCENARIO_ID,
         i.SIBLING_LABEL, i.PROMPT_TEXT, i.DEPARTMENT, i.CLASS, i.HALF, i.STATUS,
         i.NARRATIVE, i.ASSUMPTIONS, i.CREATED_BY, i.CREATED_AT,
-        i.BASE_SLS  / ${fx} AS BASE_SLS,
-        i.SCEN_SLS  / ${fx} AS SCEN_SLS,
-        i.SLS_DELTA_PHP / ${fx} AS SLS_DELTA,
+        i.BASE_SLS AS BASE_SLS,
+        i.SCEN_SLS AS SCEN_SLS,
+        i.SLS_DELTA_AUD AS SLS_DELTA,
         i.SLS_DELTA_PCT,
         i.BASE_UNITS, i.SCEN_UNITS, i.UNITS_DELTA,
-        i.BASE_GP   / ${fx} AS BASE_GP,
-        i.SCEN_GP   / ${fx} AS SCEN_GP,
-        i.GP_DELTA_PHP  / ${fx} AS GP_DELTA,
+        i.BASE_GP AS BASE_GP,
+        i.SCEN_GP AS SCEN_GP,
+        i.GP_DELTA_AUD AS GP_DELTA,
         i.GP_DELTA_PCT,
-        i.BASE_ASP  / ${fx} AS BASE_ASP,
-        i.SCEN_ASP  / ${fx} AS SCEN_ASP,
+        i.BASE_ASP AS BASE_ASP,
+        i.SCEN_ASP AS SCEN_ASP,
         i.BASE_GP_PCT, i.SCEN_GP_PCT, i.GP_PCT_DELTA_PP,
-        i.STOCK_DELTA_PHP / ${fx} AS STOCK_DELTA,
+        i.STOCK_DELTA_AUD AS STOCK_DELTA,
         i.OPTIONS_DROPPED, i.OPTIONS_ADDED, i.OPTIONS_REPRICED, i.EDITED_CELLS,
         -- Hand edits made AFTER the scenario was generated. The narrative is a
         -- stored string written at generation time, so once a planner overrides a
         -- cell in the grid the prose still quotes the original figures while the
         -- impact tiles show the new ones -- the card contradicted itself by
-        -- PHP 1.9M. The UI uses this to mark the narrative as superseded rather
+        -- A$1.9M. The UI uses this to mark the narrative as superseded rather
         -- than silently print a stale number.
         (SELECT COUNT(*)
            FROM BABY_MART_DEMO.ANALYTICS.PLANNING_SCENARIO_CELL pc
@@ -589,16 +561,16 @@ export async function handleScenarioList(currency: string) {
       SELECT
         o.SCENARIO_ID, o.OPTION_ID, o.OPTION_LABEL, o.CLASS, o.ACTION,
         o.TRANSFER_PCT,
-        o.SLS_DELTA_PHP   / ${fx} AS SLS_DELTA,
+        o.SLS_DELTA_AUD AS SLS_DELTA,
         o.UNITS_DELTA,
-        o.GP_DELTA_PHP    / ${fx} AS GP_DELTA,
-        o.STOCK_DELTA_PHP / ${fx} AS STOCK_DELTA,
+        o.GP_DELTA_AUD AS GP_DELTA,
+        o.STOCK_DELTA_AUD AS STOCK_DELTA,
         o.PRODUCTIVITY_RANK,
-        o.GP_PER_OPTION_WEEK / ${fx} AS GP_PER_WEEK,
+        o.GP_PER_OPTION_WEEK AS GP_PER_WEEK,
         o.COVER_WEEKS
       FROM BABY_MART_DEMO.ANALYTICS.PLANNING_SCENARIO_OPTION o
       CROSS JOIN BABY_MART_DEMO.ANALYTICS.VW_PLANNING_PARAM f
-      ORDER BY ABS(NVL(o.GP_DELTA_PHP, 0)) DESC
+      ORDER BY ABS(NVL(o.GP_DELTA_AUD, 0)) DESC
     `),
     querySnowflake(`
       SELECT DECISION_ID, SCENARIO_ID, AI_RECOMMENDATION, AI_RATIONALE,
@@ -648,7 +620,6 @@ export async function handleScenarioList(currency: string) {
   }
 
   return {
-    currency,
     scenarios: scenarioRows.map((r) => ({
       scenarioId: String(r.SCENARIO_ID),
       name: String(r.SCENARIO_NAME),
@@ -751,13 +722,13 @@ export async function handleScenarioPrompt(request: Request) {
   }
 
   if (intent === "GOAL_SEEK") {
-    const target = num(parsed.target_gp_php);
+    const target = num(parsed.target_gp_aud);
     if (!target) {
       return {
         ok: false,
         parsed,
         error:
-          "Say how much gross profit to find, for example \"find another 500k of GP in H2\".",
+          "Say how much gross profit to find, for example \"find another 15k of GP in H2\".",
       };
     }
     const res = parseProcResult(
@@ -1101,8 +1072,7 @@ export async function handleSettings() {
  *  Monthly points rather than weekly: 48 weekly points per line makes a
  *  multi-line chart unreadable, and the question this page answers -- "how has
  *  our view moved between planning meetings" -- is a monthly question. */
-export async function handleHistory(department: string | null, currency: string) {
-  const fx = currency === "AUD" ? "f.FX_RATE_PHP_AUD" : "1";
+export async function handleHistory(department: string | null) {
   const deptFilter = department
     ? `AND UPPER(DEPARTMENT) = '${escapeSql(department.toUpperCase())}'`
     : "AND DEPARTMENT IS NULL";
@@ -1121,9 +1091,9 @@ export async function handleHistory(department: string | null, currency: string)
     querySnowflake(`
       SELECT
         pv.VERSION_ID, pv.PERIOD_CODE, pv.METRIC,
-        SUM(pv.VALUE_PHP)       / ${fx} AS VALUE_,
-        SUM(pv.ML_BASELINE_PHP) / ${fx} AS ML_,
-        SUM(pv.PLANNER_DELTA_PHP) / ${fx} AS DELTA_
+        SUM(pv.METRIC_VALUE) AS VALUE_,
+        SUM(pv.ML_BASELINE) AS ML_,
+        SUM(pv.PLANNER_DELTA) AS DELTA_
       FROM BABY_MART_DEMO.ANALYTICS.PLANNING_FORECAST_VALUE pv
       CROSS JOIN BABY_MART_DEMO.ANALYTICS.VW_PLANNING_PARAM f
       WHERE pv.PLAN_LEVEL = '${level}' ${deptFilter}
@@ -1134,7 +1104,7 @@ export async function handleHistory(department: string | null, currency: string)
     querySnowflake(`
       SELECT
         w.PERIOD_CODE, w.PERIOD_NO, w.MONTH_NAME, w.HALF, w.VERSION, w.METRIC,
-        SUM(w.VALUE_PHP) / ${fx} AS VALUE_,
+        SUM(w.METRIC_VALUE) AS VALUE_,
         -- Weeks contributing to this bucket. ACT only exists for weeks that have
         -- closed, so a month mid-trade carries fewer weeks than the plan does and
         -- its total is not comparable with a full-month budget or forecast point.
@@ -1154,16 +1124,16 @@ export async function handleHistory(department: string | null, currency: string)
         v.VERSION_ID, c.CLASS, c.REASON_CODE, r.LABEL AS REASON_LABEL,
         MAX(c.REASON_NOTE) AS REASON_NOTE,
         MAX(c.EDITED_BY)   AS EDITED_BY,
-        SUM(c.VALUE_PHP - c.BASELINE_PHP) / ${fx} AS DELTA_
+        SUM(c.METRIC_VALUE - c.BASELINE_VALUE) AS DELTA_
       FROM BABY_MART_DEMO.ANALYTICS.PLANNING_FORECAST_VERSION v
       JOIN BABY_MART_DEMO.ANALYTICS.PLANNING_SCENARIO_CELL c
         ON c.SCENARIO_ID = v.SOURCE_SCENARIO_ID
       LEFT JOIN BABY_MART_DEMO.ANALYTICS.PLANNING_REASON_CODE r
         ON r.REASON_CODE = c.REASON_CODE
       CROSS JOIN BABY_MART_DEMO.ANALYTICS.VW_PLANNING_PARAM f
-      WHERE c.METRIC = 'SLS_PHP'
+      WHERE c.METRIC = 'SLS_AUD'
       GROUP BY v.VERSION_ID, c.CLASS, c.REASON_CODE, r.LABEL
-      ORDER BY ABS(SUM(c.VALUE_PHP - c.BASELINE_PHP)) DESC
+      ORDER BY ABS(SUM(c.METRIC_VALUE - c.BASELINE_VALUE)) DESC
     `),
   ]);
 
@@ -1236,7 +1206,6 @@ export async function handleHistory(department: string | null, currency: string)
   periods.sort((a, b) => a.periodNo - b.periodNo);
 
   return {
-    currency,
     department: department ? department.toUpperCase() : null,
     periods,
     live,
@@ -1276,10 +1245,8 @@ export async function handleHistory(department: string | null, currency: string)
  *  meeting actually asks are "what did this version change", "who has been
  *  touching this class", and "which of these were hand edits versus generated". */
 export async function handleAudit(
-  searchParams: URLSearchParams,
-  currency: string
+  searchParams: URLSearchParams
 ) {
-  const fx = currency === "AUD" ? "f.FX_RATE_PHP_AUD" : "1";
   const filters: string[] = [];
   const versionId = searchParams.get("version");
   const klass = searchParams.get("class");
@@ -1293,9 +1260,9 @@ export async function handleAudit(
     SELECT
       a.EVENT_TYPE, a.EVENT_AT, a.ACTOR, a.SCENARIO_ID, a.VERSION_ID,
       a.SCENARIO_NAME, a.DEPARTMENT, a.CLASS, a.PERIOD_CODE, a.WEEK_NO, a.METRIC,
-      a.OLD_VALUE_PHP / ${fx} AS OLD_VALUE,
-      a.NEW_VALUE_PHP / ${fx} AS NEW_VALUE,
-      a.DELTA_PHP     / ${fx} AS DELTA,
+      a.OLD_VALUE AS OLD_VALUE,
+      a.NEW_VALUE AS NEW_VALUE,
+      a.DELTA_VALUE AS DELTA,
       a.CHANGE_SOURCE, a.REASON_CODE, a.REASON_LABEL, a.REASON_NOTE, a.EVENT_DETAIL
     FROM BABY_MART_DEMO.ANALYTICS.VW_PLAN_AUDIT a
     CROSS JOIN BABY_MART_DEMO.ANALYTICS.VW_PLANNING_PARAM f
@@ -1315,7 +1282,6 @@ export async function handleAudit(
   `);
 
   return {
-    currency,
     currentPlan:
       current.length > 0
         ? {
@@ -1359,7 +1325,7 @@ export async function handleAudit(
 // much". This walks one version against the one before it at week grain.
 //
 // PREVIOUS VERSION, NOT THE ML BASELINE. Every version snapshot carries its own
-// ML_BASELINE_PHP, so diffing against that would report each version's movement
+// ML_BASELINE, so diffing against that would report each version's movement
 // from the untouched model -- meaning two successive approvals both restate the
 // same earlier change and the incremental effect of the second is invisible.
 // Diffing against version N-1 gives the movement that approval alone introduced.
@@ -1368,15 +1334,11 @@ export async function handleAudit(
 export async function handleVersionGrid(
   versionId: string | null,
   metric: string,
-  half: string,
-  currency: string
+  half: string
 ) {
-  const fx = currency === "AUD" ? "f.FX_RATE_PHP_AUD" : "1";
-  const m = ["SLS_PHP", "POS_GP_AMT", "SLS_UNITS"].includes(metric.toUpperCase())
+  const m = ["SLS_AUD", "POS_GP_AMT", "SLS_UNITS"].includes(metric.toUpperCase())
     ? metric.toUpperCase()
-    : "SLS_PHP";
-  // Units are a count, so they are never converted; only money follows currency.
-  const scale = m === "SLS_UNITS" ? "1" : fx;
+    : "SLS_AUD";
   const h = half.toUpperCase() === "H1" ? "H1" : "H2";
 
   const versionRows = await querySnowflake(`
@@ -1385,7 +1347,7 @@ export async function handleVersionGrid(
     ORDER BY VERSION_NO
   `);
   if (versionRows.length === 0) {
-    return { currency, metric: m, half, versions: [], weeks: [], months: [], rows: [] };
+    return { metric: m, half, versions: [], weeks: [], months: [], rows: [] };
   }
 
   const idx = versionId
@@ -1403,8 +1365,8 @@ export async function handleVersionGrid(
   const cells = await querySnowflake(`
     WITH cur AS (
       SELECT DEPARTMENT, CLASS, PERIOD_CODE, WEEK_NO, WEEK_SEQ,
-             SUM(VALUE_PHP)       AS VAL,
-             SUM(ML_BASELINE_PHP) AS BASE
+             SUM(METRIC_VALUE)       AS VAL,
+             SUM(ML_BASELINE) AS BASE
       FROM BABY_MART_DEMO.ANALYTICS.PLANNING_FORECAST_VALUE
       WHERE VERSION_ID = '${escapeSql(curId)}'
         AND PLAN_LEVEL = 'CLASS' AND METRIC = '${m}'
@@ -1412,7 +1374,7 @@ export async function handleVersionGrid(
       GROUP BY DEPARTMENT, CLASS, PERIOD_CODE, WEEK_NO, WEEK_SEQ
     ),
     prv AS (
-      SELECT DEPARTMENT, CLASS, PERIOD_CODE, WEEK_NO, SUM(VALUE_PHP) AS VAL
+      SELECT DEPARTMENT, CLASS, PERIOD_CODE, WEEK_NO, SUM(METRIC_VALUE) AS VAL
       FROM BABY_MART_DEMO.ANALYTICS.PLANNING_FORECAST_VALUE
       WHERE VERSION_ID = ${prevId ? `'${escapeSql(prevId)}'` : "'~none~'"}
         AND PLAN_LEVEL = 'CLASS' AND METRIC = '${m}'
@@ -1422,9 +1384,9 @@ export async function handleVersionGrid(
     SELECT
       c.DEPARTMENT, c.CLASS, c.PERIOD_CODE, c.WEEK_NO, c.WEEK_SEQ,
       d.MONTH_NAME, d.PERIOD_NO, d.WEEK_ENDING_DATE,
-      c.VAL / ${scale}                                  AS CUR_VAL,
-      COALESCE(p.VAL, c.BASE) / ${scale}                AS PRV_VAL,
-      (c.VAL - COALESCE(p.VAL, c.BASE)) / ${scale}      AS MOVEMENT
+      c.VAL                                  AS CUR_VAL,
+      COALESCE(p.VAL, c.BASE)                AS PRV_VAL,
+      (c.VAL - COALESCE(p.VAL, c.BASE))      AS MOVEMENT
     FROM cur c
     LEFT JOIN prv p
            ON p.DEPARTMENT = c.DEPARTMENT AND p.CLASS = c.CLASS
@@ -1496,7 +1458,7 @@ export async function handleVersionGrid(
     row.prv[wk] = num(r.PRV_VAL) ?? 0;
     row.mov[wk] = mv;
     row.movementTotal += mv;
-    // Sub-peso residue is rounding, not a planner decision.
+    // Sub-dollar residue is rounding, not a planner decision.
     if (Math.abs(mv) >= 1) row.changedWeeks += 1;
   }
 
@@ -1506,7 +1468,6 @@ export async function handleVersionGrid(
   );
 
   return {
-    currency,
     metric: m,
     half: h,
     version: {

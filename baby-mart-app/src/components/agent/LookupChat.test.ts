@@ -16,7 +16,7 @@ describe("lookup result columns", () => {
 
   it("prints amounts in the agent's own currency", () => {
     expect(fmtCell(24_300_000, "money", "AUD")).toBe("AUD 24.3M");
-    expect(fmtCell(219_938_238, "money", "PHP")).toBe("PHP 219.9M");
+    expect(fmtCell(219_938_238, "money", "USD")).toBe("USD 219.9M");
   });
 
   it("humanises aliases", () => {

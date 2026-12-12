@@ -5,8 +5,8 @@
 // bundle.
 
 /** The plan half. Baby Mart's fiscal year runs July to June, so FY27 H1 is
- *  July to December 2026. The Global Planning tab labels its own plan "F27 H1"
- *  for Jan-Jun 2027 -- a different six months -- which is why every label here
+ *  July to December 2026. A plan labelled "F27 H1" elsewhere can mean Jan-Jun
+ *  2027 -- a different six months -- which is why every label here
  *  carries the calendar months as well. Never render a bare "FY27". */
 export const PLAN_FY = 2027;
 export const PLAN_HALF = "H1";
@@ -50,7 +50,7 @@ export const BUILD_STAGES = [
     label: "MFP",
     href: "/hop/mfp",
     status: "BUILT",
-    blurb: "Merchandise financial plan: RBU and department, top-down against bottom-up.",
+    blurb: "Merchandise financial plan: division and department, top-down against bottom-up.",
   },
   {
     key: "WSSI",

@@ -7,8 +7,8 @@ import {
   MessageSquarePlus, Save, RotateCcw, Loader2, Tag, CalendarClock, Info,
 } from "lucide-react";
 import {
-  Breadcrumb, PageHeader, Card, CurrencyToggle, Loading, ErrorState,
-  StrategyPill, type Currency,
+  Breadcrumb, PageHeader, Card, Loading, ErrorState,
+  StrategyPill,
 } from "../../../_components/ui";
 import { SettingTip, ColumnLegend, GRID_COLUMNS } from "../../../_components/settingTip";
 import { toPathSegment, fromPathSegment } from "@/lib/class-slug";
@@ -88,7 +88,6 @@ type Annotation = {
 };
 
 type GridResponse = {
-  currency: Currency;
   department: string;
   class: string;
   classCode: string | null;
@@ -111,10 +110,10 @@ type GridResponse = {
 
 // ─── Row and block definitions ────────────────────────────────────────────────
 
-/** The three metric blocks. `SLS_PHP` and `POS_GP_AMT` are stored and additive;
+/** The three metric blocks. `SLS_AUD` and `POS_GP_AMT` are stored and additive;
  *  `MARGIN_PCT` is entirely derived and therefore not editable. */
 const BLOCKS = [
-  { id: "SLS_PHP", label: "Sales (000's)", kind: "amount" as const },
+  { id: "SLS_AUD", label: "Sales (000's)", kind: "amount" as const },
   { id: "POS_GP_AMT", label: "Margin (000's)", kind: "amount" as const },
   { id: "MARGIN_PCT", label: "Margin %", kind: "percent" as const },
 ];
@@ -162,7 +161,7 @@ type Col =
  *  number feeds the calculations. */
 type Draft = Record<string, Record<string, string>>;
 
-/** Parsed value of a draft cell, in PHP (the grid is entered in thousands).
+/** Parsed value of a draft cell, in dollars (the grid is entered in thousands).
  *  `undefined` means "no usable override" -- either untouched, cleared, or
  *  mid-typing garbage like "5." -- in which case the stored value is used and the
  *  grid keeps totalling correctly while the user types. */
@@ -174,8 +173,8 @@ function draftValue(raw: string | undefined): number | undefined {
 
 // ─── Formatting ───────────────────────────────────────────────────────────────
 
-/** Thousands, matching the workbook's "(000's)" headings. A PHP plan runs to
- *  hundreds of millions, so full pesos would be pure noise on a 30-column grid. */
+/** Thousands, matching the workbook's "(000's)" headings. A plan runs to
+ *  hundreds of millions, so full dollars would be pure noise on a 30-column grid. */
 function fmtK(v: number | null): string {
   if (v === null || !isFinite(v)) return "–";
   return (v / 1000).toLocaleString(undefined, {
@@ -207,7 +206,6 @@ export default function WeeklyGridPage() {
   const dept = fromPathSegment(params.dept);
   const klass = fromPathSegment(params.class);
 
-  const [currency, setCurrency] = useState<Currency>("PHP");
   const [half, setHalf] = useState<string>(search.get("half") ?? "H2");
   const [scenarioId, setScenarioId] = useState<string | null>(search.get("scenario"));
 
@@ -231,7 +229,7 @@ export default function WeeklyGridPage() {
   const load = useCallback(() => {
     setLoading(true);
     setError(null);
-    const qs = new URLSearchParams({ currency, half });
+    const qs = new URLSearchParams({ half });
     if (scenarioId) qs.set("scenario", scenarioId);
     fetch(`/api/planning/grid/${toPathSegment(dept)}/${toPathSegment(klass)}?${qs}`)
       .then((r) => r.json())
@@ -245,7 +243,7 @@ export default function WeeklyGridPage() {
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : "Request failed"))
       .finally(() => setLoading(false));
-  }, [dept, klass, currency, half, scenarioId]);
+  }, [dept, klass, half, scenarioId]);
 
   useEffect(() => {
     load();
@@ -339,7 +337,7 @@ export default function WeeklyGridPage() {
       const keys = keysFor(col);
       if (blockId === "MARGIN_PCT") {
         const gp = agg("POS_GP_AMT", version, keys);
-        const sls = agg("SLS_PHP", version, keys);
+        const sls = agg("SLS_AUD", version, keys);
         if (gp === null || sls === null || sls === 0) return null;
         return (gp / sls) * 100;
       }
@@ -452,7 +450,6 @@ export default function WeeklyGridPage() {
           department: dept,
           class: klass,
           half,
-          currency,
           scenarioId,
           cells,
           editedBy: data.planner ?? "Planner",
@@ -555,8 +552,6 @@ export default function WeeklyGridPage() {
                 </button>
               ))}
             </div>
-            <CurrencyToggle currency={currency} onChange={setCurrency}
-              fxTip={<SettingTip settingKeys={["FX_RATE_PHP_AUD"]} align="right" />} />
           </div>
         }
       />

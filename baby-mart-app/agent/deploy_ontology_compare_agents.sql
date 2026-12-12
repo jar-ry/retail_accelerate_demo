@@ -24,7 +24,7 @@ USE ROLE ACCOUNTADMIN;
 USE SCHEMA BABY_MART_DEMO.AI;
 
 CREATE OR REPLACE AGENT BABY_MART_DEMO.AI.CM_COMPARE_SV_AGENT
-  COMMENT = 'Ontology compare page: Baby Mart Category Manager questions answered from the semantic view alone'
+  COMMENT = 'Agent Context compare page: Baby Mart Category Manager questions answered from the semantic view alone'
   PROFILE = '{"display_name": "Semantic view", "color": "#64748B"}'
   FROM SPECIFICATION $$
 models:
@@ -65,7 +65,7 @@ tool_resources:
 $$;
 
 CREATE OR REPLACE AGENT BABY_MART_DEMO.AI.CM_COMPARE_ONTOLOGY_AGENT
-  COMMENT = 'Ontology compare page: the semantic view plus the Business Ontology'
+  COMMENT = 'Agent Context compare page: the semantic view plus the Business Ontology'
   PROFILE = '{"display_name": "Semantic view + ontology", "color": "#1D4ED8"}'
   FROM SPECIFICATION $$
 models:
@@ -132,7 +132,7 @@ tool_resources:
 $$;
 
 CREATE OR REPLACE AGENT BABY_MART_DEMO.AI.CM_COMPARE_SENSE_AGENT
-  COMMENT = 'Ontology compare page: the semantic view plus the Business Ontology plus Cortex Sense'
+  COMMENT = 'Agent Context compare page: the semantic view plus the Business Ontology plus Cortex Sense'
   PROFILE = '{"display_name": "Semantic view + ontology + Cortex Sense", "color": "#7C3AED"}'
   FROM SPECIFICATION $$
 models:

@@ -1,0 +1,71 @@
+{
+  "id": "context",
+  "persona": "context",
+  "repo": "sfguide-category-agent-context",
+  "title": "Category Manager Agent (Agent Context)",
+  "home": "/agent-context",
+  "allowPrints": [
+    "Category Manager"
+  ],
+  "database": "SFGUIDE_CATEGORY_AGENT_CONTEXT",
+  "warehouse": "SFGUIDE_CATEGORY_AGENT_CONTEXT_WH",
+  "role": "SFGUIDE_CATEGORY_AGENT_CONTEXT_ROLE",
+  "schemas": [
+    "CURATED",
+    "ANALYTICS",
+    "AI",
+    "CAMPAIGN"
+  ],
+  "pages": [
+    "agent-context",
+    "demo"
+  ],
+  "appExtra": [],
+  "api": [
+    "agent-context",
+    "agent"
+  ],
+  "agents": [
+    "AI.CM_COMPARE_SV_AGENT",
+    "AI.CM_COMPARE_ONTOLOGY_AGENT",
+    "AI.CM_COMPARE_SENSE_AGENT"
+  ],
+  "extraObjects": [
+    "CAMPAIGN.AI_RUN",
+    "AI.BUILD_AGENT_CONTEXT",
+    "AI.DROP_AGENT_CONTEXT"
+  ],
+  "emptyTables": [
+    "CAMPAIGN.AI_RUN"
+  ],
+  "excludeObjects": [
+    "AI.ONTOLOGY_SNAPSHOT",
+    "AI.CORTEX_SENSE_CONTEXT"
+  ],
+  "schemaMap": {
+    "CAMPAIGN": "ANALYTICS"
+  },
+  "accountSql": [
+    "-- Business Ontology and Cortex Sense are previews. If either is not enabled on",
+    "-- your account, its line below fails here, before anything else is created:",
+    "-- ask your Snowflake account team to enable it, then run this script again.",
+    "GRANT CREATE ONTOLOGY DOMAIN ON ACCOUNT TO ROLE {role};",
+    "GRANT DATABASE ROLE SNOWFLAKE.CORTEX_SENSE_USER TO ROLE {role};"
+  ],
+  "extraSql": [
+    "-- The Business Ontology domain \"Baby Mart Category Manager\" (29 nodes, 30\n-- relationships, 33 representations bound to the semantic views above) and the\n-- Cortex Sense context BABY_MART_CATEGORY_MANAGER over the views, the ontology\n-- and query history. Takes about five minutes and returns what it built. The\n-- context then builds in the background: until it is ready, the third agent on\n-- the compare page answers without Cortex Sense documents (the explorer's Cortex\n-- Sense tab shows when they arrive). Safe to run again: what exists is kept.\nCALL BABY_MART_DEMO.AI.BUILD_AGENT_CONTEXT()"
+  ],
+  "cleanupSql": [
+    "-- The ontology domain and the Cortex Sense context live outside the database.\nCALL BABY_MART_DEMO.AI.DROP_AGENT_CONTEXT()"
+  ],
+  "ddlEdits": [
+    [
+      "(run scripts/build_category_ontology.py --snapshot-only)",
+      "(run CALL AI.BUILD_AGENT_CONTEXT())"
+    ],
+    [
+      "(re-run sql/54)",
+      "(run CALL AI.BUILD_AGENT_CONTEXT())"
+    ]
+  ]
+}

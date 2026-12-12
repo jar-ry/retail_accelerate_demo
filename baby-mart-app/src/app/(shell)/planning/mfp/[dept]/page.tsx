@@ -6,19 +6,16 @@ import { useParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { Bot, ChevronRight, Lightbulb } from "lucide-react";
 import {
-  Breadcrumb, PageHeader, KpiCard, Card, CurrencyToggle, StrategyPill,
+  Breadcrumb, PageHeader, KpiCard, Card, StrategyPill,
   Loading, ErrorState, Th, Td,
   fmtMoney, fmtMoneyExact, fmtPct, fmtPctSigned, fmtPp, fmtNum, varianceClass,
-  type Currency,
 } from "../../_components/ui";
-import { SettingTip } from "../../_components/settingTip";
 import { toPathSegment, fromPathSegment } from "@/lib/class-slug";
 import { usePlanningData, type MfpRow, type TrendPoint } from "../../_components/usePlanning";
 
 const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
 
 type Response = {
-  currency: Currency;
   department: string;
   total: MfpRow;
   rows: MfpRow[];
@@ -28,10 +25,8 @@ type Response = {
 export default function MfpDepartmentPage() {
   const params = useParams();
   const department = fromPathSegment(params.dept as string);
-  const [currency, setCurrency] = useState<Currency>("PHP");
   const { data, error, loading } = usePlanningData<Response>(
-    `mfp/${toPathSegment(department)}`,
-    currency
+    `mfp/${toPathSegment(department)}`
   );
 
   if (loading) return <Loading what={department} />;
@@ -68,17 +63,15 @@ export default function MfpDepartmentPage() {
             >
               <Lightbulb className="w-3.5 h-3.5" /> AI insights
             </Link>
-            <CurrencyToggle currency={currency} onChange={setCurrency}
-              fxTip={<SettingTip settingKeys={["FX_RATE_PHP_AUD"]} align="right" />} />
           </>
         }
       />
 
       <div className="grid grid-cols-6 gap-3 mb-6">
-        <KpiCard label="Forecast Sales" value={fmtMoney(t.salesFc, currency)}
-          sub={`Budget ${fmtMoney(t.salesBud, currency)}`} />
+        <KpiCard label="Forecast Sales" value={fmtMoney(t.salesFc)}
+          sub={`Budget ${fmtMoney(t.salesBud)}`} />
         <KpiCard label="Var to Budget" value={fmtPctSigned(t.varToBudPct)}
-          sub={fmtMoney(t.varToBud, currency)} subClass={varianceClass(t.varToBudPct)} />
+          sub={fmtMoney(t.varToBud)} subClass={varianceClass(t.varToBudPct)} />
         {/* Spelling the strategy code out matters: a "D" department is meant to
             decline, so its negative LFL is on-strategy and should be judged
             against budget. Leaving that as a hover tooltip hid the point. */}
@@ -93,7 +86,7 @@ export default function MfpDepartmentPage() {
           subClass={varianceClass(t.lflGrowthPct)} />
         <KpiCard label="POS Margin" value={fmtPct(t.gpPctFc)}
           sub={`${fmtPp(t.gpGapPp)} vs budget`} subClass={varianceClass(t.gpGapPp)} />
-        <KpiCard label="Mix of RBU" value={fmtPct(t.mixPct)}
+        <KpiCard label="Mix of division" value={fmtPct(t.mixPct)}
           sub={`${fmtNum(t.unitsFc)} units`} />
         <KpiCard label="Options" value={fmtNum(t.optTotal)}
           sub={`${fmtPct(t.optNewPct)} new`} />
@@ -117,7 +110,7 @@ export default function MfpDepartmentPage() {
               height: 260, margin: { l: 55, r: 15, t: 10, b: 40 },
               font: { family: "Inter, system-ui, sans-serif", size: 11 },
               showlegend: true, legend: { orientation: "h", y: -0.2 },
-              yaxis: { title: { text: currency }, gridcolor: "#f1f5f9" },
+              yaxis: { title: { text: "AUD" }, gridcolor: "#f1f5f9" },
               xaxis: { gridcolor: "#f8fafc" },
               plot_bgcolor: "white", paper_bgcolor: "white",
             }}
@@ -195,13 +188,13 @@ export default function MfpDepartmentPage() {
                     </Link>
                   </Td>
                   <Td align="center"><StrategyPill strategy={r.lflStrategy} /></Td>
-                  <Td align="right" mono>{fmtMoney(r.salesBud, currency)}</Td>
-                  <Td align="right" mono className="font-semibold">{fmtMoney(r.salesFc, currency)}</Td>
+                  <Td align="right" mono>{fmtMoney(r.salesBud)}</Td>
+                  <Td align="right" mono className="font-semibold">{fmtMoney(r.salesFc)}</Td>
                   <Td align="right" mono className={varianceClass(r.varToBudPct)}>{fmtPctSigned(r.varToBudPct)}</Td>
                   <Td align="right" mono className={varianceClass(r.lflGrowthPct)}>{fmtPctSigned(r.lflGrowthPct)}</Td>
                   <Td align="right" mono>{fmtPct(r.gpPctFc)}</Td>
                   <Td align="right" mono className={varianceClass(r.gpGapPp)}>{fmtPp(r.gpGapPp)}</Td>
-                  <Td align="right" mono>{fmtMoneyExact(r.aspFc, currency)}</Td>
+                  <Td align="right" mono>{fmtMoneyExact(r.aspFc)}</Td>
                   <Td align="right" mono>{fmtNum(r.optTotal)}</Td>
                   <Td align="right" mono>{fmtPct(r.mixPct)}</Td>
                   <Td align="right">
@@ -215,13 +208,13 @@ export default function MfpDepartmentPage() {
                 <Td />
                 <Td>{department} total</Td>
                 <Td />
-                <Td align="right" mono>{fmtMoney(t.salesBud, currency)}</Td>
-                <Td align="right" mono>{fmtMoney(t.salesFc, currency)}</Td>
+                <Td align="right" mono>{fmtMoney(t.salesBud)}</Td>
+                <Td align="right" mono>{fmtMoney(t.salesFc)}</Td>
                 <Td align="right" mono className={varianceClass(t.varToBudPct)}>{fmtPctSigned(t.varToBudPct)}</Td>
                 <Td align="right" mono className={varianceClass(t.lflGrowthPct)}>{fmtPctSigned(t.lflGrowthPct)}</Td>
                 <Td align="right" mono>{fmtPct(t.gpPctFc)}</Td>
                 <Td align="right" mono className={varianceClass(t.gpGapPp)}>{fmtPp(t.gpGapPp)}</Td>
-                <Td align="right" mono>{fmtMoneyExact(t.aspFc, currency)}</Td>
+                <Td align="right" mono>{fmtMoneyExact(t.aspFc)}</Td>
                 <Td align="right" mono>{fmtNum(t.optTotal)}</Td>
                 <Td align="right" mono>100.0%</Td>
                 <Td />

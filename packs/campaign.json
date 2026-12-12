@@ -1,0 +1,32 @@
+{
+  "emptyTables": [
+    "CAMPAIGN.AI_RUN",
+    "CAMPAIGN.ALERT_LOG",
+    "CAMPAIGN.IDEA",
+    "CAMPAIGN.LEARNING"
+  ],
+  "extraObjects": [
+    "CAMPAIGN.AI_RUN"
+  ],
+  "appExtra": [],
+  "id": "campaign",
+  "persona": "campaign",
+  "repo": "sfguide-campaign-lift",
+  "title": "Campaign & CRM: Ideas to Measured Lift",
+  "home": "/campaigns",
+  "database": "SFGUIDE_CAMPAIGN_LIFT",
+  "warehouse": "SFGUIDE_CAMPAIGN_LIFT_WH",
+  "role": "SFGUIDE_CAMPAIGN_LIFT_ROLE",
+  "pages": [
+    "campaigns",
+    "demo"
+  ],
+  "api": [
+    "cmp",
+    "agent"
+  ],
+  "agents": [
+    "CAMPAIGN.CAMPAIGN_BUILDER_AGENT",
+    "CAMPAIGN.CAMPAIGN_INVESTIGATOR_AGENT"
+  ]
+}

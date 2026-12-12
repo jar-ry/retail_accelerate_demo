@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Customer Sentiment Health: NPS Root Cause · Snow Pack</title>
+  <meta name="description" content="See where customer sentiment is breaking, explain why with the operational data behind it, and find the stores likely to break next. An illustrative Snowflake example on synthetic data." />
+  <link rel="icon" href="try/favicon.svg" />
+  <style>
+    :root { --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --blue: #be123c; --blue-soft: #fff1f2; --amber: #92400e; --amber-soft: #fffbeb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff; line-height: 1.55; }
+    a { color: var(--blue); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .mark { font-weight: 700; font-size: 14px; letter-spacing: .02em; }
+    .mark span { color: var(--muted); font-weight: 500; }
+    nav a { font-size: 14px; color: var(--muted); text-decoration: none; margin-left: 18px; }
+    nav a:hover { color: var(--ink); }
+    .hero { padding-top: 56px; padding-bottom: 28px; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+    h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.12; margin: 10px 0 14px; letter-spacing: -.01em; }
+    .lede { font-size: 18px; color: var(--muted); max-width: 720px; margin: 0 0 24px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none; }
+    .btn.primary { background: var(--blue); color: #fff; }
+    .btn.ghost { border: 1px solid var(--line); color: var(--ink); }
+    .note { margin-top: 26px; padding: 12px 14px; border: 1px solid #fde68a; background: var(--amber-soft); color: var(--amber); border-radius: 8px; font-size: 13.5px; }
+    figure { margin: 0; }
+    .shot { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, .08); background: #fff; }
+    .shot img { display: block; width: 100%; height: auto; }
+    figcaption { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+    .hero-shot { margin-top: 36px; }
+    section { padding: 48px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: -.01em; }
+    .sub { color: var(--muted); margin: 0 0 28px; max-width: 760px; }
+    .steps { display: grid; gap: 40px; }
+    .step { display: grid; grid-template-columns: 1fr 1.35fr; gap: 28px; align-items: center; }
+    .step:nth-child(even) .text { order: 2; }
+    .num { display: inline-flex; width: 28px; height: 28px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); align-items: center; justify-content: center; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+    .step h3 { font-size: 20px; margin: 0 0 8px; }
+    .step p { margin: 0 0 10px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+    .card h4 { margin: 0 0 6px; font-size: 15px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+    ol.run { padding-left: 20px; margin: 0; }
+    ol.run li { margin-bottom: 8px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+    footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13px; color: var(--muted); }
+    @media (max-width: 760px) {
+      .step { grid-template-columns: 1fr; }
+      .step:nth-child(even) .text { order: 0; }
+      .grid { grid-template-columns: 1fr; }
+      nav a.hide-sm { display: none; }
+      .hero { padding-top: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="mark">Snow Pack <span>· Retail</span></div>
+      <nav>
+        <a href="try/">Try it</a>
+        <a class="hide-sm" href="https://github.com/jar-ry/sfguide-customer-sentiment-health/blob/main/BUILD-GUIDE.md">Build guide</a>
+        <a href="https://github.com/jar-ry/sfguide-customer-sentiment-health">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div class="eyebrow">Voice of the customer · Cortex Agents and Snowflake ML</div>
+      <h1>Customer Sentiment Health: NPS Root Cause</h1>
+      <p class="lede">See where customer sentiment is breaking, explain why with the operational data behind it, and find the stores likely to break next.</p>
+      <div class="cta">
+        <a class="btn primary" href="try/">Try it in your browser</a>
+        <a class="btn ghost" href="https://github.com/jar-ry/sfguide-customer-sentiment-health#run-it-live">Run it on your account</a>
+      </div>
+      <figure class="hero-shot">
+        <div class="shot"><img src="images/nps-03-investigate.png" alt="The NPS Investigator's root cause for the NSW fall, with the exact split by category and each cause tested" width="1035" height="790" /></div>
+        <figcaption>The NPS Investigator splits the NSW fall exactly, tests each operational cause, and checks every figure it quotes.</figcaption>
+      </figure>
+      <div class="note">An illustrative example on synthetic data. Not a production solution and not official Snowflake software. Brand and supplier names belong to their owners; every comment and figure is synthetic and describes no real company or person. The hosted example replays recorded AI runs and saves nothing.</div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <h2>The scenario</h2>
+        <p class="sub">An NPS analyst at Baby Mart, a specialty baby retailer with 60 stores, sees NSW sentiment break in late April and needs to know why, and where it happens next.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="text">
+              <div class="num">1</div>
+              <h3>The pulse</h3>
+              <p>Every survey comment, review, care email, social post and campaign reply is read by Cortex AI for sentiment and theme. NPS is always rebuilt from counts, and the sentiment break is already flagged: NSW, with out-of-stock complaints far above baseline.</p>
+            </div>
+            <figure><div class="shot"><img src="images/nps-01-pulse.png" alt="Pulse with national NPS, themes against baseline and a sentiment-break banner" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">2</div>
+              <h3>Find it</h3>
+              <p>The state map shows it isn't national: NSW is lowest and falling, and its top theme is out of stock.</p>
+            </div>
+            <figure><div class="shot"><img src="images/nps-02-map.png" alt="State map with NSW highlighted" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">3</div>
+              <h3>Explain it</h3>
+              <p>The NPS Investigator splits the fall exactly: Nappies &amp; Wipes is almost 80% of it. Rascal + Friends is short in 12 of 15 NSW stores, DC-wide, and a loyalty campaign has been pointing members at those stores.</p>
+            </div>
+            <figure><div class="shot"><img src="images/nps-03-investigate.png" alt="The NPS Investigator's split and cause tests" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">4</div>
+              <h3>Predict the next one</h3>
+              <p>A Snowflake ML classification model scores every store for the six weeks ahead. SA lights up next: Uppababy is short there, and customers haven't complained yet.</p>
+            </div>
+            <figure><div class="shot"><img src="images/nps-04-risk.png" alt="Risk radar with stores at high risk and their drivers" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>What's inside</h2>
+        <p class="sub">One database, one XSMALL warehouse, and the app. <code>sql/setup.sql</code> creates it all in a worksheet; <code>sql/cleanup.sql</code> removes it.</p>
+        <div class="grid">
+          <div class="card"><h4>Cortex Agents</h4><p>An NPS Investigator that sizes a move, locates it and tests every operational cause.</p></div>
+          <div class="card"><h4>Cortex AI on every comment</h4><p>Sentiment and theme for surveys, reviews, care, social and replies, read once and stored.</p></div>
+          <div class="card"><h4>Cortex Search</h4><p>The agent reads what customers actually wrote, filtered by state, store and theme.</p></div>
+          <div class="card"><h4>Snowflake ML</h4><p>A classification model trained in your account scores each store's risk of a sentiment break.</p></div>
+          <div class="card"><h4>Checked answers</h4><p>Every figure an AI answer writes is matched to the tool results, and shown as verified or not.</p></div>
+          <div class="card"><h4>Git integration</h4><p>The synthetic data loads straight from this repository. There's nothing to upload.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Run it</h2>
+        <ol class="run">
+          <li><strong>In your browser:</strong> <a href="try/">open the hosted example</a>. Sample data, recorded AI runs, no account.</li>
+          <li><strong>On your laptop:</strong> clone the repository, <code>npm ci</code>, <code>npm run dev</code>. It starts on the sample data.</li>
+          <li><strong>On your account:</strong> run <code>sql/setup.sql</code>, add your account to <code>.env.local</code>, and switch to Live. <a href="https://github.com/jar-ry/sfguide-customer-sentiment-health#run-it-live">Steps in the README</a>.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Illustrative example, provided under the Apache 2.0 license. Not an official Snowflake product and not supported by Snowflake Support. Running it in your account uses credits you pay for. AI output can be wrong; check it before you rely on it.</p>
+      <p>Owner: Jarry Chen · <a href="https://github.com/jar-ry/sfguide-customer-sentiment-health">github.com/jar-ry/sfguide-customer-sentiment-health</a></p>
+    </div>
+  </footer>
+</body>
+</html>

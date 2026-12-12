@@ -20,7 +20,10 @@ function hasPage(urlPath: string): boolean {
 
 describe("demo talk tracks", () => {
   it("has one track per persona, each opening with the wake-up line", () => {
-    expect(DEMO_TRACKS.map((t) => t.id).sort()).toEqual(["campaign", "category", "hop", "nps", "planning", "supply"]);
+    // pack:full
+    expect(DEMO_TRACKS.map((t) => t.id).sort()).toEqual(["campaign", "category", "context", "hop", "nps", "planning", "supply"]);
+    // pack:replace expect(DEMO_TRACKS).toHaveLength(1);
+    // pack:end
     for (const t of DEMO_TRACKS) {
       expect(t.hook.startsWith("Imagine you wake up tomorrow and")).toBe(true);
       expect(t.steps.length).toBeGreaterThanOrEqual(4);
@@ -32,6 +35,17 @@ describe("demo talk tracks", () => {
       for (const s of t.steps) expect(hasPage(stepPath(s.route)), `${t.id}: ${s.route}`).toBe(true);
   });
 
+  it("finds each track's opening step on its own page", () => {
+    for (const t of DEMO_TRACKS) expect(stepForPath(t, stepPath(t.steps[0].route)), t.id).toBe(0);
+  });
+
+  // pack:only campaign
+  it("finds a campaign step on its detail page", () => {
+    expect(stepForPath(trackById("campaign")!, "/campaigns/performance/camp-001")).toBe(1);
+  });
+  // pack:end
+
+  // pack:only category
   it("finds the step for the page being shown", () => {
     const cat = trackById("category")!;
     expect(stepForPath(cat, "/category/nappies-wipes")).toBe(1);
@@ -50,7 +64,6 @@ describe("demo talk tracks", () => {
     expect(stepForPath(cat, "/agent", 4, decline)).toBe(3);
     // A question no step asks falls back to the stored step on that page.
     expect(stepForPath(cat, "/agent", 4, "?q=Why%20is%20Bugaboo%20down%3F")).toBe(4);
-    expect(stepForPath(trackById("campaign")!, "/campaigns/performance/camp-001")).toBe(1);
   });
 
   it("tags shared pages with the persona so the sidebar survives the reload", () => {
@@ -66,4 +79,5 @@ describe("demo talk tracks", () => {
     expect(q(3)).toBe("Why is Huggies down on last year?");
     expect(q(4)).toBe("What drove the Huggies Crawler Nappies spike?");
   });
+  // pack:end
 });

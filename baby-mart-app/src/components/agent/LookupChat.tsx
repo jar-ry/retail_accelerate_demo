@@ -30,7 +30,7 @@ export interface LookupTurn {
 // A tool result arrives as raw SQL: physical column names and unrounded numbers.
 // Printed verbatim that gave the planner "VARIANCE_TO_BUDGET_PCT" over
 // "219938238.00" while every other screen in the app says "Variance to budget"
-// over "PHP 219.9M" -- and the wide raw headers pushed the variance column, the
+// over "AUD 219.9M" -- and the wide raw headers pushed the variance column, the
 // one the question was actually about, off the right edge.
 //
 // Column names carry their own type here, so the formatter is driven by the name
@@ -46,7 +46,7 @@ export function humaniseColumn(c: string): string {
     .replace(/_/g, " ")
     .toLowerCase()
     .replace(/\bpct\b/g, "%")
-    .replace(/\b(php|aud)\b/g, "")
+    .replace(/\baud\b/g, "")
     .replace(/\bamt\b/g, "amount")
     .replace(/\bweeks\b/g, "wks")
     .replace(/\btotal wks\b/g, "wks")
@@ -69,9 +69,9 @@ export function columnKind(c: string): ColKind {
   if (/(_PCT|\bPCT\b|PERCENT|_PP\b)/.test(u)) return "pct";
   // An amount whose alias names its weeks ("REVENUE_FY25_SAME_WEEKS") is still an
   // amount; checked before WEEK, which would print it as "4437766.4w".
-  if (/(REVENUE|_AUD\b|\bAUD_|PHP|CLV|SPEND)/.test(u) && !/(^|_)COUNT(_|$)|UNITS/.test(u)) return "money";
+  if (/(REVENUE|_AUD\b|\bAUD_|CLV|SPEND)/.test(u) && !/(^|_)COUNT(_|$)|UNITS/.test(u)) return "money";
   if (/WEEK/.test(u)) return "weeks";
-  if (/(SALES|BUDGET|VARIANCE|GP|PHP|AUD|REVENUE|OTB|OPEN_TO_BUY|STOCK|ON_ORDER|COMMITTED|AMT|VALUE|COST|MARGIN|CLV|SPEND|PRICE)/.test(u)
+  if (/(SALES|BUDGET|VARIANCE|GP|AUD|REVENUE|OTB|OPEN_TO_BUY|STOCK|ON_ORDER|COMMITTED|AMT|VALUE|COST|MARGIN|CLV|SPEND|PRICE)/.test(u)
       && !/(^|_)COUNT(_|$)|UNITS|RANK|SWITCH/.test(u)) return "money";
   if (/((^|_)COUNT(_|$)|UNITS|RANK|OPTIONS|QTY|SWITCH)/.test(u)) return "num";
   return "text";

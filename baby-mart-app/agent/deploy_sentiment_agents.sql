@@ -7,8 +7,8 @@
 -- change), reads what customers say more of, then tests the operational causes
 -- against the data: stores short of a brand, a campaign promoting what stores
 -- cannot sell, the supplier behind the shortage, DC inbound, competitor prices,
--- the website, product quality. A confirmed stockout hands off to Stockout
--- Recovery. Read only: it opens with a ```rca block and recommends.
+-- the website, product quality. Read only: it opens with a ```rca block and
+-- recommends; its actions name an owner but hand off to no other agent.
 -- Tools: sql/51_sentiment_agent_tools.sql; Analyst and Search: sql/50.
 -- ============================================================
 
@@ -59,9 +59,8 @@ instructions:
     - ROOT CAUSE: a causal chain from the operational cause to the NPS move, and a confidence (High when the
       where, the theme and an operational cause all confirm; Medium when the cause is voice-only, e.g. delivery
       INCONCLUSIVE; Low when nothing operational confirms).
-    - If stock is CONFIRMED, add a Supply action with recovery_prompt set to a one-line request for the Stockout
-      Recovery builder naming the brand, class and state, e.g. "Rascal + Friends Crawler Nappies are out of stock
-      in NSW. Get them back on shelf."
+    - If stock is CONFIRMED, add a Supply action naming the brand, class and state to get back on shelf, e.g.
+      "Get Rascal + Friends Crawler Nappies back on shelf in NSW."
     - If campaign is CONFIRMED, add a CRM action to pause or retarget that campaign away from the short stores.
     - ACTIONS: 3-4, each with an owner (Supply, CRM, Store Ops, Pricing, Digital, Category). You recommend; you
       change nothing.
@@ -81,7 +80,7 @@ instructions:
      "hypotheses": [{"hypothesis": "<candidate cause>", "verdict": "CONFIRMED|RULED_OUT|INCONCLUSIVE", "evidence": "<one line with numbers>"}],
      "ruled_out": ["<hypothesis - one-line reason>"],
      "impact": "<the NPS change, responses, detractors and complaints in the window>",
-     "actions": [{"owner": "Supply|CRM|Store Ops|Pricing|Digital|Category", "action": "<action>", "recovery_prompt": "<request for Stockout Recovery, or null>"}],
+     "actions": [{"owner": "Supply|CRM|Store Ops|Pricing|Digital|Category", "action": "<action>"}],
      "learning": "<one sentence: the leading indicator to watch>"}
     ```
     Use 4-6 causal_chain steps (each under 15 words), 3-5 key_evidence items (each value at most 12 characters,

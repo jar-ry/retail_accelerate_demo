@@ -6,10 +6,14 @@ import { LookupAnswer, Working, useLookupChat, type LookupTurn } from "@/compone
 import { ProgressTrail } from "@/components/agent/ProgressTrail";
 import { AgentAnswer } from "@/components/agent/AgentCards";
 import { useAgentRun } from "@/components/agent/useAgentRun";
+// pack:only category
 import {
   investigateQuestion, namedBrand, routeCategoryQuestion, type CategoryMode, type CategoryRoute,
 } from "@/lib/ai/category-route";
+// pack:end
+import { SampleAiBadge } from "@/components/sample/SampleAiBadge";
 
+// pack:only planning
 /** The two agents this page can front. Selected by the ?persona= tag the sidebar
  *  puts on its link, so a merchandise planner and a category manager get the
  *  agent that reads their data -- not one agent guessing between two businesses.
@@ -32,13 +36,24 @@ const MERCH = {
 const isMerch = () =>
   typeof window !== "undefined" && new URLSearchParams(window.location.search).get("persona") === "planning";
 
+// pack:end
+// A pack is one persona's app, so it fronts that persona's agent only.
+// pack:full
 export default function AgentPage() {
   // Resolved once on mount. The profile decides which agent the chat talks to,
   // so it must not change mid-conversation -- a thread belongs to one agent.
   const [merch] = useState(isMerch);
   return merch ? <MerchChat /> : <CategoryAgent />;
 }
+// pack:replace:planning export default function AgentPage() {
+// pack:replace:planning   return <MerchChat />;
+// pack:replace:planning }
+// pack:replace:category export default function AgentPage() {
+// pack:replace:category   return <CategoryAgent />;
+// pack:replace:category }
+// pack:end
 
+// pack:only planning
 // ─── Merch Planning Agent: a plain text-to-SQL chat ──────────────────────────
 
 function MerchChat() {
@@ -59,7 +74,7 @@ function MerchChat() {
       <Header title={MERCH.title} subtitle={MERCH.subtitle} />
       <div className="flex-1 overflow-y-auto p-6 space-y-4">
         <Bubble>{MERCH.greeting}</Bubble>
-        {turns.map((t, i) => <LookupExchange key={i} turn={t} currency="PHP" />)}
+        {turns.map((t, i) => <LookupExchange key={i} turn={t} currency="AUD" />)}
         <div ref={endRef} />
       </div>
       <div className="p-4 border-t border-slate-200 bg-white">
@@ -83,7 +98,9 @@ function MerchChat() {
     </div>
   );
 }
+// pack:end
 
+// pack:only category
 // ─── Category Agent: one entry, two agents ───────────────────────────────────
 //
 // A lookup goes to CATEGORY_MANAGER_AGENT (text to SQL over the category
@@ -252,6 +269,7 @@ function CategoryAgent() {
     </div>
   );
 }
+// pack:end
 
 // ─── Pieces ──────────────────────────────────────────────────────────────────
 
@@ -297,7 +315,7 @@ function LookupExchange({ turn, currency, badge, action }: {
   return (
     <div className="space-y-2">
       <UserBubble>{turn.question}</UserBubble>
-      {badge}
+      <div className="flex flex-wrap items-center gap-2">{badge}<SampleAiBadge /></div>
       {answered ? (
         <Bubble wide={turn.tables.length > 0}>
           <LookupAnswer turn={turn} currency={currency} />
@@ -309,6 +327,7 @@ function LookupExchange({ turn, currency, badge, action }: {
   );
 }
 
+// pack:only category
 function RouteBadge({ route }: { route: CategoryRoute }) {
   return route === "investigate" ? (
     <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] text-amber-800">
@@ -321,6 +340,7 @@ function RouteBadge({ route }: { route: CategoryRoute }) {
   );
 }
 
+// pack:end
 function SampleGroup({ icon, title, text, samples, onPick, disabled }: {
   icon: React.ReactNode; title: string; text: string; samples: string[]; onPick: (s: string) => void; disabled: boolean;
 }) {

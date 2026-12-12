@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { queryBatch } from "@/lib/snowflake";
 import type { Reference } from "@/lib/ontology-compare";
 
-// GET /api/ontology/reference
+// GET /api/agent-context/reference
 //
-// The right answer to each /ontology preset question, computed here from the
+// The right answer to each /agent-context preset question, computed here from the
 // base tables with Baby Mart's rules applied by hand, so the page can show which
 // column got it right. Nothing in it comes from an agent.
 //

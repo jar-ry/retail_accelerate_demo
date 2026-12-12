@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import {
   Breadcrumb, PageHeader, Card, Loading, ErrorState,
-  fmtPct, type Currency,
+  fmtPct,
 } from "../_components/ui";
 import {
   usePlanningData, usePlanningAction, type PlanningInsights,
@@ -49,7 +49,7 @@ function PlanningInsights() {
   const [scenario, setScenario] = useState("");
   const [showMetrics, setShowMetrics] = useState(false);
 
-  const { data: hierarchy } = usePlanningData<Hierarchy>("hierarchy", "PHP" as Currency);
+  const { data: hierarchy } = usePlanningData<Hierarchy>("hierarchy");
   const { data, error, loading, run } = usePlanningAction<PlanningInsights>("insights");
 
   // Default the node to the RBU or the first department once the tree loads.
@@ -105,14 +105,14 @@ function PlanningInsights() {
               onChange={(e) => onLevelChange(e.target.value)}
               className="px-3 py-2 bg-white border border-slate-200 rounded-md text-sm cursor-pointer"
             >
-              <option value="RBU">RBU</option>
+              <option value="RBU">Division</option>
               <option value="DEPARTMENT">Department</option>
               <option value="CLASS">Class</option>
             </select>
           </div>
           <div className="min-w-[220px]">
             <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
-              {level === "RBU" ? "RBU" : level === "DEPARTMENT" ? "Department" : "Class"}
+              {level === "RBU" ? "Division" : level === "DEPARTMENT" ? "Department" : "Class"}
             </label>
             <select
               value={node}
@@ -167,7 +167,7 @@ function PlanningInsights() {
 
       {!loading && insights && (
         <>
-          <Card title={`${data.level} · ${data.node}`} subtitle="Summary" className="mb-4">
+          <Card title={`${data.level === "RBU" ? "Division" : data.level} · ${data.node}`} subtitle="Summary" className="mb-4">
             <p className="text-sm text-slate-700 leading-relaxed">{insights.summary}</p>
           </Card>
 

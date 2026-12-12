@@ -7,7 +7,7 @@
 -- so these two tables are the spine that 11_/12_/13_ all join back to.
 --
 --   DIM_MERCH_HIERARCHY  2 RBUs, 5 departments, 25 classes
---   DIM_FISCAL_PERIOD    F26 + F27, monthly and weekly grain, PHP/AUD FX
+--   DIM_FISCAL_PERIOD    F26 + F27, monthly and weekly grain
 --
 -- FISCAL CALENDAR CONVENTION (derived from the customer's Final Roll Ups
 -- sheet, where PD07F26 = JANUARY ... PD12F26 = JUNE):
@@ -105,10 +105,6 @@ INSERT INTO BABY_MART_DEMO.ANALYTICS.DIM_MERCH_HIERARCHY VALUES
 -- calendar has 52, but the OTB pages only ever compare week-on-week within
 -- a period, so an even 4 keeps the weekly roll-ups clean without changing
 -- any of the planning arithmetic.
---
--- FX_RATE_PHP_AUD is held here as DATA, not hardcoded in the app or the
--- views, so the PHP/AUD toggle on the planning pages has a single source of
--- truth. 36.1 is the rate on the customer's Final Roll Ups sheet.
 CREATE OR REPLACE TABLE BABY_MART_DEMO.ANALYTICS.DIM_FISCAL_PERIOD (
     FISCAL_YEAR       VARCHAR(4),
     PERIOD_NO         INT,
@@ -119,7 +115,6 @@ CREATE OR REPLACE TABLE BABY_MART_DEMO.ANALYTICS.DIM_FISCAL_PERIOD (
     WEEK_NO           INT,
     WEEK_LABEL        VARCHAR(20),
     WEEK_ENDING_DATE  DATE,
-    FX_RATE_PHP_AUD   NUMBER(10,4),
     PERIOD_TYPE       VARCHAR(10)
 );
 
@@ -153,7 +148,6 @@ SELECT
     WEEK_NO,
     'W' || WEEK_NO::STRING                                  AS WEEK_LABEL,
     DATEADD(DAY, (WEEK_NO * 7) - 1, PERIOD_START)           AS WEEK_ENDING_DATE,
-    36.1                                                    AS FX_RATE_PHP_AUD,
     -- Pinned to periods, never CURRENT_DATE(), so the actual/plan split
     -- cannot drift as the demo ages:
     --   F26            -> closed year, full actuals

@@ -1,0 +1,36 @@
+{
+  "emptyTables": [
+    "CAMPAIGN.AI_RUN",
+    "ANALYTICS.SUPPLY_RECOVERY_PLAN",
+    "ANALYTICS.SUPPLY_RECOVERY_OPTION",
+    "ANALYTICS.SUPPLY_RECOVERY_STORE",
+    "ANALYTICS.SUPPLY_TRANSFER"
+  ],
+  "extraObjects": [
+    "CAMPAIGN.AI_RUN"
+  ],
+  "appExtra": [],
+  "id": "supply",
+  "persona": "supply",
+  "repo": "sfguide-stockout-recovery",
+  "title": "Supply Chain: Stockout Recovery & Supplier DIFOT",
+  "home": "/replenishment",
+  "database": "SFGUIDE_STOCKOUT_RECOVERY",
+  "warehouse": "SFGUIDE_STOCKOUT_RECOVERY_WH",
+  "role": "SFGUIDE_STOCKOUT_RECOVERY_ROLE",
+  "pages": [
+    "replenishment",
+    "demo"
+  ],
+  "api": [
+    "supply",
+    "agent"
+  ],
+  "agents": [
+    "SUPPLY_RECOVERY_AGENT",
+    "SUPPLIER_DIFOT_AGENT"
+  ],
+  "schemaMap": {
+    "CAMPAIGN": "ANALYTICS"
+  }
+}

@@ -9,7 +9,7 @@ import { isoDateTime, num, toNum } from "@/lib/hop/format";
 type Payload = { rows: Row[] };
 
 const SURFACE_LABEL: Record<string, string> = {
-  STORE_PLAN: "Store plan", MFP: "MFP", RBU_MIX: "RBU mix", FUNNEL: "Range review", WSSI: "WSSI", SETTINGS: "Settings",
+  STORE_PLAN: "Store plan", MFP: "MFP", RBU_MIX: "Division mix", FUNNEL: "Range review", WSSI: "WSSI", SETTINGS: "Settings",
 };
 const CLASS_BLURB: Record<string, string> = {
   PLANNING: "Planning's top-down numbers: editable, always say why. Stay open after approval.",

@@ -8,7 +8,7 @@
 --   AI.STOCKOUT_EVIDENCE(BRAND, CLASS, STATE)    which stores are out, why (the
 --                                                supplier's fill rate and DIFOT),
 --                                                which DCs have cover to spare,
---                                                and which campaigns it blocks
+--                                                and each store's supply status
 --   AI.BUILD_RECOVERY_PLAN(BRAND, CLASS, STATE,  costs three options (inter-DC
 --                          TARGET_WEEKS, REQUEST) transfer, emergency PO, both)
 --                                                and writes them as a DRAFT plan
@@ -156,7 +156,7 @@ CREATE TABLE IF NOT EXISTS BABY_MART_DEMO.ANALYTICS.SUPPLY_TRANSFER (
 CREATE OR REPLACE PROCEDURE BABY_MART_DEMO.AI.STOCKOUT_EVIDENCE(BRAND VARCHAR, CLASS VARCHAR, STATE VARCHAR)
 RETURNS VARCHAR
 LANGUAGE JAVASCRIPT
-COMMENT = 'Stockout evidence for a brand (and class, and DC state): stores out, stock and cover by DC, the supplier''s fill rate, DIFOT and lead time, open POs, and the campaigns the shortage blocks.'
+COMMENT = 'Stockout evidence for a brand (and class, and DC state): stores out, stock and cover by DC, the supplier''s fill rate, DIFOT and lead time, open POs, and the stores'' supply status.'
 EXECUTE AS OWNER
 AS
 $$
@@ -227,17 +227,11 @@ const sup = rows(`SELECT d.SUPPLIER_NAME, d.STD_LEAD_TIME_DAYS, d.SOURCING_TYPE,
     p.MIN_ORDER_QTY, p.ORDER_FREQUENCY_DAYS
   FROM ${C}.DIM_DISTRIBUTOR d LEFT JOIN ${A}.BRAND_SUPPLY_PROFILE p ON p.BRAND_NAME = ?
   WHERE ARRAY_CONTAINS(?::VARIANT, SPLIT(d.BRANDS, ','))`, [sc.brand, sc.brand])[0] || {};
-const outCodes = JSON.stringify(out.map((s) => s.store_code));
-const camps = rows(`SELECT c.CAMPAIGN_ID, c.NAME, c.STATUS, c.START_DATE, c.END_DATE, c.PROMOTED_CLASS,
-    (SELECT COUNT(*) FROM ${K}.AUDIENCE_MEMBER m WHERE m.CAMPAIGN_ID = c.CAMPAIGN_ID AND m.GROUP_CODE = 'TREATED'
-       AND m.HOME_STORE_CODE IN (SELECT VALUE::STRING FROM TABLE(FLATTEN(PARSE_JSON(?))))) AS TREATED_AT_OUT_STORES,
-    (SELECT COUNT(*) FROM ${K}.AUDIENCE_MEMBER m WHERE m.CAMPAIGN_ID = c.CAMPAIGN_ID AND m.GROUP_CODE = 'TREATED') AS TREATED
-  FROM ${K}.CAMPAIGN c WHERE c.PROMOTED_BRAND = ? AND c.STATUS NOT IN ('MEASURED', 'CANCELLED', 'REJECTED') ORDER BY c.START_DATE`, [outCodes, sc.brand]);
 const guard = rows(`SELECT STATUS, COUNT(*) AS STORES, LISTAGG(DISTINCT STATE, ', ') WITHIN GROUP (ORDER BY STATE) AS STATES, ANY_VALUE(REASON) AS REASON
   FROM ${K}.SUPPLY_POSITION WHERE BRAND_NAME = ? GROUP BY 1 ORDER BY 1`, [sc.brand]);
 const outWeekly = out.reduce((s, x) => s + x.weekly_units, 0);
 return JSON.stringify({ ok: true, brand: sc.brand, class: sc.cls, dc_state: sc.dc, classes: sc.classes, as_of: asOf,
-  provenance: "Stock positions are MODELLED as of the supply clock, consistent with the campaign's SUPPLY_POSITION. Demand (POS, 8 weeks to 7 May 2026), prices, the supplier's fill rate, lead time and DIFOT are real rows.",
+  provenance: "Stock positions are MODELLED as of the supply clock, consistent with the stores' SUPPLY_POSITION. Demand (POS, 8 weeks to 7 May 2026), prices, the supplier's fill rate, lead time and DIFOT are real rows.",
   region: { dc_state: sc.dc, stores: stores.length, stores_out: out.length, stores_low: stores.filter((s) => s.stock_status === "LOW").length,
     weekly_units: me ? me.weekly_units : null, dc_stock_units: me ? me.dc_stock_units : null, store_stock_units: me ? me.store_stock_units : null,
     cover_weeks: me ? me.cover_weeks : null, out_store_weekly_units: r1(outWeekly),
@@ -253,9 +247,7 @@ return JSON.stringify({ ok: true, brand: sc.brand, class: sc.cls, dc_state: sc.d
   supplier: { name: sup.supplier_name || null, lead_days: sup.std_lead_time_days ?? null, sourcing: sup.sourcing_type || null,
     expedite_3pl_viable: sup.is_3pl_viable === true, expedite_3pl_days: sup.estimated_3pl_days ?? null, carrier: sup.primary_carrier || null,
     min_order_units: sup.min_order_qty ?? null, order_frequency_days: sup.order_frequency_days ?? null },
-  campaigns: camps.map((c) => ({ campaign_id: c.campaign_id, name: c.name, status: c.status, start: c.start_date, end: c.end_date, promoted_class: c.promoted_class,
-    treated_members: c.treated, treated_members_at_out_stores: c.treated_at_out_stores })),
-  campaign_guardrail: guard.map((g) => ({ status: g.status, stores: g.stores, states: g.states, reason: g.reason })),
+  store_guardrail: guard.map((g) => ({ status: g.status, stores: g.stores, states: g.states, reason: g.reason })),
   next_step: "Call BuildRecoveryPlan with the same brand, class and DC state to cost the options." });
 $$;
 
@@ -336,9 +328,6 @@ const need = Math.max(0, Math.ceil(T * W - have));
 const src = D.filter((d) => d.dc_state !== dc).map((d) => Object.assign(d, { spare: Math.max(0, Math.floor(d.dc_soh - FLOOR * d.weekly_units)) }))
   .sort((a, b) => b.spare - a.spare || transit(a.dc_state, dc) - transit(b.dc_state, dc))[0];
 const lostOver = (days) => Math.round(outWeekly / 7 * days * asp);
-const members = rows(`SELECT COUNT(*) AS N FROM ${K}.AUDIENCE_MEMBER m JOIN ${K}.CAMPAIGN c ON c.CAMPAIGN_ID = m.CAMPAIGN_ID
-  WHERE c.PROMOTED_BRAND = ? AND c.STATUS NOT IN ('MEASURED', 'CANCELLED', 'REJECTED') AND m.GROUP_CODE = 'TREATED'
-    AND m.HOME_STORE_CODE IN (SELECT VALUE::STRING FROM TABLE(FLATTEN(PARSE_JSON(?))))`, [brand, JSON.stringify(out.map((s) => s.store_code))])[0].n;
 
 // Doing nothing: the next regular order cycle, then the lead time; and at the
 // supplier's recent fill rate that order lands short too.
@@ -432,8 +421,8 @@ return JSON.stringify({ ok: true, plan_id: planId, status: "DRAFT", brand, class
   supplier: { name: sup.supplier_name, lead_days: lead, min_order_units: moq, order_frequency_days: freq, fill_since_1_may_pct: r1(fill * 100) },
   source_dc: src ? { dc_state: src.dc_state, spare_units: src.spare, transit_days: tDays, cover_weeks: r1((src.dc_soh + src.store_soh) / src.weekly_units) } : null,
   do_nothing: baseline, options: opts, recommended: rec,
-  campaign_effect: { short_stores_in_guardrail: shortStores, treated_members_at_out_stores: members,
-    rule: "An approved option whose first stock lands within 7 days moves these stores from SHORT to LOW in CAMPAIGN.SUPPLY_POSITION, which lifts the campaign's stock suppression and its BLOCK guardrail (a LOW store is a CAUTION). A PO-only option keeps them SHORT until stock lands." },
+  store_effect: { short_stores: shortStores,
+    rule: "An approved option whose first stock lands within 7 days moves these stores from SHORT to LOW in SUPPLY_POSITION. A PO-only option keeps them SHORT until stock lands." },
   assumptions: [`Transfer cost AUD ${XFER} per unit (no rate card is loaded).`, `A source DC keeps at least ${FLOOR} weeks of its own cover.`,
     "Store delivery adds 1 day after a DC receives stock.", `An expedited 3PL PO costs ${Math.round(EXPEDITE * 100)}% of its stock value extra.`, `A PO lands at the supplier's recent fill rate (${Math.round(fill * 100)}%) for cover purposes.`,
     "Stock positions are modelled; demand, prices, costs, lead time and fill rate are real."],

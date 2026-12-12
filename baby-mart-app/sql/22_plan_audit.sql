@@ -47,10 +47,10 @@ CREATE TABLE IF NOT EXISTS BABY_MART_DEMO.ANALYTICS.PLANNING_CELL_AUDIT (
     WEEK_NO         INT,
     WEEK_SEQ        INT,
     METRIC          VARCHAR(30),
-    OLD_VALUE_PHP   NUMBER(18,2),  -- NULL on the first edit to a cell
-    NEW_VALUE_PHP   NUMBER(18,2),
-    BASELINE_PHP    NUMBER(18,2),  -- forecast at the time, for context
-    DELTA_PHP       NUMBER(18,2),  -- NEW - OLD, i.e. this change only
+    OLD_VALUE   NUMBER(18,2),  -- NULL on the first edit to a cell
+    NEW_VALUE   NUMBER(18,2),
+    BASELINE_VALUE    NUMBER(18,2),  -- forecast at the time, for context
+    DELTA_VALUE       NUMBER(18,2),  -- NEW - OLD, i.e. this change only
     CHANGE_SOURCE   VARCHAR(20),   -- MANUAL_GRID | GENERATED_SCENARIO | APPROVAL
     REASON_CODE     VARCHAR(30),
     REASON_NOTE     VARCHAR(1000),
@@ -78,7 +78,7 @@ SELECT
     a.VERSION_ID, a.VERSION_NO, a.LABEL, a.APPROVED_AT,
     v.PLAN_LEVEL, v.RBU, v.DEPARTMENT, v.CLASS,
     v.FISCAL_YEAR, v.PERIOD_CODE, v.WEEK_NO, v.WEEK_SEQ, v.METRIC,
-    v.VALUE_PHP, v.ML_BASELINE_PHP, v.PLANNER_DELTA_PHP
+    v.METRIC_VALUE, v.ML_BASELINE, v.PLANNER_DELTA
 FROM approved a
 JOIN BABY_MART_DEMO.ANALYTICS.PLANNING_FORECAST_VALUE v
   ON v.VERSION_ID = a.VERSION_ID
@@ -89,7 +89,7 @@ SELECT
     'WORKING_FORECAST', NULL, 0, 'Working forecast (nothing approved yet)', NULL,
     w.PLAN_LEVEL, w.RBU, w.DEPARTMENT, w.CLASS,
     w.FISCAL_YEAR, w.PERIOD_CODE, w.WEEK_NO, w.WEEK_SEQ, w.METRIC,
-    w.VALUE_PHP, w.VALUE_PHP, 0
+    w.METRIC_VALUE, w.METRIC_VALUE, 0
 FROM BABY_MART_DEMO.ANALYTICS.FACT_MFP_WEEKLY w
 WHERE w.VERSION = 'FC'
   AND NOT EXISTS (SELECT 1 FROM approved);
@@ -97,7 +97,7 @@ WHERE w.VERSION = 'FC'
 -- ---------- 3. Unified audit timeline ----------
 -- Cell changes and approval events in one ordered list. The approval rows carry
 -- the aggregate movement rather than a cell, because "this version moved
--- CAR SEATS by PHP 12.4M" is the question a planning meeting asks -- the cell
+-- CAR SEATS by A$12.4M" is the question a planning meeting asks -- the cell
 -- detail is already in the rows above it.
 CREATE OR REPLACE VIEW BABY_MART_DEMO.ANALYTICS.VW_PLAN_AUDIT AS
 SELECT
@@ -112,9 +112,9 @@ SELECT
     a.PERIOD_CODE,
     a.WEEK_NO,
     a.METRIC,
-    a.OLD_VALUE_PHP,
-    a.NEW_VALUE_PHP,
-    a.DELTA_PHP,
+    a.OLD_VALUE,
+    a.NEW_VALUE,
+    a.DELTA_VALUE,
     a.CHANGE_SOURCE,
     a.REASON_CODE,
     r.LABEL                                             AS REASON_LABEL,
@@ -135,15 +135,15 @@ SELECT
     s.SCENARIO_NAME,
     v.DEPARTMENT,
     v.CLASS,
-    NULL, NULL, 'SLS_PHP',
+    NULL, NULL, 'SLS_AUD',
     NULL, NULL,
     -- Total sales movement this version introduced against the ML baseline, at
     -- CLASS level only so the pre-rolled department and RBU rows do not treble
     -- count the same money.
-    (SELECT SUM(pv.PLANNER_DELTA_PHP)
+    (SELECT SUM(pv.PLANNER_DELTA)
      FROM BABY_MART_DEMO.ANALYTICS.PLANNING_FORECAST_VALUE pv
      WHERE pv.VERSION_ID = v.VERSION_ID
-       AND pv.METRIC = 'SLS_PHP'
+       AND pv.METRIC = 'SLS_AUD'
        AND pv.PLAN_LEVEL = 'CLASS'),
     'APPROVAL',
     NULL, NULL, v.NOTES,
@@ -176,7 +176,7 @@ BEGIN
   INSERT INTO BABY_MART_DEMO.ANALYTICS.PLANNING_CELL_AUDIT
     (AUDIT_ID, SCENARIO_ID, VERSION_ID, DEPARTMENT, CLASS, CLASS_CODE,
      FISCAL_YEAR, PERIOD_CODE, WEEK_NO, WEEK_SEQ, METRIC,
-     OLD_VALUE_PHP, NEW_VALUE_PHP, BASELINE_PHP, DELTA_PHP,
+     OLD_VALUE, NEW_VALUE, BASELINE_VALUE, DELTA_VALUE,
      CHANGE_SOURCE, REASON_CODE, REASON_NOTE, CHANGED_BY, CHANGED_AT)
   WITH flat AS (
       SELECT

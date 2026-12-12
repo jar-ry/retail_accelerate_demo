@@ -1,18 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { Currency } from "./ui";
 
 // ─── Data fetching for the Global Planning pages ───────────────────────────────
 
-/** GET a planning endpoint, refetching when the currency changes.
+/** GET a planning endpoint.
  *
  *  The API returns {error} as JSON on failure rather than an HTML 500, so a
  *  failed query surfaces as a readable message instead of an endless spinner --
  *  the failure mode that made the vendor pages look broken. This hook keeps that
  *  contract by treating a body-level `error` as a failure.
  */
-export function usePlanningData<T>(path: string | null, currency: Currency) {
+export function usePlanningData<T>(path: string | null) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -23,7 +22,7 @@ export function usePlanningData<T>(path: string | null, currency: Currency) {
     setLoading(true);
     setError(null);
 
-    fetch(`/api/planning/${path}?currency=${currency}`)
+    fetch(`/api/planning/${path}`)
       .then((r) => r.json())
       .then((body) => {
         if (cancelled) return;
@@ -41,12 +40,11 @@ export function usePlanningData<T>(path: string | null, currency: Currency) {
         if (!cancelled) setLoading(false);
       });
 
-    // Guard against a slow first response overwriting a newer one after the
-    // user flips currency twice quickly.
+    // Guard against a slow first response overwriting a newer one.
     return () => {
       cancelled = true;
     };
-  }, [path, currency]);
+  }, [path]);
 
   return { data, error, loading };
 }
@@ -188,7 +186,7 @@ export type PlanningException = {
   class: string | null;
   metric: string;
   variancePct: number | null;
-  variancePhp: number | null;
+  varianceAud: number | null;
   headline: string;
 };
 

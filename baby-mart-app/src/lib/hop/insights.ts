@@ -1,7 +1,7 @@
 // ─── AI insights: prompt and citation guardrail ──────────────────────────────
 //
 // The guardrail itself -- extractFigures, verifyCitations and the matching rules
-// -- lives in src/lib/ai/grounded.ts, shared with the campaign persona. This
+// -- lives in src/lib/ai/grounded.ts, shared across the app's agents. This
 // module keeps what is Head of Planning specific: the prompt and the response
 // shape. Re-exported so existing imports (and insights.test.ts) are unchanged.
 

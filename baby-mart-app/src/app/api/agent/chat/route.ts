@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
 import { resolveAgentFqn, getSpcsRestAuth, executeMultiple } from "@/lib/snowflake";
-import { sessionUser } from "@/lib/hop/session";
-import { agentStage, logAgentRun, type AgentStep } from "@/lib/campaign/agent-log";
-import type { ToolResult } from "@/lib/campaign/agent-answer";
+import { sessionUser } from "@/lib/session";
+import { agentStage, logAgentRun, type AgentStep } from "@/lib/agent/log";
+import type { ToolResult } from "@/lib/agent/answer";
 
 // Streaming requires the Node runtime and must not be statically optimised.
 export const runtime = "nodejs";
@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
   // Which agent to talk to. Defaults to the category agent when absent, so an
   // older client that sends no id keeps working.
   const agentFqn = resolveAgentFqn(body.agent);
-  // The campaign agents are logged to AI_RUN (src/lib/campaign/agent-log.ts).
+  // Agent runs with a stage are logged to AI_RUN (src/lib/agent/log.ts).
   const stage = agentStage(String(body.agent ?? ""), body.stage);
   const user = sessionUser(request);
   const resume = parseResume(body.resume);
@@ -165,7 +165,7 @@ export async function POST(request: NextRequest) {
         } else if (auth) {
           threadId = await runWithThread(auth, agentFqn, message, incomingThreadId, parentMessageId, send, state);
         } else {
-          // Local development: no SPCS token is mounted, so fall back to the
+          // Local development without a token for the REST API: the
           // non-streaming SQL function. Threads are not used on this path.
           await respondViaSqlFunction(agentFqn, message, send, state);
         }
@@ -203,12 +203,12 @@ export async function POST(request: NextRequest) {
   });
 }
 
-type Auth = { host: string; token: string };
+type Auth = { host: string; token: string; tokenType?: string };
 
 function restHeaders(auth: Auth, accept: string) {
   return {
     Authorization: `Bearer ${auth.token}`,
-    "X-Snowflake-Authorization-Token-Type": "OAUTH",
+    "X-Snowflake-Authorization-Token-Type": auth.tokenType ?? "OAUTH",
     "Content-Type": "application/json",
     Accept: accept,
   };

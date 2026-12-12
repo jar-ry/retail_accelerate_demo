@@ -5,7 +5,7 @@ import { useCallback, useState } from "react";
 
 // ─── Data access for the Campaign & CRM pages ─────────────────────────────────
 //
-// The Head of Planning pattern: GET through react-query, POST through
+// GET through react-query, POST through
 // useCmpAction, which invalidates every /cmp query on success so each page
 // re-reads the data rather than patching numbers in the browser.
 

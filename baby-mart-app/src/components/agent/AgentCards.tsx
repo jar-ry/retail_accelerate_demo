@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowRight, CheckCircle2, Loader2, Target, XCircle, ShieldCheck, ShieldAlert } from "lucide-react";
-import { splitBlock, type BlockTag } from "@/lib/campaign/agent-answer";
+import { splitBlock, type BlockTag } from "@/lib/agent/answer";
 import { Card, Pill, Banner } from "@/components/ui/kit";
 import VegaChart, { chartTitle } from "./VegaChart";
 import type { Turn, RunInfo } from "./useAgentRun";
@@ -25,19 +26,23 @@ export type RcaBlock = {
   ruled_out?: string[]; impact?: string; actions?: { owner: string; action: string; scenario_prompt?: string | null; recovery_prompt?: string | null; sandbox_prompt?: string | null }[]; learning?: string;
 };
 
+// pack:only planning
 export type ScenarioBlock = {
-  goal: string; node?: string; half?: string; target_gp_php?: number | null;
-  options?: { scenario_id: string; label: string; sales_delta_php?: number; gp_delta_php?: number; gp_rate_delta_pp?: number;
-    stock_delta_php?: number; achievable?: boolean; binding_assumption?: string; guardrails?: Guardrail[] }[];
+  goal: string; node?: string; half?: string; target_gp_aud?: number | null;
+  options?: { scenario_id: string; label: string; sales_delta_aud?: number; gp_delta_aud?: number; gp_rate_delta_pp?: number;
+    stock_delta_aud?: number; achievable?: boolean; binding_assumption?: string; guardrails?: Guardrail[] }[];
   recommended?: string; rationale?: string; key_evidence?: Evidence[];
 };
+// pack:end
 
+// pack:only campaign
 export type IdeaBlock = {
   title: string; signal_type?: string; hypothesis?: string;
   audience?: { description?: string; spec?: unknown; final_audience?: number | null };
   channels?: string[]; promoted?: { category?: string | null; brand?: string | null }; offer_id?: string | null;
   evidence?: string[]; risks?: string[]; priority?: string;
 };
+// pack:end
 
 export function RunBadge({ run }: { run?: RunInfo }) {
   if (!run || run.verified === null) return null;
@@ -64,6 +69,10 @@ const CONF: Record<string, "green" | "amber" | "red"> = { High: "green", Medium:
 const VERDICT: Record<string, "red" | "slate" | "amber"> = { CONFIRMED: "red", RULED_OUT: "slate", INCONCLUSIVE: "amber" };
 
 export function RcaBox({ rca, run }: { rca: RcaBlock; run?: RunInfo }) {
+  // Each persona's demo stands alone: an action's hand-off button only shows
+  // when it opens a page in the persona the answer is on.
+  const section = (usePathname() ?? "").split("/")[1] ?? "";
+  const handoff = (href: string) => href.split("/")[1] === section;
   const chain = rca.causal_chain ?? [];
   return (
     <div className="rounded-xl border border-amber-300 bg-gradient-to-br from-amber-50 via-white to-white p-5 shadow-sm">
@@ -123,24 +132,30 @@ export function RcaBox({ rca, run }: { rca: RcaBlock; run?: RunInfo }) {
               <li key={i} className="flex gap-1.5 text-[11px] text-slate-700">
                 <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600" />
                 <span><span className="font-semibold">{a.owner}:</span> {a.action}
-                  {a.scenario_prompt ? (
+                  {/* pack:only planning */}
+                  {a.scenario_prompt && handoff("/planning/scenarios") ? (
                     <Link href={`/planning/scenarios?builder=${encodeURIComponent(a.scenario_prompt)}`}
                       className="ml-1 inline-flex items-center gap-0.5 font-medium text-violet-700 hover:underline">
                       Run in Scenario Builder <ArrowRight className="h-3 w-3" />
                     </Link>
                   ) : null}
-                  {a.recovery_prompt ? (
+                  {/* pack:end */}
+                  {/* pack:only supply */}
+                  {a.recovery_prompt && handoff("/replenishment/recovery") ? (
                     <Link href={`/replenishment/recovery?q=${encodeURIComponent(a.recovery_prompt)}`}
                       className="ml-1 inline-flex items-center gap-0.5 font-medium text-emerald-700 hover:underline">
                       Build a recovery plan <ArrowRight className="h-3 w-3" />
                     </Link>
                   ) : null}
-                  {a.sandbox_prompt ? (
+                  {/* pack:end */}
+                  {/* pack:only hop */}
+                  {a.sandbox_prompt && handoff("/hop/sandbox") ? (
                     <Link href={`/hop/sandbox?q=${encodeURIComponent(a.sandbox_prompt)}`}
                       className="ml-1 inline-flex items-center gap-0.5 font-medium text-teal-700 hover:underline">
                       Build it in a sandbox <ArrowRight className="h-3 w-3" />
                     </Link>
                   ) : null}
+                  {/* pack:end */}
                 </span>
               </li>
             ))}
@@ -154,14 +169,17 @@ export function RcaBox({ rca, run }: { rca: RcaBlock; run?: RunInfo }) {
 
 export const fmtN = (v: unknown) => (typeof v === "number" ? v.toLocaleString("en-AU", { maximumFractionDigits: 1 }) : "–");
 
-/** PHP 2.0M / PHP -469K, signed, the way the planning pages write money. */
-const fmtPhp = (v: unknown) => {
+// pack:only planning
+/** A$2.0M / -A$469K, signed, the way the planning pages write money. */
+const fmtAud = (v: unknown) => {
   if (typeof v !== "number" || !Number.isFinite(v)) return "–";
   const a = Math.abs(v), s = v < 0 ? "−" : v > 0 ? "+" : "";
-  return a >= 1e6 ? `${s}PHP ${(a / 1e6).toFixed(1)}M` : a >= 1e3 ? `${s}PHP ${Math.round(a / 1e3)}K` : `${s}PHP ${Math.round(a)}`;
+  return a >= 1e6 ? `${s}A$${(a / 1e6).toFixed(1)}M` : a >= 1e3 ? `${s}A$${Math.round(a / 1e3)}K` : `${s}A$${Math.round(a)}`;
 };
+// pack:end
 const G_TONE: Record<string, string> = { BLOCK: "text-red-700", CAUTION: "text-amber-800", PASS: "text-emerald-700" };
 
+// pack:only planning
 /** The Scenario Builder's answer: each DRAFT it wrote, compared on sales, GP, GP
  *  rate and stock, with its guardrails, and a link to that draft in the sandbox,
  *  where a planner submits and approves it. */
@@ -175,7 +193,7 @@ export function ScenarioCard({ s, run }: { s: ScenarioBlock; run?: RunInfo }) {
         <span className="ml-auto flex items-center gap-2"><RunBadge run={run} /><Pill tone="slate">{opts.length} draft{opts.length === 1 ? "" : "s"} in the sandbox</Pill></span>
       </div>
       <h2 className="mt-3 text-base font-semibold leading-snug text-slate-900">{s.goal}</h2>
-      <p className="mt-1 text-xs text-slate-600">{[s.node, s.half, s.target_gp_php ? `target ${fmtPhp(s.target_gp_php).replace("+", "")} GP` : null].filter(Boolean).join(" · ")}</p>
+      <p className="mt-1 text-xs text-slate-600">{[s.node, s.half, s.target_gp_aud ? `target ${fmtAud(s.target_gp_aud).replace("+", "")} GP` : null].filter(Boolean).join(" · ")}</p>
       <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 bg-white">
         <table className="w-full text-[11px]">
           <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
@@ -192,10 +210,10 @@ export function ScenarioCard({ s, run }: { s: ScenarioBlock; run?: RunInfo }) {
                     <div className="font-medium text-slate-900">{o.label}{rec ? <> <Pill tone="green">recommended</Pill></> : null}{o.achievable === false ? <> <Pill tone="red">not achievable</Pill></> : null}</div>
                     {o.binding_assumption && <div className="text-[10px] text-slate-500">{o.binding_assumption}</div>}
                   </td>
-                  <td className="px-2.5 py-1.5 text-right font-mono">{fmtPhp(o.sales_delta_php)}</td>
-                  <td className="px-2.5 py-1.5 text-right font-mono font-semibold">{fmtPhp(o.gp_delta_php)}</td>
+                  <td className="px-2.5 py-1.5 text-right font-mono">{fmtAud(o.sales_delta_aud)}</td>
+                  <td className="px-2.5 py-1.5 text-right font-mono font-semibold">{fmtAud(o.gp_delta_aud)}</td>
                   <td className="px-2.5 py-1.5 text-right font-mono">{typeof o.gp_rate_delta_pp === "number" ? `${o.gp_rate_delta_pp > 0 ? "+" : ""}${o.gp_rate_delta_pp} pp` : "–"}</td>
-                  <td className="px-2.5 py-1.5 text-right font-mono">{fmtPhp(o.stock_delta_php)}</td>
+                  <td className="px-2.5 py-1.5 text-right font-mono">{fmtAud(o.stock_delta_aud)}</td>
                   <td className="px-2.5 py-1.5">
                     <ul className="space-y-0.5">{(o.guardrails ?? []).map((g, k) => <li key={k} className={G_TONE[g.level] ?? "text-slate-600"}><span className="font-semibold">{g.level.toLowerCase()}</span> {g.message}</li>)}</ul>
                   </td>
@@ -216,6 +234,7 @@ export function ScenarioCard({ s, run }: { s: ScenarioBlock; run?: RunInfo }) {
     </div>
   );
 }
+// pack:end
 
 /** The narrative, styled element by element: the app has no typography plugin. */
 export function Markdown({ text }: { text: string }) {
@@ -247,8 +266,11 @@ export function AgentAnswer({ t, tag, card }: { t: Turn; tag: BlockTag; card?: (
   return (
     <div className="space-y-4">
       {s.block ? (
-        card ? card(s.block) : tag === "rca" ? <RcaBox rca={s.block as RcaBlock} run={t.run} /> 
-          : tag === "scenario" ? <ScenarioCard s={s.block as ScenarioBlock} run={t.run} /> : null
+        card ? card(s.block) : tag === "rca" ? <RcaBox rca={s.block as RcaBlock} run={t.run} />
+          // pack:only planning
+          : tag === "scenario" ? <ScenarioCard s={s.block as ScenarioBlock} run={t.run} />
+          // pack:end
+          : null
       ) : working ? (
         <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-xs text-amber-900">
           <Loader2 className="h-4 w-4 animate-spin" />

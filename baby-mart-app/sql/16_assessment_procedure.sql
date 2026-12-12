@@ -131,17 +131,17 @@ BEGIN
     -- outright and no assessment could be produced at all.
     SELECT OBJECT_CONSTRUCT(
              'rbu',                RBU,
-             'sales_fc_php',       ROUND(SLS_FC_PHP, 0),
-             'sales_bud_php',      ROUND(SLS_BUD_PHP, 0),
-             'sales_f26_php',      ROUND(SLS_F26_PHP, 0),
-             'var_to_bud_php',     ROUND(VAR_TO_BUD_PHP, 0),
+             'sales_fc_aud',       ROUND(SLS_FC_AUD, 0),
+             'sales_bud_aud',      ROUND(SLS_BUD_AUD, 0),
+             'sales_f26_aud',      ROUND(SLS_F26_AUD, 0),
+             'var_to_bud_aud',     ROUND(VAR_TO_BUD_AUD, 0),
              'var_to_bud_pct',     VAR_TO_BUD_PCT,
              'lfl_growth_pct',     LFL_GROWTH_PCT,
              'pos_gp_pct_fc',      GP_PCT_FC,
              'pos_gp_pct_bud',     GP_PCT_BUD,
              'pos_gp_gap_pp',      GP_GAP_PP,
              'units_fc',           UNITS_FC,
-             'asp_fc_php',         ASP_FC_PHP,
+             'asp_fc_aud',         ASP_FC_AUD,
              'option_count',       OPT_TOTAL_FC,
              'option_new_pct',     OPT_NEW_PCT)
       INTO :v_plan_rbu
@@ -152,9 +152,9 @@ BEGIN
              'department',      DEPARTMENT,
              'code',            DEPARTMENT_CODE,
              'strategy',        DECODE(LFL_STRATEGY, 'G', 'Grow', 'D', 'Planned decline', LFL_STRATEGY),
-             'sales_fc_php',    ROUND(SLS_FC_PHP, 0),
-             'sales_bud_php',   ROUND(SLS_BUD_PHP, 0),
-             'var_to_bud_php',  ROUND(VAR_TO_BUD_PHP, 0),
+             'sales_fc_aud',    ROUND(SLS_FC_AUD, 0),
+             'sales_bud_aud',   ROUND(SLS_BUD_AUD, 0),
+             'var_to_bud_aud',  ROUND(VAR_TO_BUD_AUD, 0),
              'var_to_bud_pct',  VAR_TO_BUD_PCT,
              'lfl_growth_pct',  LFL_GROWTH_PCT,
              'pos_gp_pct_fc',   GP_PCT_FC,
@@ -171,7 +171,7 @@ BEGIN
              'class',          CLASS,
              'department',     DEPARTMENT,
              'strategy',       DECODE(LFL_STRATEGY, 'G', 'Grow', 'D', 'Planned decline', LFL_STRATEGY),
-             'sales_fc_php',   ROUND(SLS_FC_PHP, 0),
+             'sales_fc_aud',   ROUND(SLS_FC_AUD, 0),
              'var_to_bud_pct', VAR_TO_BUD_PCT,
              'lfl_growth_pct', LFL_GROWTH_PCT,
              'pos_gp_pct_fc',  GP_PCT_FC,
@@ -182,12 +182,12 @@ BEGIN
 
     SELECT ARRAY_AGG(OBJECT_CONSTRUCT(
              'department',          DEPARTMENT,
-             'stock_php',           ROUND(STOCK_PHP, 0),
-             'on_order_php',        ROUND(ON_ORDER_PHP, 0),
+             'stock_aud',           ROUND(STOCK_AUD, 0),
+             'on_order_aud',        ROUND(ON_ORDER_AUD, 0),
              'cover_weeks_stock_only',    FORWARD_COVER_WEEKS,
              'cover_weeks_incl_on_order', TOTAL_COVER_WEEKS,
              'target_cover_weeks',  TARGET_COVER_WEEKS,
-             'otb_available_php',   ROUND(OTB_AVAILABLE_PHP, 0),
+             'otb_available_aud',   ROUND(OTB_AVAILABLE_AUD, 0),
              'buy_status',          BUY_STATUS))
       INTO :v_otb_depts
       FROM BABY_MART_DEMO.ANALYTICS.VW_OTB_SUMMARY
@@ -208,8 +208,8 @@ BEGIN
              'cover_weeks_stock_only',    FORWARD_COVER_WEEKS,
              'cover_weeks_incl_on_order', TOTAL_COVER_WEEKS,
              'target_cover_weeks',  TARGET_COVER_WEEKS,
-             'otb_available_php',   ROUND(OTB_AVAILABLE_PHP, 0),
-             'stock_php',           ROUND(STOCK_PHP, 0)))
+             'otb_available_aud',   ROUND(OTB_AVAILABLE_AUD, 0),
+             'stock_aud',           ROUND(STOCK_AUD, 0)))
       INTO :v_otb_flagged
       FROM BABY_MART_DEMO.ANALYTICS.VW_OTB_SUMMARY
      WHERE PLAN_LEVEL = 'CLASS' AND BUY_STATUS <> 'BALANCED';
@@ -233,14 +233,14 @@ BEGIN
              'po_count',         PO_COUNT,
              'delayed_pos',      DELAYED_COUNT,
              'avg_slip_days',    AVG_SLIP,
-             'committed_php',    ROUND(COMMITTED, 0)))
+             'committed_aud',    ROUND(COMMITTED, 0)))
       INTO :v_suppliers
       FROM (
         SELECT SUPPLIER_NAME, SOURCING_COUNTRY,
                COUNT(*) AS PO_COUNT,
                COUNT_IF(STATUS = 'DELAYED') AS DELAYED_COUNT,
                ROUND(AVG(IFF(STATUS = 'DELAYED', ETA_SLIP_DAYS, NULL)), 1) AS AVG_SLIP,
-               SUM(COMMITTED_PHP) AS COMMITTED
+               SUM(COMMITTED_AUD) AS COMMITTED
           FROM BABY_MART_DEMO.ANALYTICS.FACT_SUPPLIER_COMMITMENT
          GROUP BY SUPPLIER_NAME, SOURCING_COUNTRY
       );
@@ -390,7 +390,7 @@ BEGIN
   -- entirely rather than sent as nulls the model has to reason about.
   v_metrics := TO_JSON(OBJECT_CONSTRUCT(
     'scope',                  :v_scope,
-    'planning_currency',      IFF(:v_scope IN ('PLANNING','BOTH'), 'PHP', NULL),
+    'planning_currency',      IFF(:v_scope IN ('PLANNING','BOTH'), 'AUD', NULL),
     'commercial_currency',    IFF(:v_scope IN ('COMMERCIAL','BOTH'), 'AUD', NULL),
     'planning_horizon',       IFF(:v_scope IN ('PLANNING','BOTH'), 'F27 H1 (Jan-Jun 2027)', NULL),
     'commercial_fiscal_year', IFF(:v_scope IN ('COMMERCIAL','BOTH'), :v_cy, NULL),
@@ -439,8 +439,8 @@ BEGIN
     || 'estimate or infer a figure.' || CHAR(10)
     || '- Copy numeric values VERBATIM. Never recompute, re-derive or re-round: '
     || 'if var_to_bud_pct is -13.3, write -13.3%, not -13%.' || CHAR(10)
-    || '- Never restate a metric as something it is not. sales_fc_php is TOTAL '
-    || 'forecast sales, NOT a variance. Use var_to_bud_php / var_to_bud_pct for '
+    || '- Never restate a metric as something it is not. sales_fc_aud is TOTAL '
+    || 'forecast sales, NOT a variance. Use var_to_bud_aud / var_to_bud_pct for '
     || 'the gap to budget, pos_gp_gap_pp for a margin RATE gap in percentage '
     || 'points, and margin_gap_aud for a margin gap in CASH. These are different '
     || 'quantities; do not substitute one for another.' || CHAR(10)
@@ -450,10 +450,9 @@ BEGIN
     || 'category-level data is present in this dataset" tell the reader nothing '
     || 'about the business; if a section has no data behind it, write only what '
     || 'the supplied data does support and say nothing about what is missing.' || CHAR(10)
-    || '- CURRENCY: planning figures (anything _php) are Philippine Pesos and '
-    || 'belong to the F27 H1 merchandise plan. Category and vendor figures '
-    || '(anything _aud) are Australian Dollars. Never convert between them and '
-    || 'never total them together.' || CHAR(10)
+    || '- CURRENCY: every amount is in Australian dollars. Planning figures belong '
+    || 'to the F27 H1 merchandise plan; category and vendor figures are historic '
+    || 'sell-through. Never total the two together.' || CHAR(10)
     || '- A strategy of "Planned decline" marks a DELIBERATE managed exit. Do not '
     || 'report its negative growth as a risk; judge it against budget. Write the '
     || 'strategy in words, never as a code.' || CHAR(10)

@@ -133,4 +133,4 @@ CREATE OR REPLACE SEMANTIC VIEW BABY_MART_DEMO.ANALYTICS.SV_CATEGORY_MANAGER_PLA
     difot.on_time_orders AS SUM(difot.on_time_fact) COMMENT = 'Orders on time',
     suppliers.avg_lead_time_days AS AVG(suppliers.lead_time_fact) COMMENT = 'Average lead time days'
   )
-  COMMENT = 'Baby Mart category data: sales, customers, promotions, competitor prices and supplier DIFOT by brand and supplier. Plain model with no business rules (the Ontology compare page baseline).';
+  COMMENT = 'Baby Mart category data: sales, customers, promotions, competitor prices and supplier DIFOT by brand and supplier. Plain model with no business rules (the Agent Context compare baseline).';

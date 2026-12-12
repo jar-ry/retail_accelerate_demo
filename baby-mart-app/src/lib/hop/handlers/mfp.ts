@@ -125,7 +125,7 @@ async function writeVersion(run: Run, changed: ReturnType<typeof changes>, uploa
 
 async function editCell(b: EditRequest & { entityCode?: string; planLevel?: string; column?: string; newValue?: number; currentValue?: number | null }, user: string) {
   if (b.planLevel !== "DEPARTMENT") {
-    throw new HopError(400, "An RBU row adds up its departments. Change a department and the RBU follows.");
+    throw new HopError(400, "A division row adds up its departments. Change a department and the division follows.");
   }
   const col = COLUMN.get(b.column ?? "");
   if (!col) throw new HopError(400, `'${b.column}' is not a product plan column.`);
@@ -216,7 +216,7 @@ async function setMix(b: EditRequest & { mixes?: { rbu: string; pct: number }[] 
   const mixes = b.mixes ?? [];
   const rows = await q(`SELECT RBU_CODE, PLAN_MIX_PCT_STATED, PLAN_SALES_AUD FROM ${S}.RBU_MIX_TARGET WHERE IS_TRADED`);
   if (mixes.length !== rows.length || !rows.every((r) => mixes.some((m) => m.rbu === r.RBU_CODE))) {
-    throw new HopError(400, "Give a mix for every traded RBU, so they can be checked to add to 100%.");
+    throw new HopError(400, "Give a mix for every traded division, so they can be checked to add to 100%.");
   }
   if (mixes.some((m) => typeof m.pct !== "number" || !Number.isFinite(m.pct) || m.pct < 0 || m.pct > 1)) {
     throw new HopError(400, "Each mix must be between 0% and 100%, as a decimal.");

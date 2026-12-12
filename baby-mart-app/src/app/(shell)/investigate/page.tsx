@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { withBase } from "@/lib/sample/config";
 
 // ─── /investigate: merged into the Category Agent ────────────────────────────
 //
@@ -14,7 +15,7 @@ import { useEffect } from "react";
 export default function BrandInvestigateRedirect() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("q");
-    window.location.replace(`/agent?mode=investigate${q ? `&q=${encodeURIComponent(q)}` : ""}`);
+    window.location.replace(withBase(`/agent?mode=investigate${q ? `&q=${encodeURIComponent(q)}` : ""}`));
   }, []);
   return <div className="p-6 text-sm text-slate-500">Opening the Category Agent…</div>;
 }

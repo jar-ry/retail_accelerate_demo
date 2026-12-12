@@ -131,7 +131,7 @@ export function MixDialog({ mix, reasons, own, locked, act, onClose }: {
     if (r.error) setErr(r.error); else onClose();
   };
   return (
-    <Modal title="RBU mix" subtitle="The agreed share of the store plan each RBU must deliver. Saving re-strikes every RBU's budget from today's store plan total." onClose={onClose}>
+    <Modal title="Division mix" subtitle="The agreed share of the store plan each division must deliver. Saving re-strikes every division's budget from today's store plan total." onClose={onClose}>
       <div className="space-y-3">
         {mix.map((m) => (
           <Field key={String(m.RBU_CODE)} label={`${m.RBU_CODE} ${m.RBU_DESCRIPTION} (%)`} hint={`Last year measured ${pct(toNum(m.LY_MIX_PCT_MEASURED), 2)}; stated ${pct(toNum(m.LY_MIX_PCT_STATED), 2)}`}>

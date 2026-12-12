@@ -2,6 +2,7 @@
 
 import { BarChart3, CheckCircle2, Database, FlaskConical, Loader2, MessagesSquare, MinusCircle, PenLine, Search, ShieldCheck, Sigma, Users, XCircle } from "lucide-react";
 import type { Step, Turn } from "./useAgentRun";
+import { SampleAiBadge } from "@/components/sample/SampleAiBadge";
 
 // ─── Progress: the agent's steps as they happen ──────────────────────────────
 //
@@ -13,41 +14,111 @@ import type { Step, Turn } from "./useAgentRun";
 type Meta = { icon: typeof Database; label: string };
 
 const TOOL_META: Record<string, Meta> = {
+  // pack:only campaign
   CustomerSignals: { icon: Users, label: "Cortex Analyst · Customer life stage and value" },
+  // pack:end
+  // pack:only campaign
   CustomerVoice: { icon: Sigma, label: "Cortex Analyst · Customer voice" },
+  // pack:end
+  // pack:only campaign
   CampaignResults: { icon: Database, label: "Cortex Analyst · Campaign results" },
+  // pack:end
+  // pack:only campaign,nps
   VoiceSearch: { icon: Search, label: "Cortex Search · Customer verbatims" },
+  // pack:end
+  // pack:only campaign
   SizeAudience: { icon: Users, label: "Tool · Size the audience" },
+  // pack:end
+  // pack:only campaign
   CheckCampaignGuardrails: { icon: ShieldCheck, label: "Tool · Stock, sentiment and overlap guardrails" },
+  // pack:end
+  // pack:only campaign
   EstimateLift: { icon: FlaskConical, label: "Tool · Expected lift from past campaigns" },
+  // pack:end
+  // pack:only campaign
   CreateCampaignDraft: { icon: PenLine, label: "Tool · Create the draft brief" },
+  // pack:end
+  // pack:only campaign
   CampaignEvidence: { icon: Database, label: "Tool · Campaign evidence pack" },
+  // pack:end
+  // pack:only campaign
   TestHypothesis: { icon: FlaskConical, label: "Tool · Test a hypothesis" },
+  // pack:end
+  // pack:only planning
   PlanEvidence: { icon: Database, label: "Tool · Plan evidence pack" },
+  // pack:end
+  // pack:only planning
   TestPlanHypothesis: { icon: FlaskConical, label: "Tool · Test a cause of the gap" },
+  // pack:end
+  // pack:only planning
   PlanData: { icon: Sigma, label: "Cortex Analyst · Merchandise plan" },
+  // pack:end
+  // pack:only planning
   OptionSearch: { icon: Search, label: "Cortex Search · Option range" },
+  // pack:end
+  // pack:only planning
   GoalSeek: { icon: FlaskConical, label: "Solver · Goal seek GP (draft scenarios)" },
+  // pack:end
+  // pack:only planning
   RangeCut: { icon: PenLine, label: "Solver · Range rationalisation (draft scenario)" },
+  // pack:end
+  // pack:only planning
   ScenarioReview: { icon: ShieldCheck, label: "Tool · Scenario impact and guardrails" },
+  // pack:end
+  // pack:only hop
   StoreEvidence: { icon: Database, label: "Tool · Store plan evidence pack" },
+  // pack:end
+  // pack:only hop
   TestStoreHypothesis: { icon: FlaskConical, label: "Tool · Test a cause of the LFL gap" },
+  // pack:end
+  // pack:only hop
   ChainEvidence: { icon: Database, label: "Tool · Planning chain evidence pack" },
+  // pack:end
+  // pack:only hop
   TestChainGap: { icon: FlaskConical, label: "Tool · Test a cause of the chain gap" },
+  // pack:end
+  // pack:only category
   BrandEvidence: { icon: Database, label: "Tool · Brand evidence pack (POS)" },
+  // pack:end
+  // pack:only category
   TestBrandHypothesis: { icon: FlaskConical, label: "Tool · Test a cause of the brand's move" },
+  // pack:end
+  // pack:only category
   CheckReportedDemand: { icon: ShieldCheck, label: "Tool · Reported demand vs POS" },
+  // pack:end
+  // pack:only supply
   StockoutEvidence: { icon: Database, label: "Tool · Stockout evidence pack" },
+  // pack:end
+  // pack:only supply
   BuildRecoveryPlan: { icon: PenLine, label: "Solver · Cost the recovery options (draft plan)" },
+  // pack:end
+  // pack:only supply
   DifotEvidence: { icon: Database, label: "Tool · Supplier DIFOT evidence pack" },
+  // pack:end
+  // pack:only supply
   TestDifotHypothesis: { icon: FlaskConical, label: "Tool · Test a cause of the DIFOT miss" },
+  // pack:end
+  // pack:only category
   NegotiationEvidence: { icon: Database, label: "Tool · Negotiation evidence pack" },
+  // pack:end
+  // pack:only category
   BuildNegotiationBrief: { icon: PenLine, label: "Solver · Size the asks (draft brief)" },
+  // pack:end
+  // pack:only hop
   SandboxEvidence: { icon: Database, label: "Tool · Store plan position" },
+  // pack:end
+  // pack:only hop
   BuildSandbox: { icon: PenLine, label: "Solver · Cost the sandbox options (draft proposal)" },
+  // pack:end
+  // pack:only nps
   NpsEvidence: { icon: Database, label: "Tool · NPS evidence pack" },
+  // pack:end
+  // pack:only nps
   TestNpsCause: { icon: FlaskConical, label: "Tool · Test a cause of the NPS move" },
+  // pack:end
+  // pack:only nps
   CustomerSentiment: { icon: Sigma, label: "Cortex Analyst · Customer sentiment" },
+  // pack:end
   system_execute_sql: { icon: Database, label: "Running the query" },
   data_to_chart: { icon: BarChart3, label: "Building a chart" },
 };
@@ -74,7 +145,12 @@ export function describeInput(name: string, input: unknown): string {
   if (name === "CampaignEvidence") return String(o.CAMPAIGN_ID ?? "");
   if (name === "PlanEvidence") return String(o.NODE ?? "");
   if (name === "TestPlanHypothesis") return `${o.NODE} · split by ${String(o.DIMENSION)}`;
-  if (name === "GoalSeek") return [o.NODE, typeof o.TARGET_GP_PHP === "number" ? `PHP ${(o.TARGET_GP_PHP / 1e6).toFixed(1)}M GP` : null, o.HALF].filter(Boolean).join(" · ");
+  if (name === "GoalSeek") {
+    const t = typeof o.TARGET_GP_AUD === "number" ? o.TARGET_GP_AUD : null;
+    // A class-level target is usually thousands: A$15K, not A$0.0M.
+    const gp = t === null ? null : t >= 1e6 ? `A$${(t / 1e6).toFixed(1)}M GP` : `A$${Math.round(t / 1e3)}K GP`;
+    return [o.NODE, gp, o.HALF].filter(Boolean).join(" · ");
+  }
   if (name === "RangeCut") return [o.CLASS_NAME, o.BOTTOM_PCT ? `bottom ${o.BOTTOM_PCT}%` : null, o.HALF].filter(Boolean).join(" · ");
   if (name === "ScenarioReview") return String(o.SCENARIO_ID ?? "");
   if (name === "StoreEvidence") return String(o.SCOPE ?? "");
@@ -136,6 +212,7 @@ export function ProgressTrail({ t, compact }: { t: Turn; compact?: boolean }) {
       <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
           <MessagesSquare className="h-3.5 w-3.5 text-amber-600" />Progress
+          <SampleAiBadge className="ml-1" />
         </div>
         <div className="text-[10px] text-slate-500">{steps.length} step{steps.length === 1 ? "" : "s"}{t.done ? ` · ${secs}s` : ""}</div>
       </div>

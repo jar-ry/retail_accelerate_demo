@@ -33,7 +33,7 @@ USE SCHEMA BABY_MART_DEMO.ANALYTICS;
 -- ---------- 1. The supply clock ----------
 CREATE TABLE IF NOT EXISTS BABY_MART_DEMO.ANALYTICS.SUPPLY_SETTING (
   SETTING_KEY VARCHAR PRIMARY KEY, SETTING_VALUE VARCHAR, VALUE_TYPE VARCHAR, LABEL VARCHAR, DESCRIPTION VARCHAR
-) COMMENT = 'Operator settings for the supply persona. AS_OF_DATE is the supply demo clock.';
+) COMMENT = 'Supply settings: the recovery solver''s assumptions. AS_OF_DATE is the supply demo clock.';
 
 MERGE INTO BABY_MART_DEMO.ANALYTICS.SUPPLY_SETTING t
 USING (SELECT * FROM VALUES

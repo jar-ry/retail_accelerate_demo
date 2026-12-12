@@ -29,7 +29,7 @@ USE ROLE ACCOUNTADMIN;
 USE WAREHOUSE DEMO_LOAD_WH;
 
 CREATE SCHEMA IF NOT EXISTS BABY_MART_DEMO.HEAD_OF_PLANNING
-  COMMENT = 'Head of Planning - WSSI and MFP. Store plan -> RBU mix -> MFP -> range, on Baby Mart data, AUD.';
+  COMMENT = 'Head of Planning - WSSI and MFP. Store plan -> division (RBU) mix -> MFP -> range, on Baby Mart data, AUD.';
 USE SCHEMA BABY_MART_DEMO.HEAD_OF_PLANNING;
 
 -- ---------- 1. The calendar spine ----------

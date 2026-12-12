@@ -5,10 +5,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { Lightbulb, TableProperties } from "lucide-react";import {
-  Breadcrumb, PageHeader, KpiCard, Card, CurrencyToggle, StrategyPill, BuyStatusPill,
+  Breadcrumb, PageHeader, KpiCard, Card, StrategyPill, BuyStatusPill,
   Loading, ErrorState, Th, Td,
   fmtMoney, fmtMoneyExact, fmtPct, fmtPctSigned, fmtPp, fmtNum, varianceClass,
-  type Currency,
 } from "../../../_components/ui";
 import { SettingTip, ColumnLegend, COVER_COLUMNS, MFP_COLUMNS } from "../../../_components/settingTip";
 import { toPathSegment, fromPathSegment } from "@/lib/class-slug";
@@ -35,7 +34,6 @@ type Week = {
 };
 
 type Response = {
-  currency: Currency;
   department: string;
   class: string;
   total: MfpRow;
@@ -74,12 +72,10 @@ export default function MfpClassPage() {
   const params = useParams();
   const department = fromPathSegment(params.dept as string);
   const klass = fromPathSegment(params.class as string);
-  const [currency, setCurrency] = useState<Currency>("PHP");
   const [tab, setTab] = useState<Tab>("weekly");
 
   const { data, error, loading } = usePlanningData<Response>(
-    `mfp/${toPathSegment(department)}/${toPathSegment(klass)}`,
-    currency
+    `mfp/${toPathSegment(department)}/${toPathSegment(klass)}`
   );
 
   const backHref = `/planning/mfp/${toPathSegment(department)}`;
@@ -140,21 +136,19 @@ export default function MfpClassPage() {
             >
               <Lightbulb className="w-3.5 h-3.5" /> AI insights
             </Link>
-            <CurrencyToggle currency={currency} onChange={setCurrency}
-              fxTip={<SettingTip settingKeys={["FX_RATE_PHP_AUD"]} align="right" />} />
           </>
         }
       />
 
       <div className="grid grid-cols-6 gap-3 mb-6">
-        <KpiCard label="Forecast Sales" value={fmtMoney(t.salesFc, currency)}
-          sub={`Budget ${fmtMoney(t.salesBud, currency)}`} />
+        <KpiCard label="Forecast Sales" value={fmtMoney(t.salesFc)}
+          sub={`Budget ${fmtMoney(t.salesBud)}`} />
         <KpiCard label="Var to Budget" value={fmtPctSigned(t.varToBudPct)}
-          sub={fmtMoney(t.varToBud, currency)} subClass={varianceClass(t.varToBudPct)} />
+          sub={fmtMoney(t.varToBud)} subClass={varianceClass(t.varToBudPct)} />
         <KpiCard label="POS Margin" value={fmtPct(t.gpPctFc)}
           sub={`${fmtPp(t.gpGapPp)} vs budget`} subClass={varianceClass(t.gpGapPp)} />
-        <KpiCard label="ASP" value={fmtMoneyExact(t.aspFc, currency)}
-          sub={`LY ${fmtMoneyExact(t.aspLy, currency)}`} />
+        <KpiCard label="ASP" value={fmtMoneyExact(t.aspFc)}
+          sub={`LY ${fmtMoneyExact(t.aspLy)}`} />
         <KpiCard
           label={<>Stock Cover <SettingTip settingKeys={["BUY_OVERBUY_MULT", "BUY_UNDERBUY_MULT"]}
             extra={bp ? [{ label: "This class's target", value: `${bp.targetCoverWeeks.toFixed(1)}w` }] : undefined} /></>}
@@ -171,7 +165,7 @@ export default function MfpClassPage() {
           } />
         <KpiCard
           label={<>Open-to-Buy <SettingTip settingKeys={["OTB_PLANNED_FACTOR"]} align="right" /></>}
-          value={bp ? fmtMoney(bp.otbAvailable, currency) : "–"}
+          value={bp ? fmtMoney(bp.otbAvailable) : "–"}
           sub={bp && bp.otbAvailable < 0 ? "Already overcommitted" : "Available to spend"}
           subClass={bp && bp.otbAvailable < 0 ? "text-amber-700" : "text-slate-500"} />
       </div>
@@ -222,7 +216,7 @@ export default function MfpClassPage() {
                 height: 320, margin: { l: 60, r: 55, t: 10, b: 50 },
                 font: { family: "Inter, system-ui, sans-serif", size: 11 },
                 barmode: "group", showlegend: true, legend: { orientation: "h", y: -0.22 },
-                yaxis: { title: { text: currency }, gridcolor: "#f1f5f9" },
+                yaxis: { title: { text: "AUD" }, gridcolor: "#f1f5f9" },
                 // rangemode "tozero" so cover is read against a true zero.
                 // Plotly's autorange started this axis near the lowest cover in
                 // the series (about 5w), which made a routine seasonal decline
@@ -262,15 +256,15 @@ export default function MfpClassPage() {
                     <tr key={w.weekEnding} className="border-b border-slate-50 hover:bg-slate-50">
                       <Td mono className="text-xs">{w.weekEnding}</Td>
                       <Td mono className="text-xs text-slate-400">{w.periodCode} {w.weekLabel}</Td>
-                      <Td align="right" mono>{fmtMoney(w.openingStock, currency)}</Td>
-                      <Td align="right" mono>{fmtMoney(w.sales, currency)}</Td>
-                      <Td align="right" mono>{fmtMoney(w.receipts, currency)}</Td>
-                      <Td align="right" mono>{fmtMoney(w.markdown, currency)}</Td>
-                      <Td align="right" mono className="font-semibold">{fmtMoney(w.closingStock, currency)}</Td>
-                      <Td align="right" mono>{fmtMoney(w.onOrder, currency)}</Td>
+                      <Td align="right" mono>{fmtMoney(w.openingStock)}</Td>
+                      <Td align="right" mono>{fmtMoney(w.sales)}</Td>
+                      <Td align="right" mono>{fmtMoney(w.receipts)}</Td>
+                      <Td align="right" mono>{fmtMoney(w.markdown)}</Td>
+                      <Td align="right" mono className="font-semibold">{fmtMoney(w.closingStock)}</Td>
+                      <Td align="right" mono>{fmtMoney(w.onOrder)}</Td>
                       <Td align="right" mono>{w.coverWeeks.toFixed(1)}w</Td>
                       <Td align="right" mono className={w.otbAvailable < 0 ? "text-amber-700" : ""}>
-                        {fmtMoney(w.otbAvailable, currency)}
+                        {fmtMoney(w.otbAvailable)}
                       </Td>
                       <Td align="center"><BuyStatusPill status={w.buyStatus} /></Td>
                     </tr>
@@ -314,10 +308,10 @@ export default function MfpClassPage() {
                           {p.periodType}
                         </span>
                       </Td>
-                      <Td align="right" mono>{fmtMoney(p.salesLy, currency)}</Td>
-                      <Td align="right" mono>{fmtMoney(p.salesBud, currency)}</Td>
-                      <Td align="right" mono>{fmtMoney(p.salesMrch, currency)}</Td>
-                      <Td align="right" mono className="font-semibold">{fmtMoney(p.salesFc, currency)}</Td>
+                      <Td align="right" mono>{fmtMoney(p.salesLy)}</Td>
+                      <Td align="right" mono>{fmtMoney(p.salesBud)}</Td>
+                      <Td align="right" mono>{fmtMoney(p.salesMrch)}</Td>
+                      <Td align="right" mono className="font-semibold">{fmtMoney(p.salesFc)}</Td>
                       <Td align="right" mono className={varianceClass(varPct)}>{fmtPctSigned(varPct)}</Td>
                     </tr>
                   );
@@ -361,7 +355,7 @@ export default function MfpClassPage() {
                         {po.etaSlipDays > 0 ? `+${po.etaSlipDays}d` : "–"}
                       </Td>
                       <Td align="right" mono>{fmtNum(po.committedUnits)}</Td>
-                      <Td align="right" mono>{fmtMoney(po.committed, currency)}</Td>
+                      <Td align="right" mono>{fmtMoney(po.committed)}</Td>
                       <Td align="center">
                         <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                           PO_STATUS_STYLE[po.status] ?? "text-slate-600 bg-slate-100"

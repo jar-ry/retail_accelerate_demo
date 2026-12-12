@@ -76,7 +76,7 @@ CREATE OR REPLACE TABLE BABY_MART_DEMO.ANALYTICS.PLANNING_SETTING (
     SETTING_KEY    VARCHAR(60)   NOT NULL,
     SETTING_VALUE  VARCHAR(200),
     VALUE_TYPE     VARCHAR(10),            -- DATE | NUMBER | STRING
-    CATEGORY       VARCHAR(30),            -- BUY_POSITION | EXCEPTIONS | CURRENCY | GRID | SCENARIO | GENERATION
+    CATEGORY       VARCHAR(30),            -- BUY_POSITION | EXCEPTIONS | GRID | SCENARIO | GENERATION
     AFFECTS        VARCHAR(12),            -- QUERY_TIME | GENERATION
     MIN_VALUE      FLOAT,
     MAX_VALUE      FLOAT,
@@ -149,10 +149,6 @@ FROM VALUES
 ('SCENARIO_TOP_DECILE_COUNT', '3', 'NUMBER', 'SCENARIO', 'QUERY_TIME', 1, 9,
  'Number of top productivity deciles treated as "popular SKUs" and therefore in scope for targeted price and promo activity.',
  'Popular-SKU decile count.', 50),
--- ---- Currency ----
-('FX_RATE_PHP_AUD', '36.1', 'NUMBER', 'CURRENCY', 'QUERY_TIME', 1, 200,
- 'Divisor applied to every PHP figure when the currency toggle is set to AUD.',
- 'PHP to AUD conversion rate.', 10),
 -- ---- Grid ----
 ('ACTUALS_CUTOFF_DATE', '2026-08-17', 'DATE', 'GRID', 'QUERY_TIME', NULL, NULL,
  'Weeks ending on or before this date carry an Act figure. Later weeks show a dash, and the Act/FC row falls back to FC from here on.',
@@ -250,7 +246,6 @@ SELECT
     NVL(MAX(IFF(SETTING_KEY = 'EXC_SUPPLIER_DELAY_MIN',  TRY_TO_DOUBLE(SETTING_VALUE), NULL)), 3)    AS SUPPLIER_DELAY_MIN,
     NVL(MAX(IFF(SETTING_KEY = 'EXC_SUPPLIER_DELAY_HIGH', TRY_TO_DOUBLE(SETTING_VALUE), NULL)), 6)    AS SUPPLIER_DELAY_HIGH,
     NVL(MAX(IFF(SETTING_KEY = 'SCENARIO_HORIZON_WEEKS',  TRY_TO_DOUBLE(SETTING_VALUE), NULL)), 26)   AS HORIZON_WEEKS,
-    NVL(MAX(IFF(SETTING_KEY = 'FX_RATE_PHP_AUD',         TRY_TO_DOUBLE(SETTING_VALUE), NULL)), 36.1) AS FX_RATE_PHP_AUD,
     NVL(MAX(IFF(SETTING_KEY = 'ACTUALS_CUTOFF_DATE',     TRY_TO_DATE(SETTING_VALUE),   NULL)),
         '2026-08-17'::DATE)                                                                          AS ACTUALS_CUTOFF_DATE
 FROM BABY_MART_DEMO.ANALYTICS.PLANNING_SETTING;

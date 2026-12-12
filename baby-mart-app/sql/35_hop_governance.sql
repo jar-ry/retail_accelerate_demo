@@ -230,7 +230,7 @@ INSERT INTO DESIGN_DECISION VALUES
    'Every LY figure ties to POS to the cent.', 'DECIDED', 'Head of Planning', '2026-05-22', 'PLANNING'),
   (5, 'Calendar labels', 'How is the fiscal year shown?',
    'Never a bare "FY27". Every half is shown with its calendar months: FY27 H1 - Jul-Dec 2026.',
-   'Baby Mart''s fiscal year runs Jul-Jun, and the Global Planning tab labels Jan-Jun 2027 as F27 H1. The same string means different weeks.',
+   'Baby Mart''s fiscal year runs Jul-Jun, and a merchandise plan can label Jan-Jun 2027 as F27 H1. The same string means different weeks.',
    'All period headers carry both keys.', 'DECIDED', 'Head of Planning', '2026-05-22', 'PLANNING'),
   (6, 'Budget phasing', 'How is the WSSI budget set for FY27 H1?',
    'The store plan, split to department by each department''s top-down LFL, so every week ties to the store plan.',

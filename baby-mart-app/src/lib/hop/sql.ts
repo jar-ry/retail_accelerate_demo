@@ -110,7 +110,7 @@ WHERE PLAN_LEVEL = 'DEPARTMENT'
   AND ABS(GROWTH_BREAK_PTS) * 100 >= (SELECT TRY_TO_NUMBER(SETTING_VALUE) FROM ${S}.PLANNING_SETTING WHERE SETTING_KEY = 'MATERIALITY_PTS')
 UNION ALL
 SELECT 'MFP_SHORTFALL', COUNT(*), 'HIGH',
-       'RBUs whose product plan falls short of their share of the store plan', '/hop/mfp'
+       'Divisions whose product plan falls short of their share of the store plan', '/hop/mfp'
 FROM ${S}.VW_PLANNING_CHAIN WHERE HOP = 3 AND VARIANCE_AUD < -0.005 * PARENT_VALUE_AUD
 UNION ALL
 SELECT 'BELOW_CREDIBLE_OFFER', COUNT(*), 'MEDIUM',

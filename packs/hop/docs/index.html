@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Head of Planning: Reconcile, Stress-Test and Sign Off the Plan · Snow Pack</title>
+  <meta name="description" content="Tie the store plan, the product plan and the weekly plan together, find where the plan is soft and why, try a fix in a sandbox, and prove every change to the locked plan has an owner. An illustrative Snowflake example on synthetic data." />
+  <link rel="icon" href="try/favicon.svg" />
+  <style>
+    :root { --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --blue: #0f766e; --blue-soft: #f0fdfa; --amber: #92400e; --amber-soft: #fffbeb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff; line-height: 1.55; }
+    a { color: var(--blue); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .mark { font-weight: 700; font-size: 14px; letter-spacing: .02em; }
+    .mark span { color: var(--muted); font-weight: 500; }
+    nav a { font-size: 14px; color: var(--muted); text-decoration: none; margin-left: 18px; }
+    nav a:hover { color: var(--ink); }
+    .hero { padding-top: 56px; padding-bottom: 28px; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+    h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.12; margin: 10px 0 14px; letter-spacing: -.01em; }
+    .lede { font-size: 18px; color: var(--muted); max-width: 720px; margin: 0 0 24px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none; }
+    .btn.primary { background: var(--blue); color: #fff; }
+    .btn.ghost { border: 1px solid var(--line); color: var(--ink); }
+    .note { margin-top: 26px; padding: 12px 14px; border: 1px solid #fde68a; background: var(--amber-soft); color: var(--amber); border-radius: 8px; font-size: 13.5px; }
+    figure { margin: 0; }
+    .shot { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, .08); background: #fff; }
+    .shot img { display: block; width: 100%; height: auto; }
+    figcaption { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+    .hero-shot { margin-top: 36px; }
+    section { padding: 48px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: -.01em; }
+    .sub { color: var(--muted); margin: 0 0 28px; max-width: 760px; }
+    .steps { display: grid; gap: 40px; }
+    .step { display: grid; grid-template-columns: 1fr 1.35fr; gap: 28px; align-items: center; }
+    .step:nth-child(even) .text { order: 2; }
+    .num { display: inline-flex; width: 28px; height: 28px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); align-items: center; justify-content: center; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+    .step h3 { font-size: 20px; margin: 0 0 8px; }
+    .step p { margin: 0 0 10px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+    .card h4 { margin: 0 0 6px; font-size: 15px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+    ol.run { padding-left: 20px; margin: 0; }
+    ol.run li { margin-bottom: 8px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+    footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13px; color: var(--muted); }
+    @media (max-width: 760px) {
+      .step { grid-template-columns: 1fr; }
+      .step:nth-child(even) .text { order: 0; }
+      .grid { grid-template-columns: 1fr; }
+      nav a.hide-sm { display: none; }
+      .hero { padding-top: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="mark">Snow Pack <span>· Retail</span></div>
+      <nav>
+        <a href="try/">Try it</a>
+        <a class="hide-sm" href="https://github.com/jar-ry/sfguide-plan-sign-off/blob/main/BUILD-GUIDE.md">Build guide</a>
+        <a href="https://github.com/jar-ry/sfguide-plan-sign-off">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div class="eyebrow">Planning governance · Cortex Agents</div>
+      <h1>Head of Planning: Reconcile, Stress-Test and Sign Off the Plan</h1>
+      <p class="lede">Tie the store plan, the product plan and the weekly plan together, find out where the plan is soft and why, try a fix in a sandbox, and prove every change to the locked plan has an owner.</p>
+      <div class="cta">
+        <a class="btn primary" href="try/">Try it in your browser</a>
+        <a class="btn ghost" href="https://github.com/jar-ry/sfguide-plan-sign-off#run-it-live">Run it on your account</a>
+      </div>
+      <figure class="hero-shot">
+        <div class="shot"><img src="images/hop-03-investigate.png" alt="The Planning Investigator separating store mix from rate for QLD" width="1035" height="790" /></div>
+        <figcaption>The Planning Investigator separates store mix from rate: QLD plans weaker mostly because of which stores it has.</figcaption>
+      </figure>
+      <div class="note">An illustrative example on synthetic data. Not a production solution and not official Snowflake software. Brand and supplier names belong to their owners; every figure is synthetic and describes no real company. The hosted example replays recorded AI runs and saves nothing.</div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <h2>The scenario</h2>
+        <p class="sub">The head of planning at Baby Mart owns the FY27 H1 plan the board signed in May. It's already short on the latest estimate, trading is behind last year, and someone has edited a locked number through a spreadsheet import.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="text">
+              <div class="num">1</div>
+              <h3>The locked plan</h3>
+              <p>The plan of record against the approved baseline, trading to date and the latest estimate, with an AI read of the screen in which every number is checked.</p>
+            </div>
+            <figure><div class="shot"><img src="images/hop-01-overview.png" alt="Overview of the locked plan, the latest estimate and trading to date" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">2</div>
+              <h3>Where the plan is weak</h3>
+              <p>Sixty stores, each with its own like-for-like and any recorded reason, by state, region and format.</p>
+            </div>
+            <figure><div class="shot"><img src="images/hop-02-store-plan.png" alt="The store plan by state, region and format" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">3</div>
+              <h3>Mix, not performance</h3>
+              <p>The Planning Investigator shows QLD isn't underperforming store for store: it has more of the store types that plan lower everywhere.</p>
+            </div>
+            <figure><div class="shot"><img src="images/hop-03-investigate.png" alt="The Planning Investigator's mix-against-rate answer" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">4</div>
+              <h3>Try it safely</h3>
+              <p>The Sandbox builder costs each option against the approved plan, and warns before you plan a store above the best performer or overwrite a recorded reason.</p>
+            </div>
+            <figure><div class="shot"><img src="images/hop-04-sandbox.png" alt="The Sandbox builder's options with guardrails" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">5</div>
+              <h3>Governance</h3>
+              <p>Every edit since approval with its owner and reason, and the one that failed the rules: a December like-for-like changed through a spreadsheet import, after lock, without escalation.</p>
+            </div>
+            <figure><div class="shot"><img src="images/hop-05-approve.png" alt="Approve and lock with the edits since approval and the failing one" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>What's inside</h2>
+        <p class="sub">One database, one XSMALL warehouse, and the app. <code>sql/setup.sql</code> creates it all in a worksheet; <code>sql/cleanup.sql</code> removes it.</p>
+        <div class="grid">
+          <div class="card"><h4>One governed model</h4><p>Store plan, MFP and WSSI are views over the same tables, and the reconciliations show any gap.</p></div>
+          <div class="card"><h4>Cortex Agents</h4><p>A Planning Investigator that separates mix from rate, and a Sandbox builder that costs what-ifs.</p></div>
+          <div class="card"><h4>Every edit owned</h4><p>Edits after approval carry an owner, a reason and an escalation, and are checked against the rules.</p></div>
+          <div class="card"><h4>Transactional writes</h4><p>Every change and its audit row commit together, or not at all.</p></div>
+          <div class="card"><h4>Checked answers</h4><p>Every figure an AI answer or screen insight writes is matched to its source, and shown as verified or not.</p></div>
+          <div class="card"><h4>Git integration</h4><p>The synthetic data loads straight from this repository. There's nothing to upload.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Run it</h2>
+        <ol class="run">
+          <li><strong>In your browser:</strong> <a href="try/">open the hosted example</a>. Sample data, recorded AI runs, no account.</li>
+          <li><strong>On your laptop:</strong> clone the repository, <code>npm ci</code>, <code>npm run dev</code>. It starts on the sample data.</li>
+          <li><strong>On your account:</strong> run <code>sql/setup.sql</code>, add your account to <code>.env.local</code>, and switch to Live. <a href="https://github.com/jar-ry/sfguide-plan-sign-off#run-it-live">Steps in the README</a>.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Illustrative example, provided under the Apache 2.0 license. Not an official Snowflake product and not supported by Snowflake Support. Running it in your account uses credits you pay for. AI output can be wrong; check it before you rely on it.</p>
+      <p>Owner: Jarry Chen · <a href="https://github.com/jar-ry/sfguide-plan-sign-off">github.com/jar-ry/sfguide-plan-sign-off</a></p>
+    </div>
+  </footer>
+</body>
+</html>

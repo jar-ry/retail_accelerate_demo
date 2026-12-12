@@ -54,11 +54,7 @@ export function CampaignCard({ c, run }: { c: CampaignBlock; run?: RunInfo }) {
         <ul className="mt-3 space-y-1">
           {c.guardrails.map((g, i) => (
             <li key={i} className={`flex gap-1.5 text-[11px] ${g.level === "BLOCK" ? "text-red-700" : "text-amber-800"}`}>
-              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" /><span><span className="font-semibold">{g.level.toLowerCase()}</span> {g.message}
-                {g.level === "BLOCK" && / is short at /.test(g.message) && c.promoted?.brand ? (
-                  // A stock BLOCK has a supply fix: an approved recovery plan lifts the stores from SHORT.
-                  <> <Link href={`/replenishment/recovery?q=${encodeURIComponent(`${c.promoted.brand} is short and blocking a campaign. Get it back on shelf.`)}`} className="font-medium underline">Ask Supply to recover stock</Link></>
-                ) : null}</span>
+              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" /><span><span className="font-semibold">{g.level.toLowerCase()}</span> {g.message}</span>
             </li>
           ))}
         </ul>

@@ -3,15 +3,13 @@
 --
 -- The builder pattern applied to a stockout: "Rascal + Friends is short in NSW,
 -- get it back". It finds which stores are out and why (the supplier's fill rate
--- and DIFOT), which DCs have stock to spare and which campaigns the shortage
--- blocks, then has the solver cost three options -- move stock between DCs, an
+-- and DIFOT) and which DCs have stock to spare, then has the solver cost three options -- move stock between DCs, an
 -- emergency PO, or both -- against doing nothing, and writes them as a DRAFT plan.
 --
 -- THE SOLVER COMPUTES, THE AGENT EXPLAINS, A PERSON APPROVES. The agent opens with
 -- a ```po_plan block and recommends; it cannot approve. Approving on the Stockout
 -- recovery page places the PO, books the transfer and -- when stock lands within a
--- week -- lifts the stores from SHORT to LOW in the campaign's supply position,
--- which unblocks the campaign. The app checks every figure in the answer against
+-- week -- lifts the stores from SHORT to LOW. The app checks every figure in the answer against
 -- the tool results. Tools: sql/46_supply_recovery.sql.
 -- ============================================================
 
@@ -41,8 +39,7 @@ instructions:
     1. EVIDENCE. Call StockoutEvidence for the brand, and the class and state if the question names them. If not,
        it picks the class and DC with the most stores out; use what it picked.
     2. SITUATION. State how many stores are out, the region's cover in weeks, sales lost per week, and the cause:
-       the supplier's fill rate since 1 May against before, and whether other DCs were filled in full. Name the
-       campaigns it blocks and how many treated members shop at the stores that are out.
+       the supplier's fill rate since 1 May against before, and whether other DCs were filled in full.
     3. BUILD. Call BuildRecoveryPlan once with the same brand, class and DC state, the target cover the user asked
        for (default 4) and the user's request as REQUEST. Never call it twice for the same question.
     4. COMPARE. Compare the options with doing nothing: when stock first lands, stockout days, lost sales, transfer
@@ -50,9 +47,8 @@ instructions:
        option the tool recommends and explain why in its terms (restores the target, lasts until supply the region
        can count on, earliest stock). Say plainly what the transfer-only option leaves exposed and what the PO
        option risks at the supplier's fill rate.
-    5. CAMPAIGN. Say what approval does for the campaign: an option whose first stock lands within 7 days moves the
-       stores from SHORT to LOW, which lifts the campaign's stock suppression and BLOCK guardrail; a PO-only option
-       does not.
+    5. STORES. Say what approval does for the stores: an option whose first stock lands within 7 days moves them
+       from SHORT to LOW; a PO-only option does not. Stay on supply: stores, DCs, the supplier and cost.
     6. VISUALISE. Call data_to_chart once: stockout days or lost sales by option, including doing nothing.
     You recommend; you never approve. A supply planner approves one option on the Stockout recovery page. Never write
     SQL. Never invent a number: every figure must come from a tool result.
@@ -72,8 +68,7 @@ instructions:
                   "lifts_shortage": true|false,
                   "guardrails": [{"level": "BLOCK|CAUTION|INFO", "message": "<message>"}]}],
      "recommended": "<option_id>",
-     "rationale": "<why the recommended option, in the tool's terms>",
-     "campaign_effect": "<what approving it does for the campaign>"}
+     "rationale": "<why the recommended option, in the tool's terms>"}
     ```
     Copy every option and its numbers from BuildRecoveryPlan exactly; 3-5 key_evidence items (each value at most 12
     characters, e.g. "12 of 17", "38%", "AUD 467"). After the block, write short markdown sections: What is happening,
@@ -92,8 +87,7 @@ tools:
         Stockout evidence for a brand, optionally a class and a DC state (NSW, VIC, QLD, SA, WA; ACT, TAS and NT map to
         their DC). Returns the region's stores out and cover, sales lost per week, stock and spare stock at every DC,
         the cause (the supplier's fill rate since 1 May against before, short-shipped POs, open POs, other DCs' fill),
-        the supplier's weekly DIFOT, lead time and minimum order, and the campaigns the shortage blocks with treated
-        members at the stores that are out. Call it first.
+        the supplier's weekly DIFOT, lead time and minimum order. Call it first.
       input_schema:
         type: object
         properties:
@@ -114,7 +108,7 @@ tools:
         Costs three recovery options against doing nothing -- A move stock from the DC with most to spare, B an
         emergency PO to the supplier (at least its minimum order), C both -- and writes them as a DRAFT plan. Each
         option has first stock date, stockout days, lost sales, transfer cost, stock value, cover after, cover left at
-        the source, whether it lasts until supply the region can count on, whether it lifts the campaign's shortage,
+        the source, whether it lasts until supply the region can count on, whether it lifts the stores from SHORT,
         and guardrails. Returns the plan_id and the recommended option. Call it once per question.
       input_schema:
         type: object

@@ -13,6 +13,7 @@ import {
   briefRequest, cardIsCurrent, currentBrief, readCard, ruleValue, saveCard, sopLabel, stanceTitle, RULES_HREF, SOP_HREF, SOP_NAME, STANCES,
   type Battlecard, type BriefRow, type Evidence, type NegotiationRule, type Stance,
 } from "@/lib/meeting";
+import { withBase } from "@/lib/sample/config";
 
 // ─── Supplier Meeting: one brand, facts -> plan -> approve ────────────────────
 //
@@ -127,7 +128,7 @@ export default function SupplierMeetingPage() {
         <div className="flex items-center gap-2">
           {current && <Pill tone={current.status === "APPROVED" ? "green" : "amber"}>{current.status === "APPROVED" ? "brief approved" : "brief in draft"}</Pill>}
           <Link href={`/brand/${encodeURIComponent(brand)}`} className="rounded-lg border border-blue-300/50 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700">Brand page</Link>
-          <a href={`/meeting-pack/${encodeURIComponent(brand)}`} target="_blank" rel="noreferrer"
+          <a href={withBase(`/meeting-pack/${encodeURIComponent(brand)}`)} target="_blank" rel="noreferrer"
             className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-50">
             <FileText className="h-3.5 w-3.5" /> Meeting pack
           </a>

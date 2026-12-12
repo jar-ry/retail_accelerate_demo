@@ -83,12 +83,12 @@ TOOLS = [
             "type": "generic",
             "name": "generate_planning_insights",
             "description": (
-                "Generates merchandise financial planning (MFP) and open-to-buy (OTB/WISSI) "
-                "insights for a node of Anko's RBU > DEPARTMENT > CLASS merchandise hierarchy, "
+                "Generates merchandise financial planning (MFP) and open-to-buy (OTB/WSSI) "
+                "insights for a node of the RBU > DEPARTMENT > CLASS merchandise hierarchy, "
                 "grounded in the actual plan (sales vs budget, LFL growth, POS margin, ASP, option "
                 "counts, stock cover, open-to-buy headroom, supplier commitments and delayed POs). "
                 "Use this whenever the user asks about the merchandise financial plan, the MFP, "
-                "open-to-buy, OTB, WISSI, buying capacity, overbuy or underbuy positions, stock "
+                "open-to-buy, OTB, WSSI, buying capacity, overbuy or underbuy positions, stock "
                 "cover, planning risks or opportunities, or asks to model a planning scenario. "
                 "Returns JSON with risks, opportunities, recommended actions and the source metrics."
             ),

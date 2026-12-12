@@ -1,5 +1,5 @@
 -- ============================================================
--- Anko Global Planning — rollup views
+-- Baby Mart Global Planning — rollup views
 --
 --   VW_MFP_SUMMARY         wide MFP grid (the customer's spreadsheet layout)
 --   VW_OTB_SUMMARY         current OTB / buy position by class and department
@@ -38,31 +38,30 @@ WITH f27 AS (
         RBU, DEPARTMENT, DEPARTMENT_CODE, CLASS, CLASS_CODE, PLAN_LEVEL,
         LFL_STRATEGY,
         -- Sales
-        SUM(IFF(VERSION='LY'   AND METRIC='SLS_PHP',    VALUE_PHP, 0)) AS SLS_LY_PHP,
-        SUM(IFF(VERSION='BUD'  AND METRIC='SLS_PHP',    VALUE_PHP, 0)) AS SLS_BUD_PHP,
-        SUM(IFF(VERSION='MRCH' AND METRIC='SLS_PHP',    VALUE_PHP, 0)) AS SLS_MRCH_PHP,
-        SUM(IFF(VERSION='FC'   AND METRIC='SLS_PHP',    VALUE_PHP, 0)) AS SLS_FC_PHP,
-        SUM(IFF(VERSION='FC'   AND METRIC='NET_SLS',    VALUE_PHP, 0)) AS NET_SLS_FC_PHP,
+        SUM(IFF(VERSION='LY'   AND METRIC='SLS_AUD',    METRIC_VALUE, 0)) AS SLS_LY_AUD,
+        SUM(IFF(VERSION='BUD'  AND METRIC='SLS_AUD',    METRIC_VALUE, 0)) AS SLS_BUD_AUD,
+        SUM(IFF(VERSION='MRCH' AND METRIC='SLS_AUD',    METRIC_VALUE, 0)) AS SLS_MRCH_AUD,
+        SUM(IFF(VERSION='FC'   AND METRIC='SLS_AUD',    METRIC_VALUE, 0)) AS SLS_FC_AUD,
+        SUM(IFF(VERSION='FC'   AND METRIC='NET_SLS',    METRIC_VALUE, 0)) AS NET_SLS_FC_AUD,
         -- Units
-        SUM(IFF(VERSION='LY'   AND METRIC='SLS_UNITS',  VALUE_PHP, 0)) AS UNITS_LY,
-        SUM(IFF(VERSION='FC'   AND METRIC='SLS_UNITS',  VALUE_PHP, 0)) AS UNITS_FC,
-        SUM(IFF(VERSION='FC'   AND METRIC='FP_UNITS',   VALUE_PHP, 0)) AS FP_UNITS_FC,
-        SUM(IFF(VERSION='FC'   AND METRIC='FP_PHP',     VALUE_PHP, 0)) AS FP_PHP_FC,
+        SUM(IFF(VERSION='LY'   AND METRIC='SLS_UNITS',  METRIC_VALUE, 0)) AS UNITS_LY,
+        SUM(IFF(VERSION='FC'   AND METRIC='SLS_UNITS',  METRIC_VALUE, 0)) AS UNITS_FC,
+        SUM(IFF(VERSION='FC'   AND METRIC='FP_UNITS',   METRIC_VALUE, 0)) AS FP_UNITS_FC,
+        SUM(IFF(VERSION='FC'   AND METRIC='FP_AUD',     METRIC_VALUE, 0)) AS FP_AUD_FC,
         -- Gross profit (amounts are additive, so percentages get rebuilt below)
-        SUM(IFF(VERSION='LY'   AND METRIC='POS_GP_AMT', VALUE_PHP, 0)) AS GP_LY_PHP,
-        SUM(IFF(VERSION='BUD'  AND METRIC='POS_GP_AMT', VALUE_PHP, 0)) AS GP_BUD_PHP,
-        SUM(IFF(VERSION='FC'   AND METRIC='POS_GP_AMT', VALUE_PHP, 0)) AS GP_FC_PHP,
+        SUM(IFF(VERSION='LY'   AND METRIC='POS_GP_AMT', METRIC_VALUE, 0)) AS GP_LY_AUD,
+        SUM(IFF(VERSION='BUD'  AND METRIC='POS_GP_AMT', METRIC_VALUE, 0)) AS GP_BUD_AUD,
+        SUM(IFF(VERSION='FC'   AND METRIC='POS_GP_AMT', METRIC_VALUE, 0)) AS GP_FC_AUD,
         -- Option counts are a POINT-IN-TIME count, not a flow, so they are
         -- averaged across the six plan periods rather than summed. Summing them
         -- reports a 3-class department as carrying ~1,500 options (3 classes x
         -- ~84 options x 6 periods), which is obvious nonsense on screen.
         -- AVG(IFF(cond, val, NULL)) averages only the matching rows; using 0 as
         -- the else would drag the average toward zero across the other versions.
-        AVG(IFF(VERSION='FC' AND METRIC='OPTION_COUNT_TOTAL',      VALUE_PHP, NULL)) AS OPT_TOTAL_FC,
-        AVG(IFF(VERSION='FC' AND METRIC='OPTION_COUNT_NEW',        VALUE_PHP, NULL)) AS OPT_NEW_FC,
-        AVG(IFF(VERSION='FC' AND METRIC='OPTION_COUNT_ONGOING',    VALUE_PHP, NULL)) AS OPT_ONGOING_FC,
-        AVG(IFF(VERSION='FC' AND METRIC='OPTION_COUNT_DESELECTED', VALUE_PHP, NULL)) AS OPT_DESELECTED_FC,
-        MAX(VALUE_PHP / NULLIF(VALUE_AUD, 0))                                     AS FX
+        AVG(IFF(VERSION='FC' AND METRIC='OPTION_COUNT_TOTAL',      METRIC_VALUE, NULL)) AS OPT_TOTAL_FC,
+        AVG(IFF(VERSION='FC' AND METRIC='OPTION_COUNT_NEW',        METRIC_VALUE, NULL)) AS OPT_NEW_FC,
+        AVG(IFF(VERSION='FC' AND METRIC='OPTION_COUNT_ONGOING',    METRIC_VALUE, NULL)) AS OPT_ONGOING_FC,
+        AVG(IFF(VERSION='FC' AND METRIC='OPTION_COUNT_DESELECTED', METRIC_VALUE, NULL)) AS OPT_DESELECTED_FC
     FROM BABY_MART_DEMO.ANALYTICS.FACT_MFP_PLAN
     WHERE FISCAL_YEAR = 'F27' AND PERIOD_TYPE = 'PLAN'
     GROUP BY RBU, DEPARTMENT, DEPARTMENT_CODE, CLASS, CLASS_CODE, PLAN_LEVEL, LFL_STRATEGY
@@ -78,9 +77,9 @@ f26 AS (
     -- whole-of-business total double-counted it to 8,673.6M.
     SELECT
         PLAN_LEVEL, RBU, DEPARTMENT, CLASS,
-        SUM(IFF(METRIC='SLS_PHP',    VALUE_PHP, 0)) AS SLS_F26_PHP,
-        SUM(IFF(METRIC='SLS_UNITS',  VALUE_PHP, 0)) AS UNITS_F26,
-        SUM(IFF(METRIC='POS_GP_AMT', VALUE_PHP, 0)) AS GP_F26_PHP
+        SUM(IFF(METRIC='SLS_AUD',    METRIC_VALUE, 0)) AS SLS_F26_AUD,
+        SUM(IFF(METRIC='SLS_UNITS',  METRIC_VALUE, 0)) AS UNITS_F26,
+        SUM(IFF(METRIC='POS_GP_AMT', METRIC_VALUE, 0)) AS GP_F26_AUD
     FROM BABY_MART_DEMO.ANALYTICS.FACT_MFP_PLAN
     WHERE FISCAL_YEAR = 'F26' AND HALF = 'H1' AND VERSION = 'FC'
     GROUP BY PLAN_LEVEL, RBU, DEPARTMENT, CLASS
@@ -89,33 +88,30 @@ SELECT
     a.RBU, a.DEPARTMENT, a.DEPARTMENT_CODE, a.CLASS, a.CLASS_CODE,
     a.PLAN_LEVEL, a.LFL_STRATEGY,
 
-    -- Sales, both currencies
-    a.SLS_LY_PHP, a.SLS_BUD_PHP, a.SLS_MRCH_PHP, a.SLS_FC_PHP, a.NET_SLS_FC_PHP,
-    ROUND(a.SLS_BUD_PHP / a.FX, 2)                          AS SLS_BUD_AUD,
-    ROUND(a.SLS_FC_PHP  / a.FX, 2)                          AS SLS_FC_AUD,
-    b.SLS_F26_PHP,
-    ROUND(b.SLS_F26_PHP / a.FX, 2)                          AS SLS_F26_AUD,
+    -- Sales
+    a.SLS_LY_AUD, a.SLS_BUD_AUD, a.SLS_MRCH_AUD, a.SLS_FC_AUD, a.NET_SLS_FC_AUD,
+    b.SLS_F26_AUD,
 
     -- Growth and variance. Guarded denominators throughout: a zero LY or
     -- budget must yield NULL, not a division error or a fake 0%.
-    ROUND(100.0 * (a.SLS_FC_PHP - a.SLS_LY_PHP) / NULLIF(a.SLS_LY_PHP, 0), 1)   AS LFL_GROWTH_PCT,
-    ROUND(100.0 * (a.SLS_FC_PHP - b.SLS_F26_PHP) / NULLIF(b.SLS_F26_PHP, 0), 1) AS TOTAL_GROWTH_PCT,
-    ROUND(a.SLS_FC_PHP - a.SLS_BUD_PHP, 2)                                      AS VAR_TO_BUD_PHP,
-    ROUND(100.0 * (a.SLS_FC_PHP - a.SLS_BUD_PHP) / NULLIF(a.SLS_BUD_PHP, 0), 1) AS VAR_TO_BUD_PCT,
+    ROUND(100.0 * (a.SLS_FC_AUD - a.SLS_LY_AUD) / NULLIF(a.SLS_LY_AUD, 0), 1)   AS LFL_GROWTH_PCT,
+    ROUND(100.0 * (a.SLS_FC_AUD - b.SLS_F26_AUD) / NULLIF(b.SLS_F26_AUD, 0), 1) AS TOTAL_GROWTH_PCT,
+    ROUND(a.SLS_FC_AUD - a.SLS_BUD_AUD, 2)                                      AS VAR_TO_BUD_AUD,
+    ROUND(100.0 * (a.SLS_FC_AUD - a.SLS_BUD_AUD) / NULLIF(a.SLS_BUD_AUD, 0), 1) AS VAR_TO_BUD_PCT,
 
     -- Units and ASP
-    a.UNITS_LY, a.UNITS_FC, a.FP_UNITS_FC, a.FP_PHP_FC,
+    a.UNITS_LY, a.UNITS_FC, a.FP_UNITS_FC, a.FP_AUD_FC,
     ROUND(100.0 * (a.UNITS_FC - a.UNITS_LY) / NULLIF(a.UNITS_LY, 0), 1)         AS UNIT_GROWTH_PCT,
-    ROUND(a.SLS_LY_PHP / NULLIF(a.UNITS_LY, 0), 2)                             AS ASP_LY_PHP,
-    ROUND(a.SLS_FC_PHP / NULLIF(a.UNITS_FC, 0), 2)                             AS ASP_FC_PHP,
+    ROUND(a.SLS_LY_AUD / NULLIF(a.UNITS_LY, 0), 2)                             AS ASP_LY_AUD,
+    ROUND(a.SLS_FC_AUD / NULLIF(a.UNITS_FC, 0), 2)                             AS ASP_FC_AUD,
 
     -- Margin: percentages rebuilt from the additive amounts, never averaged.
-    a.GP_LY_PHP, a.GP_BUD_PHP, a.GP_FC_PHP,
-    ROUND(100.0 * a.GP_LY_PHP  / NULLIF(a.SLS_LY_PHP, 0), 1)                   AS GP_PCT_LY,
-    ROUND(100.0 * a.GP_BUD_PHP / NULLIF(a.SLS_BUD_PHP, 0), 1)                  AS GP_PCT_BUD,
-    ROUND(100.0 * a.GP_FC_PHP  / NULLIF(a.SLS_FC_PHP, 0), 1)                   AS GP_PCT_FC,
-    ROUND((100.0 * a.GP_FC_PHP  / NULLIF(a.SLS_FC_PHP, 0))
-        - (100.0 * a.GP_BUD_PHP / NULLIF(a.SLS_BUD_PHP, 0)), 1)                AS GP_GAP_PP,
+    a.GP_LY_AUD, a.GP_BUD_AUD, a.GP_FC_AUD,
+    ROUND(100.0 * a.GP_LY_AUD  / NULLIF(a.SLS_LY_AUD, 0), 1)                   AS GP_PCT_LY,
+    ROUND(100.0 * a.GP_BUD_AUD / NULLIF(a.SLS_BUD_AUD, 0), 1)                  AS GP_PCT_BUD,
+    ROUND(100.0 * a.GP_FC_AUD  / NULLIF(a.SLS_FC_AUD, 0), 1)                   AS GP_PCT_FC,
+    ROUND((100.0 * a.GP_FC_AUD  / NULLIF(a.SLS_FC_AUD, 0))
+        - (100.0 * a.GP_BUD_AUD / NULLIF(a.SLS_BUD_AUD, 0)), 1)                AS GP_GAP_PP,
 
     -- Option counts
     ROUND(a.OPT_TOTAL_FC, 0)       AS OPT_TOTAL_FC,
@@ -127,12 +123,11 @@ SELECT
     -- Share of business. Departments are measured against the RBU, classes
     -- against their own department, so each row's mix sums to 100% within its
     -- own parent.
-    ROUND(100.0 * a.SLS_FC_PHP / NULLIF(
-        SUM(IFF(a.PLAN_LEVEL = 'DEPARTMENT', a.SLS_FC_PHP, 0))
+    ROUND(100.0 * a.SLS_FC_AUD / NULLIF(
+        SUM(IFF(a.PLAN_LEVEL = 'DEPARTMENT', a.SLS_FC_AUD, 0))
             OVER (PARTITION BY a.PLAN_LEVEL)
-      + SUM(IFF(a.PLAN_LEVEL = 'CLASS', a.SLS_FC_PHP, 0))
-            OVER (PARTITION BY a.PLAN_LEVEL, a.DEPARTMENT), 0), 1)             AS MIX_PCT,
-    a.FX AS FX_RATE_PHP_AUD
+      + SUM(IFF(a.PLAN_LEVEL = 'CLASS', a.SLS_FC_AUD, 0))
+            OVER (PARTITION BY a.PLAN_LEVEL, a.DEPARTMENT), 0), 1)             AS MIX_PCT
 FROM f27 a
 LEFT JOIN f26 b
        ON b.PLAN_LEVEL = a.PLAN_LEVEL
@@ -168,24 +163,23 @@ WITH r AS (
 ),
 t AS (
     SELECT
-        SUM(NVL(SLS_LY_PHP, 0))     AS SLS_LY_PHP,
-        SUM(NVL(SLS_BUD_PHP, 0))    AS SLS_BUD_PHP,
-        SUM(NVL(SLS_MRCH_PHP, 0))   AS SLS_MRCH_PHP,
-        SUM(NVL(SLS_FC_PHP, 0))     AS SLS_FC_PHP,
-        SUM(NVL(NET_SLS_FC_PHP, 0)) AS NET_SLS_FC_PHP,
-        SUM(NVL(SLS_F26_PHP, 0))    AS SLS_F26_PHP,
+        SUM(NVL(SLS_LY_AUD, 0))     AS SLS_LY_AUD,
+        SUM(NVL(SLS_BUD_AUD, 0))    AS SLS_BUD_AUD,
+        SUM(NVL(SLS_MRCH_AUD, 0))   AS SLS_MRCH_AUD,
+        SUM(NVL(SLS_FC_AUD, 0))     AS SLS_FC_AUD,
+        SUM(NVL(NET_SLS_FC_AUD, 0)) AS NET_SLS_FC_AUD,
+        SUM(NVL(SLS_F26_AUD, 0))    AS SLS_F26_AUD,
         SUM(NVL(UNITS_LY, 0))       AS UNITS_LY,
         SUM(NVL(UNITS_FC, 0))       AS UNITS_FC,
         SUM(NVL(FP_UNITS_FC, 0))    AS FP_UNITS_FC,
-        SUM(NVL(FP_PHP_FC, 0))      AS FP_PHP_FC,
-        SUM(NVL(GP_LY_PHP, 0))      AS GP_LY_PHP,
-        SUM(NVL(GP_BUD_PHP, 0))     AS GP_BUD_PHP,
-        SUM(NVL(GP_FC_PHP, 0))      AS GP_FC_PHP,
+        SUM(NVL(FP_AUD_FC, 0))      AS FP_AUD_FC,
+        SUM(NVL(GP_LY_AUD, 0))      AS GP_LY_AUD,
+        SUM(NVL(GP_BUD_AUD, 0))     AS GP_BUD_AUD,
+        SUM(NVL(GP_FC_AUD, 0))      AS GP_FC_AUD,
         SUM(NVL(OPT_TOTAL_FC, 0))       AS OPT_TOTAL_FC,
         SUM(NVL(OPT_NEW_FC, 0))         AS OPT_NEW_FC,
         SUM(NVL(OPT_ONGOING_FC, 0))     AS OPT_ONGOING_FC,
-        SUM(NVL(OPT_DESELECTED_FC, 0))  AS OPT_DESELECTED_FC,
-        MAX(FX_RATE_PHP_AUD)        AS FX
+        SUM(NVL(OPT_DESELECTED_FC, 0))  AS OPT_DESELECTED_FC
     FROM r
 )
 SELECT
@@ -197,28 +191,25 @@ SELECT
     'TOTAL'        AS PLAN_LEVEL,
     NULL           AS LFL_STRATEGY,
 
-    SLS_LY_PHP, SLS_BUD_PHP, SLS_MRCH_PHP, SLS_FC_PHP, NET_SLS_FC_PHP,
-    ROUND(SLS_BUD_PHP / NULLIF(FX, 0), 2)  AS SLS_BUD_AUD,
-    ROUND(SLS_FC_PHP  / NULLIF(FX, 0), 2)  AS SLS_FC_AUD,
-    SLS_F26_PHP,
-    ROUND(SLS_F26_PHP / NULLIF(FX, 0), 2)  AS SLS_F26_AUD,
+    SLS_LY_AUD, SLS_BUD_AUD, SLS_MRCH_AUD, SLS_FC_AUD, NET_SLS_FC_AUD,
+    SLS_F26_AUD,
 
-    ROUND(100.0 * (SLS_FC_PHP - SLS_LY_PHP)  / NULLIF(SLS_LY_PHP, 0), 1)  AS LFL_GROWTH_PCT,
-    ROUND(100.0 * (SLS_FC_PHP - SLS_F26_PHP) / NULLIF(SLS_F26_PHP, 0), 1) AS TOTAL_GROWTH_PCT,
-    ROUND(SLS_FC_PHP - SLS_BUD_PHP, 2)                                    AS VAR_TO_BUD_PHP,
-    ROUND(100.0 * (SLS_FC_PHP - SLS_BUD_PHP) / NULLIF(SLS_BUD_PHP, 0), 1) AS VAR_TO_BUD_PCT,
+    ROUND(100.0 * (SLS_FC_AUD - SLS_LY_AUD)  / NULLIF(SLS_LY_AUD, 0), 1)  AS LFL_GROWTH_PCT,
+    ROUND(100.0 * (SLS_FC_AUD - SLS_F26_AUD) / NULLIF(SLS_F26_AUD, 0), 1) AS TOTAL_GROWTH_PCT,
+    ROUND(SLS_FC_AUD - SLS_BUD_AUD, 2)                                    AS VAR_TO_BUD_AUD,
+    ROUND(100.0 * (SLS_FC_AUD - SLS_BUD_AUD) / NULLIF(SLS_BUD_AUD, 0), 1) AS VAR_TO_BUD_PCT,
 
-    UNITS_LY, UNITS_FC, FP_UNITS_FC, FP_PHP_FC,
+    UNITS_LY, UNITS_FC, FP_UNITS_FC, FP_AUD_FC,
     ROUND(100.0 * (UNITS_FC - UNITS_LY) / NULLIF(UNITS_LY, 0), 1)         AS UNIT_GROWTH_PCT,
-    ROUND(SLS_LY_PHP / NULLIF(UNITS_LY, 0), 2)                            AS ASP_LY_PHP,
-    ROUND(SLS_FC_PHP / NULLIF(UNITS_FC, 0), 2)                            AS ASP_FC_PHP,
+    ROUND(SLS_LY_AUD / NULLIF(UNITS_LY, 0), 2)                            AS ASP_LY_AUD,
+    ROUND(SLS_FC_AUD / NULLIF(UNITS_FC, 0), 2)                            AS ASP_FC_AUD,
 
-    GP_LY_PHP, GP_BUD_PHP, GP_FC_PHP,
-    ROUND(100.0 * GP_LY_PHP  / NULLIF(SLS_LY_PHP, 0), 1)                  AS GP_PCT_LY,
-    ROUND(100.0 * GP_BUD_PHP / NULLIF(SLS_BUD_PHP, 0), 1)                 AS GP_PCT_BUD,
-    ROUND(100.0 * GP_FC_PHP  / NULLIF(SLS_FC_PHP, 0), 1)                  AS GP_PCT_FC,
-    ROUND((100.0 * GP_FC_PHP  / NULLIF(SLS_FC_PHP, 0))
-        - (100.0 * GP_BUD_PHP / NULLIF(SLS_BUD_PHP, 0)), 1)               AS GP_GAP_PP,
+    GP_LY_AUD, GP_BUD_AUD, GP_FC_AUD,
+    ROUND(100.0 * GP_LY_AUD  / NULLIF(SLS_LY_AUD, 0), 1)                  AS GP_PCT_LY,
+    ROUND(100.0 * GP_BUD_AUD / NULLIF(SLS_BUD_AUD, 0), 1)                 AS GP_PCT_BUD,
+    ROUND(100.0 * GP_FC_AUD  / NULLIF(SLS_FC_AUD, 0), 1)                  AS GP_PCT_FC,
+    ROUND((100.0 * GP_FC_AUD  / NULLIF(SLS_FC_AUD, 0))
+        - (100.0 * GP_BUD_AUD / NULLIF(SLS_BUD_AUD, 0)), 1)               AS GP_GAP_PP,
 
     ROUND(OPT_TOTAL_FC, 0)      AS OPT_TOTAL_FC,
     ROUND(OPT_NEW_FC, 0)        AS OPT_NEW_FC,
@@ -227,8 +218,7 @@ SELECT
     ROUND(100.0 * OPT_NEW_FC / NULLIF(OPT_TOTAL_FC, 0), 1)                AS OPT_NEW_PCT,
 
     -- The whole business is by definition all of itself.
-    100.0          AS MIX_PCT,
-    FX             AS FX_RATE_PHP_AUD
+    100.0          AS MIX_PCT
 FROM t;
 
 -- ---------- 2. OTB summary ----------
@@ -270,9 +260,9 @@ current_pos AS (
 -- the season rather than a single week.
 horizon AS (
     SELECT CLASS_CODE,
-           AVG(SALES_PHP)    AS AVG_WK_SLS_PHP,
-           SUM(SALES_PHP)    AS HORIZON_SLS_PHP,
-           SUM(MARKDOWN_PHP) AS HORIZON_MD_PHP
+           AVG(SALES_AUD)    AS AVG_WK_SLS_AUD,
+           SUM(SALES_AUD)    AS HORIZON_SLS_AUD,
+           SUM(MARKDOWN_AUD) AS HORIZON_MD_AUD
     FROM BABY_MART_DEMO.ANALYTICS.FACT_OTB_POSITION
     WHERE PERIOD_TYPE = 'PLAN'
     GROUP BY CLASS_CODE
@@ -295,46 +285,42 @@ SELECT
     IFF(c.CLASS IS NOT NULL, 'CLASS', 'DEPARTMENT')         AS PLAN_LEVEL,
     MAX(c.WEEK_ENDING_DATE)                                 AS AS_AT_WEEK,
     SUM(c.CLOSING_STOCK_UNITS)                              AS STOCK_UNITS,
-    SUM(c.CLOSING_STOCK_PHP)                                AS STOCK_PHP,
+    SUM(c.CLOSING_STOCK_AUD)                                AS STOCK_AUD,
     SUM(c.ON_ORDER_UNITS)                                   AS ON_ORDER_UNITS,
-    SUM(c.ON_ORDER_PHP)                                     AS ON_ORDER_PHP,
-    SUM(h.HORIZON_SLS_PHP)                                  AS HORIZON_SLS_PHP,
-    SUM(h.HORIZON_MD_PHP)                                   AS HORIZON_MD_PHP,
-    SUM(h.AVG_WK_SLS_PHP)                                   AS AVG_WK_SLS_PHP,
+    SUM(c.ON_ORDER_AUD)                                     AS ON_ORDER_AUD,
+    SUM(h.HORIZON_SLS_AUD)                                  AS HORIZON_SLS_AUD,
+    SUM(h.HORIZON_MD_AUD)                                   AS HORIZON_MD_AUD,
+    SUM(h.AVG_WK_SLS_AUD)                                   AS AVG_WK_SLS_AUD,
     -- Cover rebuilt from the aggregates, so a department's cover is its total
     -- stock over its total weekly sales -- not the average of its classes'
     -- cover figures, which would weight a tiny class the same as a huge one.
-    ROUND(SUM(c.CLOSING_STOCK_PHP) / NULLIF(SUM(h.AVG_WK_SLS_PHP), 0), 1) AS FORWARD_COVER_WEEKS,
+    ROUND(SUM(c.CLOSING_STOCK_AUD) / NULLIF(SUM(h.AVG_WK_SLS_AUD), 0), 1) AS FORWARD_COVER_WEEKS,
     -- Total cover includes stock already on order. This is what BUY_STATUS is
     -- judged on, because OTB_AVAILABLE also subtracts on-order. Reporting
     -- stock-only cover alongside it is still useful ("what I hold" vs "what I
     -- have committed"), so both are exposed.
-    ROUND(SUM(c.CLOSING_STOCK_PHP + c.ON_ORDER_PHP)
-          / NULLIF(SUM(h.AVG_WK_SLS_PHP), 0), 1)            AS TOTAL_COVER_WEEKS,
+    ROUND(SUM(c.CLOSING_STOCK_AUD + c.ON_ORDER_AUD)
+          / NULLIF(SUM(h.AVG_WK_SLS_AUD), 0), 1)            AS TOTAL_COVER_WEEKS,
     -- Weighted by each class's own weekly sales, so a department's target is the
     -- target of the stock it actually holds. A plain AVG would let a tiny class
     -- pull a large department's target around.
-    ROUND(SUM(t.TARGET_COVER_WEEKS * h.AVG_WK_SLS_PHP)
-          / NULLIF(SUM(h.AVG_WK_SLS_PHP), 0), 1)            AS TARGET_COVER_WEEKS,
-    ROUND(SUM(h.AVG_WK_SLS_PHP * t.TARGET_COVER_WEEKS)
-          - SUM(c.CLOSING_STOCK_PHP + c.ON_ORDER_PHP), 2)   AS OTB_AVAILABLE_PHP,
-    ROUND(SUM(h.AVG_WK_SLS_PHP * t.TARGET_COVER_WEEKS)
-          * MAX(v.OTB_PLANNED_FACTOR), 2)                   AS OTB_PLANNED_PHP,
-    ROUND((SUM(h.AVG_WK_SLS_PHP * t.TARGET_COVER_WEEKS)
-           - SUM(c.CLOSING_STOCK_PHP + c.ON_ORDER_PHP))
-          / MAX(v.FX_RATE_PHP_AUD), 2)                      AS OTB_AVAILABLE_AUD,
+    ROUND(SUM(t.TARGET_COVER_WEEKS * h.AVG_WK_SLS_AUD)
+          / NULLIF(SUM(h.AVG_WK_SLS_AUD), 0), 1)            AS TARGET_COVER_WEEKS,
+    ROUND(SUM(h.AVG_WK_SLS_AUD * t.TARGET_COVER_WEEKS)
+          - SUM(c.CLOSING_STOCK_AUD + c.ON_ORDER_AUD), 2)   AS OTB_AVAILABLE_AUD,
+    ROUND(SUM(h.AVG_WK_SLS_AUD * t.TARGET_COVER_WEEKS)
+          * MAX(v.OTB_PLANNED_FACTOR), 2)                   AS OTB_PLANNED_AUD,
     CASE
-        WHEN SUM(c.CLOSING_STOCK_PHP + c.ON_ORDER_PHP) / NULLIF(SUM(h.AVG_WK_SLS_PHP), 0)
-             > (SUM(t.TARGET_COVER_WEEKS * h.AVG_WK_SLS_PHP) / NULLIF(SUM(h.AVG_WK_SLS_PHP), 0))
+        WHEN SUM(c.CLOSING_STOCK_AUD + c.ON_ORDER_AUD) / NULLIF(SUM(h.AVG_WK_SLS_AUD), 0)
+             > (SUM(t.TARGET_COVER_WEEKS * h.AVG_WK_SLS_AUD) / NULLIF(SUM(h.AVG_WK_SLS_AUD), 0))
                * MAX(v.OVERBUY_MULT)  THEN 'OVERBUY'
-        WHEN SUM(c.CLOSING_STOCK_PHP + c.ON_ORDER_PHP) / NULLIF(SUM(h.AVG_WK_SLS_PHP), 0)
-             < (SUM(t.TARGET_COVER_WEEKS * h.AVG_WK_SLS_PHP) / NULLIF(SUM(h.AVG_WK_SLS_PHP), 0))
+        WHEN SUM(c.CLOSING_STOCK_AUD + c.ON_ORDER_AUD) / NULLIF(SUM(h.AVG_WK_SLS_AUD), 0)
+             < (SUM(t.TARGET_COVER_WEEKS * h.AVG_WK_SLS_AUD) / NULLIF(SUM(h.AVG_WK_SLS_AUD), 0))
                * MAX(v.UNDERBUY_MULT) THEN 'UNDERBUY'
         ELSE 'BALANCED'
     END                                                     AS BUY_STATUS,
     MAX(v.OVERBUY_MULT)                                     AS OVERBUY_MULT,
-    MAX(v.UNDERBUY_MULT)                                    AS UNDERBUY_MULT,
-    MAX(v.FX_RATE_PHP_AUD)                                  AS FX_RATE_PHP_AUD
+    MAX(v.UNDERBUY_MULT)                                    AS UNDERBUY_MULT
 FROM current_pos c
 JOIN horizon h ON h.CLASS_CODE = c.CLASS_CODE
 JOIN targets t ON t.CLASS_CODE = c.CLASS_CODE
@@ -356,25 +342,24 @@ SELECT
     o.RBU, o.DEPARTMENT, o.DEPARTMENT_CODE, o.CLASS, o.CLASS_CODE, o.LFL_STRATEGY,
     o.FISCAL_YEAR, o.PERIOD_CODE, o.PERIOD_NO, o.WEEK_NO, o.WEEK_LABEL,
     o.WEEK_ENDING_DATE, o.PERIOD_TYPE,
-    o.OPENING_STOCK_UNITS, o.OPENING_STOCK_PHP,
-    o.SALES_UNITS, o.SALES_PHP, o.RECEIPTS_UNITS, o.RECEIPTS_PHP,
-    o.MARKDOWN_UNITS, o.MARKDOWN_PHP, o.ON_ORDER_UNITS, o.ON_ORDER_PHP,
-    o.CLOSING_STOCK_UNITS, o.CLOSING_STOCK_PHP,
+    o.OPENING_STOCK_UNITS, o.OPENING_STOCK_AUD,
+    o.SALES_UNITS, o.SALES_AUD, o.RECEIPTS_UNITS, o.RECEIPTS_AUD,
+    o.MARKDOWN_UNITS, o.MARKDOWN_AUD, o.ON_ORDER_UNITS, o.ON_ORDER_AUD,
+    o.CLOSING_STOCK_UNITS, o.CLOSING_STOCK_AUD,
     o.FORWARD_COVER_WEEKS,
     COALESCE(t.TARGET_COVER_WEEKS, 8.0)                     AS TARGET_COVER_WEEKS,
     -- OTB recomputed against the live target, for the same reason as above.
-    ROUND((o.SALES_PHP * COALESCE(t.TARGET_COVER_WEEKS, 8.0))
-          - (o.CLOSING_STOCK_PHP + o.ON_ORDER_PHP), 2)      AS OTB_AVAILABLE_PHP,
-    ROUND(o.SALES_PHP * COALESCE(t.TARGET_COVER_WEEKS, 8.0)
-          * v.OTB_PLANNED_FACTOR, 2)                        AS OTB_PLANNED_PHP,
+    ROUND((o.SALES_AUD * COALESCE(t.TARGET_COVER_WEEKS, 8.0))
+          - (o.CLOSING_STOCK_AUD + o.ON_ORDER_AUD), 2)      AS OTB_AVAILABLE_AUD,
+    ROUND(o.SALES_AUD * COALESCE(t.TARGET_COVER_WEEKS, 8.0)
+          * v.OTB_PLANNED_FACTOR, 2)                        AS OTB_PLANNED_AUD,
     CASE
-        WHEN (o.CLOSING_STOCK_PHP + o.ON_ORDER_PHP) / NULLIF(o.SALES_PHP, 0)
+        WHEN (o.CLOSING_STOCK_AUD + o.ON_ORDER_AUD) / NULLIF(o.SALES_AUD, 0)
              > COALESCE(t.TARGET_COVER_WEEKS, 8.0) * v.OVERBUY_MULT  THEN 'OVERBUY'
-        WHEN (o.CLOSING_STOCK_PHP + o.ON_ORDER_PHP) / NULLIF(o.SALES_PHP, 0)
+        WHEN (o.CLOSING_STOCK_AUD + o.ON_ORDER_AUD) / NULLIF(o.SALES_AUD, 0)
              < COALESCE(t.TARGET_COVER_WEEKS, 8.0) * v.UNDERBUY_MULT THEN 'UNDERBUY'
         ELSE 'BALANCED'
-    END                                                     AS BUY_STATUS,
-    v.FX_RATE_PHP_AUD
+    END                                                     AS BUY_STATUS
 FROM BABY_MART_DEMO.ANALYTICS.FACT_OTB_POSITION o
 LEFT JOIN BABY_MART_DEMO.ANALYTICS.PLANNING_CLASS_TARGET t ON t.CLASS_CODE = o.CLASS_CODE
 CROSS JOIN BABY_MART_DEMO.ANALYTICS.VW_PLANNING_PARAM v;
@@ -386,7 +371,7 @@ CROSS JOIN BABY_MART_DEMO.ANALYTICS.VW_PLANNING_PARAM v;
 -- the pages it is previewing is worse than no preview.
 CREATE OR REPLACE VIEW BABY_MART_DEMO.ANALYTICS.VW_BUY_STATUS_PREVIEW AS
 SELECT DEPARTMENT, CLASS, TARGET_COVER_WEEKS, TOTAL_COVER_WEEKS,
-       FORWARD_COVER_WEEKS, OTB_AVAILABLE_PHP, BUY_STATUS,
+       FORWARD_COVER_WEEKS, OTB_AVAILABLE_AUD, BUY_STATUS,
        OVERBUY_MULT, UNDERBUY_MULT
 FROM BABY_MART_DEMO.ANALYTICS.VW_OTB_SUMMARY
 WHERE PLAN_LEVEL = 'CLASS';
@@ -410,11 +395,11 @@ SELECT
     NULL                                                    AS CLASS,
     'Sales vs budget'                                       AS METRIC,
     m.VAR_TO_BUD_PCT                                        AS VARIANCE_PCT,
-    m.VAR_TO_BUD_PHP                                        AS VARIANCE_PHP,
+    m.VAR_TO_BUD_AUD                                        AS VARIANCE_AUD,
     'EXC_SALES_RISK_PCT'                                    AS THRESHOLD_SETTING_KEY,
     v.SALES_RISK_PCT                                        AS THRESHOLD_VALUE,
     m.DEPARTMENT || ' is forecast ' || ABS(m.VAR_TO_BUD_PCT) || '% below budget'
-        || ' (PHP ' || TO_VARCHAR(ROUND(ABS(m.VAR_TO_BUD_PHP)/1e6, 1)) || 'M)'
+        || ' (A$' || TO_VARCHAR(ROUND(ABS(m.VAR_TO_BUD_AUD)/1e6, 2)) || 'M)'
                                                             AS HEADLINE
 FROM BABY_MART_DEMO.ANALYTICS.VW_MFP_SUMMARY m
 CROSS JOIN BABY_MART_DEMO.ANALYTICS.VW_PLANNING_PARAM v
@@ -426,10 +411,10 @@ SELECT
     'SALES_OPPORTUNITY',
     IFF(m.VAR_TO_BUD_PCT >= v.SALES_OPP_HIGH_PCT, 'HIGH', 'MEDIUM'),
     'DEPARTMENT', m.DEPARTMENT, m.DEPARTMENT, NULL,
-    'Sales vs budget', m.VAR_TO_BUD_PCT, m.VAR_TO_BUD_PHP,
+    'Sales vs budget', m.VAR_TO_BUD_PCT, m.VAR_TO_BUD_AUD,
     'EXC_SALES_OPP_PCT', v.SALES_OPP_PCT,
     m.DEPARTMENT || ' is forecast ' || m.VAR_TO_BUD_PCT || '% above budget'
-        || ' (PHP ' || TO_VARCHAR(ROUND(m.VAR_TO_BUD_PHP/1e6, 1)) || 'M upside)'
+        || ' (A$' || TO_VARCHAR(ROUND(m.VAR_TO_BUD_AUD/1e6, 2)) || 'M upside)'
 FROM BABY_MART_DEMO.ANALYTICS.VW_MFP_SUMMARY m
 CROSS JOIN BABY_MART_DEMO.ANALYTICS.VW_PLANNING_PARAM v
 WHERE m.PLAN_LEVEL = 'DEPARTMENT' AND m.VAR_TO_BUD_PCT >= v.SALES_OPP_PCT
@@ -442,7 +427,7 @@ SELECT
     IFF(m.GP_GAP_PP <= v.MARGIN_GAP_HIGH_PP, 'HIGH', 'MEDIUM'),
     'DEPARTMENT', m.DEPARTMENT, m.DEPARTMENT, NULL,
     'POS margin vs budget', m.GP_GAP_PP,
-    ROUND(m.SLS_FC_PHP * m.GP_GAP_PP / 100.0, 2),
+    ROUND(m.SLS_FC_AUD * m.GP_GAP_PP / 100.0, 2),
     'EXC_MARGIN_GAP_PP', v.MARGIN_GAP_PP,
     m.DEPARTMENT || ' POS margin is ' || ABS(m.GP_GAP_PP) || 'pp below budget at '
         || m.GP_PCT_FC || '% vs ' || m.GP_PCT_BUD || '%'
@@ -465,7 +450,7 @@ SELECT
     'CLASS', o.CLASS, o.DEPARTMENT, o.CLASS,
     'Cover incl. on order vs target',
     ROUND(o.TOTAL_COVER_WEEKS - o.TARGET_COVER_WEEKS, 1),
-    o.OTB_AVAILABLE_PHP,
+    o.OTB_AVAILABLE_AUD,
     'BUY_OVERBUY_MULT', o.OVERBUY_MULT,
     o.CLASS || ' is overbought at ' || o.TOTAL_COVER_WEEKS
         || ' weeks cover including on order, vs ' || o.TARGET_COVER_WEEKS || ' target'
@@ -481,7 +466,7 @@ SELECT
     'CLASS', o.CLASS, o.DEPARTMENT, o.CLASS,
     'Cover incl. on order vs target',
     ROUND(o.TOTAL_COVER_WEEKS - o.TARGET_COVER_WEEKS, 1),
-    o.OTB_AVAILABLE_PHP,
+    o.OTB_AVAILABLE_AUD,
     'BUY_UNDERBUY_MULT', o.UNDERBUY_MULT,
     o.CLASS || ' is underbought at ' || o.TOTAL_COVER_WEEKS
         || ' weeks cover including on order, vs ' || o.TARGET_COVER_WEEKS || ' target'
@@ -497,11 +482,11 @@ SELECT
     'SUPPLIER', c.SUPPLIER_NAME, NULL, NULL,
     'Delayed purchase orders',
     ROUND(AVG(c.ETA_SLIP_DAYS), 1),
-    SUM(c.COMMITTED_PHP),
+    SUM(c.COMMITTED_AUD),
     'EXC_SUPPLIER_DELAY_MIN', MAX(v.SUPPLIER_DELAY_MIN),
     c.SUPPLIER_NAME || ' has ' || COUNT(*) || ' delayed POs averaging '
-        || ROUND(AVG(c.ETA_SLIP_DAYS), 0) || ' days late, PHP '
-        || TO_VARCHAR(ROUND(SUM(c.COMMITTED_PHP)/1e6, 1)) || 'M committed'
+        || ROUND(AVG(c.ETA_SLIP_DAYS), 0) || ' days late, A$'
+        || TO_VARCHAR(ROUND(SUM(c.COMMITTED_AUD)/1e6, 1)) || 'M committed'
 FROM BABY_MART_DEMO.ANALYTICS.FACT_SUPPLIER_COMMITMENT c
 CROSS JOIN BABY_MART_DEMO.ANALYTICS.VW_PLANNING_PARAM v
 WHERE c.STATUS = 'DELAYED'

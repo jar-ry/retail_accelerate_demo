@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { RefreshCw, PackageX, ArrowRight } from "lucide-react";
 import { useSentiment, useSentimentAction } from "../_components/useSentiment";
 import { Card, ErrorState, Loading, Kpi, StepHeader, Pill, Banner, Button, Th, Td, fmt, fmtDate, PLOT_FONT, PLOT_CONFIG } from "../_components/ui";
+import { withBase } from "@/lib/sample/config";
 
 const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
 
@@ -64,7 +65,7 @@ export default function RiskRadarPage() {
   const supplyLed = data.alerts.filter((a) => (a.band === "CRITICAL" || a.band === "HIGH") && a.shortBrands).length;
   const doRescore = async () => {
     const r = await rescore.run();
-    setNote(r.ok ? { tone: "ok", text: `${r.data.message}. Supply read live from the stock alerts and any approved recovery plans.` } : { tone: "error", text: r.error });
+    setNote(r.ok ? { tone: "ok", text: `${r.data.message}. Stock positions read live.` } : { tone: "error", text: r.error });
   };
 
   return (
@@ -76,7 +77,7 @@ export default function RiskRadarPage() {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Kpi label="Stores at HIGH or CRITICAL" value={String(hotStores)} sub={`${critical} critical · next six weeks`} emphasis />
-        <Kpi label="Of them, short of a brand" value={String(supplyLed)} sub="The supply-led breaks a recovery plan can stop" />
+        <Kpi label="Of them, short of a brand" value={String(supplyLed)} sub="The supply-led breaks: stock back on shelf stops them" />
         <Kpi label="Holdout AUC" value={fmt(m.auc, 2)} sub={`Precision ${fmt((m.precision ?? 0) * 100, 0)}% · recall ${fmt((m.recall ?? 0) * 100, 0)}% on ${fmt(m.support, 0)} held-out breaks`}
           hint="Snowflake ML's evaluation: a random 20% of the training store-weeks held out. AUC 0.5 is a coin toss, 1.0 perfect. Precision and recall are at a 50% threshold, for the 'break' class." />
         <Kpi label="Trained on" value={m.trainingRows.toLocaleString()} sub={`store-weeks, ${fmtDate(m.firstWeek)} to ${fmtDate(m.lastWeek)} · ${m.breaks} breaks`} />
@@ -125,12 +126,12 @@ export default function RiskRadarPage() {
             </thead>
             <tbody>
               {data.alerts.map((a) => (
-                <tr key={a.code} className="border-b border-slate-50 hover:bg-slate-50 cursor-pointer" onClick={() => { window.location.href = `/sentiment/store/${a.code}`; }}>
+                <tr key={a.code} className="border-b border-slate-50 hover:bg-slate-50 cursor-pointer" onClick={() => { window.location.href = withBase(`/sentiment/store/${a.code}`); }}>
                   <Td><div className="font-medium text-slate-800">{a.name.replace("Baby Mart ", "")}</div><div className="text-[10px] text-slate-500">{a.state} · {a.code}</div></Td>
                   <Td><Pill tone={BAND_TONE[a.band] ?? "slate"}>{a.band}</Pill> <span className="font-mono text-slate-600">{fmt(a.score * 100, 0)}%</span></Td>
                   <Td>{a.firstWeek ? fmtDate(a.firstWeek, false) : "–"}</Td>
                   <Td align="right" mono>{a.hotWeeks}</Td>
-                  <Td>{a.shortBrands ? <span className="inline-flex items-center gap-1 text-rose-700"><PackageX className="w-3 h-3" />{a.shortBrands}</span> : <span className="text-slate-400">–</span>}{a.recovering && <Pill tone="green">recovery plan</Pill>}</Td>
+                  <Td>{a.shortBrands ? <span className="inline-flex items-center gap-1 text-rose-700"><PackageX className="w-3 h-3" />{a.shortBrands}</span> : <span className="text-slate-400">–</span>}{a.recovering && <Pill tone="green">restock due</Pill>}</Td>
                   <Td className="!whitespace-normal text-[11px] leading-snug text-slate-600 min-w-[260px] max-w-[480px]">{a.drivers || "Recent voice above the store's norm"}</Td>
                   <Td><ArrowRight className="w-3.5 h-3.5 text-slate-300" /></Td>
                 </tr>
@@ -139,8 +140,8 @@ export default function RiskRadarPage() {
           </table>
         </div>
         <div className="mt-3 text-[11px] text-slate-500">
-          Stockouts are the fixable part: a brand short at the store, with a campaign promoting it, is the pattern that broke NSW. Approve a recovery plan in{" "}
-          <a href="/replenishment/recovery" className="font-medium text-emerald-700 hover:underline">Stockout Recovery</a>, then re-score.
+          Stockouts are the fixable part: a brand short at the store, with a campaign promoting it, is the pattern that broke NSW.
+          Re-score with live supply once stock is back on shelf.
         </div>
       </Card>
 

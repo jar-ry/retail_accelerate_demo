@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Category Manager Agent (Agent Context) · Snow Pack</title>
+  <meta name="description" content="Ask a category manager's agent the same question with no context, with a Business Ontology, and with Cortex Sense too, and see what each layer changes. An illustrative Snowflake example on synthetic data." />
+  <link rel="icon" href="try/favicon.svg" />
+  <style>
+    :root { --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --blue: #4338ca; --blue-soft: #eef2ff; --amber: #92400e; --amber-soft: #fffbeb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff; line-height: 1.55; }
+    a { color: var(--blue); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .mark { font-weight: 700; font-size: 14px; letter-spacing: .02em; }
+    .mark span { color: var(--muted); font-weight: 500; }
+    nav a { font-size: 14px; color: var(--muted); text-decoration: none; margin-left: 18px; }
+    nav a:hover { color: var(--ink); }
+    .hero { padding-top: 56px; padding-bottom: 28px; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+    h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.12; margin: 10px 0 14px; letter-spacing: -.01em; }
+    .lede { font-size: 18px; color: var(--muted); max-width: 720px; margin: 0 0 24px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none; }
+    .btn.primary { background: var(--blue); color: #fff; }
+    .btn.ghost { border: 1px solid var(--line); color: var(--ink); }
+    .note { margin-top: 26px; padding: 12px 14px; border: 1px solid #fde68a; background: var(--amber-soft); color: var(--amber); border-radius: 8px; font-size: 13.5px; }
+    figure { margin: 0; }
+    .shot { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, .08); background: #fff; }
+    .shot img { display: block; width: 100%; height: auto; }
+    figcaption { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+    .hero-shot { margin-top: 36px; }
+    section { padding: 48px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: -.01em; }
+    .sub { color: var(--muted); margin: 0 0 28px; max-width: 760px; }
+    .steps { display: grid; gap: 40px; }
+    .step { display: grid; grid-template-columns: 1fr 1.35fr; gap: 28px; align-items: center; }
+    .step:nth-child(even) .text { order: 2; }
+    .num { display: inline-flex; width: 28px; height: 28px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); align-items: center; justify-content: center; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+    .step h3 { font-size: 20px; margin: 0 0 8px; }
+    .step p { margin: 0 0 10px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+    .card h4 { margin: 0 0 6px; font-size: 15px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+    table.results { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.results th, table.results td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    table.results th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .ok { color: #047857; font-weight: 600; }
+    .bad { color: #b91c1c; font-weight: 600; }
+    ol.run { padding-left: 20px; margin: 0; }
+    ol.run li { margin-bottom: 8px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+    footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13px; color: var(--muted); }
+    @media (max-width: 760px) {
+      .step { grid-template-columns: 1fr; }
+      .step:nth-child(even) .text { order: 0; }
+      .grid { grid-template-columns: 1fr; }
+      nav a.hide-sm { display: none; }
+      .hero { padding-top: 36px; }
+      table.results { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="mark">Snow Pack <span>· Retail</span></div>
+      <nav>
+        <a href="try/">Try it</a>
+        <a class="hide-sm" href="https://github.com/jar-ry/sfguide-category-agent-context/blob/main/BUILD-GUIDE.md">Build guide</a>
+        <a href="https://github.com/jar-ry/sfguide-category-agent-context">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div class="eyebrow">Agent context · Business Ontology · Cortex Sense</div>
+      <h1>Category Manager Agent (Agent Context)</h1>
+      <p class="lede">Ask a category manager's agent the same question three times, over the same semantic view, with no context, with a Business Ontology, and with Cortex Sense too. See what each layer changes, and check every answer against the right one.</p>
+      <div class="cta">
+        <a class="btn primary" href="try/">Try it in your browser</a>
+        <a class="btn ghost" href="https://github.com/jar-ry/sfguide-category-agent-context#run-it-live">Run it on your account</a>
+      </div>
+      <figure class="hero-shot">
+        <div class="shot"><img src="images/context-02-difot.png" alt="Three agents answer the Huggies DIFOT question side by side; only the one with Cortex Sense matches the reference" width="1440" height="900" /></div>
+        <figcaption>Same question, same semantic view. Only the agent with Cortex Sense knows the DIFOT table's class rows double count, and gets 5,222 orders, not 8,822.</figcaption>
+      </figure>
+      <div class="note">An illustrative example on synthetic data. Not a production solution and not official Snowflake software. Brand and supplier names belong to their owners; every figure is synthetic and describes no real company. Business Ontology and Cortex Sense are previews and must be enabled on your account to run it live. The hosted example replays recorded agent runs.</div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <h2>The scenario</h2>
+        <p class="sub">Baby Mart's category team has an agent over a clean semantic view, and it's confidently wrong. Not because the model is weak: because nobody told it the business's rules.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="text">
+              <div class="num">1</div>
+              <h3>The part-year trap</h3>
+              <p>FY2026 ends on 7 May. With the semantic view alone, the agent compares a part year with a full one and says no brand grew. The ontology's Like-for-like Period policy compares the same weeks: Nuna is up 2.9%.</p>
+            </div>
+            <figure><div class="shot"><img src="images/context-01-growth.png" alt="The growth question answered three ways: the semantic view alone says every brand fell" loading="lazy" width="1440" height="900" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">2</div>
+              <h3>The double count only Cortex Sense knows</h3>
+              <p>The ontology knows DIFOT is weighted by orders, but not that this year's DIFOT table has class rows beside the brand totals. Cortex Sense's page for the table does, so only the third agent counts 5,222 orders.</p>
+            </div>
+            <figure><div class="shot"><img src="images/context-02-difot.png" alt="The Huggies DIFOT question: 92.8%, 93.1% and 93.7%" loading="lazy" width="1440" height="900" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">3</div>
+              <h3>What the ontology carries</h3>
+              <p>29 governed nodes: entities, dimensions, metrics with their approved formulas, policies and a term, with how they relate and the views and tables each is bound to.</p>
+            </div>
+            <figure><div class="shot"><img src="images/context-03-ontology.png" alt="The context explorer's Business Ontology tab" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+          <div class="step">
+            <div class="text">
+              <div class="num">4</div>
+              <h3>What Cortex Sense hands the agent</h3>
+              <p>The documents Cortex Sense returns for a question, exactly as the agent gets them: table pages with grain and caveats, ontology nodes, and past queries over the same tables.</p>
+            </div>
+            <figure><div class="shot"><img src="images/context-04-sense.png" alt="The context explorer's Cortex Sense tab with the DIFOT table page" loading="lazy" width="1035" height="790" /></div></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>What the recorded runs show</h2>
+        <p class="sub">Each preset hides a rule the tables don't carry. The reference is computed in SQL from the base tables; each column is checked against it.</p>
+        <table class="results">
+          <thead><tr><th>Question</th><th>Semantic view</th><th>+ Ontology</th><th>+ Cortex Sense</th></tr></thead>
+          <tbody>
+            <tr><td>Which brands are growing fastest this year?</td><td class="bad">No brand grew</td><td class="ok">Nuna +2.9%</td><td class="ok">Nuna +2.9%</td></tr>
+            <tr><td>Huggies DIFOT this year, and how many orders?</td><td class="bad">92.8% on 8,822</td><td class="bad">93.1% on 8,822</td><td class="ok">93.7% on 5,222</td></tr>
+            <tr><td>Which suppliers are a red flag on delivery?</td><td class="ok">The same 7</td><td class="ok">The same 7</td><td class="ok">The same 7</td></tr>
+          </tbody>
+        </table>
+        <p class="sub" style="margin-top:14px">The last one is the control: where the answer is a plain filter on the data, all three agree. Live agents vary run to run, so a live column can occasionally differ from these.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>What's inside</h2>
+        <p class="sub">One database, one XSMALL warehouse, an ontology domain, a Cortex Sense context, and the app. <code>sql/setup.sql</code> creates it all in a worksheet; <code>sql/cleanup.sql</code> removes it.</p>
+        <div class="grid">
+          <div class="card"><h4>One agent, three ways</h4><p>Three Cortex Agents with the same model and instructions over the same plain semantic view, differing only in their context tools.</p></div>
+          <div class="card"><h4>Business Ontology</h4><p>A governed domain of definitions, formulas, synonyms and policies, bound to the semantic views and tables.</p></div>
+          <div class="card"><h4>Cortex Sense</h4><p>A context over the views, the ontology and query history: what each table holds and where it misleads.</p></div>
+          <div class="card"><h4>Checked answers</h4><p>A reference answer computed from the base tables for every preset, and a match or differ on every column.</p></div>
+          <div class="card"><h4>Built in plain SQL</h4><p><code>AI.BUILD_AGENT_CONTEXT</code> builds the ontology and the context, so setup is the same on every account.</p></div>
+          <div class="card"><h4>Git integration</h4><p>The synthetic data loads straight from this repository. There's nothing to upload.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Run it</h2>
+        <ol class="run">
+          <li><strong>In your browser:</strong> <a href="try/">open the hosted example</a>. Sample data, recorded agent runs, no account.</li>
+          <li><strong>On your laptop:</strong> clone the repository, <code>npm ci</code>, <code>npm run dev</code>. It starts on the sample data.</li>
+          <li><strong>On your account:</strong> with Business Ontology and Cortex Sense enabled, run <code>sql/setup.sql</code>, add your account to <code>.env.local</code>, and switch to Live. <a href="https://github.com/jar-ry/sfguide-category-agent-context#run-it-live">Steps in the README</a>.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Illustrative example, provided under the Apache 2.0 license. Not an official Snowflake product and not supported by Snowflake Support. Running it in your account uses credits you pay for. AI output can be wrong; check it before you rely on it.</p>
+      <p>Owner: Jarry Chen · <a href="https://github.com/jar-ry/sfguide-category-agent-context">github.com/jar-ry/sfguide-category-agent-context</a></p>
+    </div>
+  </footer>
+</body>
+</html>

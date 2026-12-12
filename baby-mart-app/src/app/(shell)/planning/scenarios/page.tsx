@@ -9,19 +9,17 @@ import {
 } from "lucide-react";
 import { AgentPanel } from "@/components/agent/AgentPanel";
 import {
-  Breadcrumb, PageHeader, KpiCard, Card, CurrencyToggle,
-  Loading, ErrorState, Th, Td,
+  Breadcrumb, PageHeader, KpiCard, Card, Loading, ErrorState, Th, Td,
   fmtMoney, fmtPct, fmtPctSigned, fmtNum, fmtPp, varianceClass,
-  type Currency,
 } from "../_components/ui";
-import { SettingTip, ColumnLegend, SCENARIO_COLUMNS } from "../_components/settingTip";
+import { ColumnLegend, SCENARIO_COLUMNS } from "../_components/settingTip";
 import { toPathSegment } from "@/lib/class-slug";
 
 const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
 
 /** A signed ASP movement to two decimals.
  *  Deliberately not fmtMoney: ASP moves are per-unit and often smaller than a
- *  peso, and whole-peso rounding turns a real +0.04 shift into a flat "0". */
+ *  dollar, and whole-dollar rounding turns a real +0.04 shift into a flat "0". */
 function fmtAspDelta(d: number): string {
   if (!isFinite(d) || Math.abs(d) < 0.005) return "flat";
   return `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(2)}`;
@@ -131,7 +129,7 @@ type Scenario = {
 // 10% trim releases almost nothing.
 const EXAMPLES = [
   "rationalise the bottom 25% of TRAVEL SYSTEM SKUs",
-  "we need to find another 500k of GP in H2 for SINGLE STROLLER, give me options",
+  "we need to find another 15k of GP in H2 for SINGLE STROLLER, give me options",
   "rationalise the bottom 15% of OUTERWEAR options in H2",
 ];
 
@@ -145,7 +143,7 @@ const TABS = [
 // The Scenario Builder agent (agent/deploy_plan_agents.sql) runs the same solvers
 // as the Prompt tab, then compares the drafts and checks their guardrails.
 const BUILDER_SAMPLES = [
-  "Find PHP 2M of GP in H2 for SINGLE STROLLER and give me options",
+  "Find A$15K of GP in H2 for SINGLE STROLLER and give me options",
   "Rationalise the bottom 25% of TRAVEL SYSTEM in H2",
   "PRAMS & STROLLERS is behind budget and overbought. What can we do in H2?",
 ];
@@ -165,7 +163,6 @@ const REC_STYLE: Record<string, string> = {
 
 export default function ScenariosPage() {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("builder");
-  const [currency, setCurrency] = useState<Currency>("PHP");
   // ?builder=<request> (the investigator's "Run in Scenario Builder") asks the
   // agent on arrival; ?scenario=<id> (a builder card's "Open in sandbox") opens
   // the sandbox with that draft highlighted. Read from window.location so the
@@ -186,7 +183,7 @@ export default function ScenariosPage() {
 
   const loadScenarios = useCallback(() => {
     setListLoading(true);
-    fetch(`/api/planning/scenarios?currency=${currency}`)
+    fetch(`/api/planning/scenarios`)
       .then((r) => r.json())
       .then((b) => {
         if (b?.error) setListError(String(b.error));
@@ -197,7 +194,7 @@ export default function ScenariosPage() {
       })
       .catch((e: unknown) => setListError(e instanceof Error ? e.message : "Request failed"))
       .finally(() => setListLoading(false));
-  }, [currency]);
+  }, []);
 
   useEffect(() => {
     loadScenarios();
@@ -279,8 +276,6 @@ export default function ScenariosPage() {
       <PageHeader
         title="Scenario Planning"
         subtitle="Model range and price changes in a sandbox. The approved forecast is never written to."
-        right={<CurrencyToggle currency={currency} onChange={setCurrency}
-              fxTip={<SettingTip settingKeys={["FX_RATE_PHP_AUD"]} align="right" />} />}
       />
 
       <div className="flex items-center gap-1 mb-5 border-b border-slate-200">
@@ -314,7 +309,7 @@ export default function ScenariosPage() {
         <Card title="Scenario Builder"
           subtitle="Describe the goal. The agent sizes it against the plan, runs the goal-seek and range solvers as DRAFT scenarios, compares them on sales, GP, GP rate and stock, checks guardrails and recommends one. Every figure comes from the solvers and is checked against them. Nothing changes the approved forecast until you approve a draft on the Decisioning tab.">
           <AgentPanel key={builderAsk ?? "builder"} agent="planBuilder" tag="scenario" stage="PLAN_BUILDER" samples={BUILDER_SAMPLES} autoAsk={builderAsk}
-            placeholder="e.g. find PHP 1.5M of GP in H2 for DOUBLE STROLLER without adding stock" onFinished={() => loadScenarios()} />
+            placeholder="e.g. find A$40K of GP in H2 for DOUBLE STROLLER without adding stock" onFinished={() => loadScenarios()} />
         </Card>
       )}
 
@@ -392,7 +387,7 @@ export default function ScenariosPage() {
                     ["Class", parsed.class],
                     ["Half", parsed.half],
                     ["Bottom %", parsed.bottom_pct],
-                    ["GP target", parsed.target_gp_php],
+                    ["GP target", parsed.target_gp_aud],
                   ]
                     .filter(([, v]) => v !== null && v !== undefined && v !== "")
                     .map(([k, v]) => (
@@ -523,13 +518,13 @@ export default function ScenariosPage() {
                               {s.half ? ` · ${s.half}` : ""}
                             </Td>
                             <Td align="right" mono className={varianceClass(s.salesDelta)}>
-                              {fmtMoney(s.salesDelta, currency)}
+                              {fmtMoney(s.salesDelta)}
                               <div className="text-[10px] text-slate-400">
                                 {fmtPctSigned(s.salesDeltaPct)}
                               </div>
                             </Td>
                             <Td align="right" mono className={varianceClass(s.gpDelta)}>
-                              {fmtMoney(s.gpDelta, currency)}
+                              {fmtMoney(s.gpDelta)}
                             </Td>
                             <Td align="right" mono className={varianceClass(s.gpPctDeltaPp)}>
                               {fmtPp(s.gpPctDeltaPp)}
@@ -542,7 +537,7 @@ export default function ScenariosPage() {
                               {s.stockDelta === 0 ? (
                                 <span className="text-slate-400">no change</span>
                               ) : (
-                                fmtMoney(s.stockDelta, currency)
+                                fmtMoney(s.stockDelta)
                               )}
                             </Td>
                             <Td align="right" mono className="text-xs">
@@ -631,7 +626,7 @@ export default function ScenariosPage() {
                       barmode: "group",
                       showlegend: true,
                       legend: { orientation: "h", y: -0.25 },
-                      yaxis: { title: { text: currency }, gridcolor: "#f1f5f9", zerolinecolor: "#cbd5e1" },
+                      yaxis: { title: { text: "AUD" }, gridcolor: "#f1f5f9", zerolinecolor: "#cbd5e1" },
                       xaxis: { automargin: true, tickfont: { size: 10 } },
                       plot_bgcolor: "white", paper_bgcolor: "white",
                     }}
@@ -644,7 +639,7 @@ export default function ScenariosPage() {
               {/* Per-scenario detail: assumptions and the named options. */}
               <div className="grid grid-cols-2 gap-4">
                 {costed.map((s) => (
-                  <ScenarioDetail key={s.scenarioId} s={s} currency={currency} />
+                  <ScenarioDetail key={s.scenarioId} s={s} />
                 ))}
               </div>
             </>
@@ -686,13 +681,13 @@ export default function ScenariosPage() {
                         <span>
                           Sales{" "}
                           <span className={`font-mono font-semibold ${varianceClass(s.salesDelta)}`}>
-                            {fmtMoney(s.salesDelta, currency)}
+                            {fmtMoney(s.salesDelta)}
                           </span>
                         </span>
                         <span>
                           GP{" "}
                           <span className={`font-mono font-semibold ${varianceClass(s.gpDelta)}`}>
-                            {fmtMoney(s.gpDelta, currency)}
+                            {fmtMoney(s.gpDelta)}
                           </span>
                         </span>
                         <span>
@@ -704,7 +699,7 @@ export default function ScenariosPage() {
                         <span>
                           Stock{" "}
                           <span className={`font-mono font-semibold ${varianceClass(s.stockDelta, false)}`}>
-                            {fmtMoney(s.stockDelta, currency)}
+                            {fmtMoney(s.stockDelta)}
                           </span>
                         </span>
                       </div>
@@ -866,7 +861,7 @@ export default function ScenariosPage() {
 
 // ─── Per-scenario detail: narrative, assumptions, named options ────────────────
 
-function ScenarioDetail({ s, currency }: { s: Scenario; currency: Currency }) {
+function ScenarioDetail({ s }: { s: Scenario }) {
   const [showAll, setShowAll] = useState(false);
   const a = s.assumptions ?? {};
   const notAchievable = a.achievable === false;
@@ -886,13 +881,13 @@ function ScenarioDetail({ s, currency }: { s: Scenario; currency: Currency }) {
     ["price_move_pct", "Price move %"],
     ["price_elasticity", "Price elasticity"],
     ["units_lost", "Units lost"],
-    ["max_attainable_gp_php", "Max attainable GP"],
+    ["max_attainable_gp_aud", "Max attainable GP"],
     ["price_at_max_pct", "Price at that maximum %"],
     ["valued_at", "New options valued at"],
     ["ramp_factor", "Ramp factor"],
     ["cannibalisation_pct", "Cannibalisation %"],
-    ["gp_per_new_option_php", "GP per new option"],
-    ["stock_investment_php", "Stock investment"],
+    ["gp_per_new_option_aud", "GP per new option"],
+    ["stock_investment_aud", "Stock investment"],
     ["stock_treatment", "Stock treatment"],
     ["held_constant", "Held constant"],
     ["horizon", "Horizon"],
@@ -923,7 +918,7 @@ function ScenarioDetail({ s, currency }: { s: Scenario; currency: Currency }) {
             <span className="font-semibold">Target not achievable this way.</span> The best this
             lever can deliver is{" "}
             <span className="font-mono font-semibold">
-              {fmtMoney(Number(a.max_attainable_gp_php ?? 0), currency)}
+              {fmtMoney(Number(a.max_attainable_gp_aud ?? 0))}
             </span>
             , at a {String(a.price_at_max_pct)}% price rise. Past that, lost units cost more margin
             than the higher price earns.
@@ -948,11 +943,11 @@ function ScenarioDetail({ s, currency }: { s: Scenario; currency: Currency }) {
       )}
 
       <div className="grid grid-cols-4 gap-2 mb-3">
-        <MiniStat label="Sales" value={fmtMoney(s.salesDelta, currency)} cls={varianceClass(s.salesDelta)} />
+        <MiniStat label="Sales" value={fmtMoney(s.salesDelta)} cls={varianceClass(s.salesDelta)} />
         <MiniStat label="Units" value={fmtNum(s.unitsDelta)} cls={varianceClass(s.unitsDelta)} />
         {/* ASP is a PER-UNIT price, so it needs decimals. fmtMoney rounds to whole
-            pesos, which rendered this scenario's +0.04 move as a flat "PHP 0" while
-            the narrative alongside it quoted PHP 428.94 -- the same metric
+            dollars, which rendered this scenario's +0.04 move as a flat "A$0" while
+            the narrative alongside it quoted A$428.94 -- the same metric
             disagreeing with itself on one card. Show the level, movement beneath. */}
         <MiniStat
           label="ASP"
@@ -960,7 +955,7 @@ function ScenarioDetail({ s, currency }: { s: Scenario; currency: Currency }) {
           sub={fmtAspDelta(s.scenarioAsp - s.baseAsp)}
           cls={varianceClass(s.scenarioAsp - s.baseAsp)}
         />
-        <MiniStat label="GP $" value={fmtMoney(s.gpDelta, currency)} cls={varianceClass(s.gpDelta)} />
+        <MiniStat label="GP $" value={fmtMoney(s.gpDelta)} cls={varianceClass(s.gpDelta)} />
       </div>
 
       <details className="mb-3">
@@ -1009,13 +1004,13 @@ function ScenarioDetail({ s, currency }: { s: Scenario; currency: Currency }) {
                     {o.label}
                   </td>
                   <td className="py-1 text-right font-mono text-slate-600">
-                    {o.gpPerWeek === null ? "–" : fmtMoney(o.gpPerWeek, currency)}
+                    {o.gpPerWeek === null ? "–" : fmtMoney(o.gpPerWeek)}
                   </td>
                   <td className="py-1 text-right font-mono text-slate-600">
                     {o.coverWeeks === null ? "–" : `${o.coverWeeks.toFixed(1)}w`}
                   </td>
                   <td className={`py-1 text-right font-mono ${varianceClass(o.gpDelta)}`}>
-                    {fmtMoney(o.gpDelta, currency)}
+                    {fmtMoney(o.gpDelta)}
                   </td>
                 </tr>
               ))}

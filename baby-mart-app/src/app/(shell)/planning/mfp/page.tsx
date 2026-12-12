@@ -5,19 +5,16 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ChevronRight } from "lucide-react";
 import {
-  Breadcrumb, PageHeader, KpiCard, Card, CurrencyToggle, StrategyPill,
+  Breadcrumb, PageHeader, KpiCard, Card, StrategyPill,
   Loading, ErrorState, Th, Td,
   fmtMoney, fmtMoneyExact, fmtPct, fmtPctSigned, fmtPp, fmtNum, varianceClass,
-  type Currency,
 } from "../_components/ui";
-import { SettingTip } from "../_components/settingTip";
 import { toPathSegment } from "@/lib/class-slug";
 import { usePlanningData, type MfpRow, type TrendPoint } from "../_components/usePlanning";
 
 const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
 
 type MfpResponse = {
-  currency: Currency;
   level: string;
   total: MfpRow | null;
   rows: MfpRow[];
@@ -27,9 +24,8 @@ type MfpResponse = {
 type Tab = "plan" | "margin" | "range";
 
 export default function MfpPage() {
-  const [currency, setCurrency] = useState<Currency>("PHP");
   const [tab, setTab] = useState<Tab>("plan");
-  const { data, error, loading } = usePlanningData<MfpResponse>("mfp", currency);
+  const { data, error, loading } = usePlanningData<MfpResponse>("mfp");
 
   if (loading) return <Loading what="merchandise financial plan" />;
   if (error) return <ErrorState message={error} backHref="/planning" backLabel="Planning dashboard" />;
@@ -48,22 +44,20 @@ export default function MfpPage() {
       <Breadcrumb trail={[{ label: "Global Planning", href: "/planning" }, { label: "Merchandise Financial Plan" }]} />
       <PageHeader
         title="Merchandise Financial Plan"
-        subtitle="BABY MART · F27 H1 (Jan–Jun 2027) · drill from RBU to department to class"
-        right={<CurrencyToggle currency={currency} onChange={setCurrency}
-              fxTip={<SettingTip settingKeys={["FX_RATE_PHP_AUD"]} align="right" />} />}
+        subtitle="BABY MART · F27 H1 (Jan–Jun 2027) · drill from division to department to class"
       />
 
       <div className="grid grid-cols-6 gap-3 mb-6">
-        <KpiCard label="Forecast Sales" value={fmtMoney(t.salesFc, currency)}
-          sub={`Budget ${fmtMoney(t.salesBud, currency)}`} />
+        <KpiCard label="Forecast Sales" value={fmtMoney(t.salesFc)}
+          sub={`Budget ${fmtMoney(t.salesBud)}`} />
         <KpiCard label="Var to Budget" value={fmtPctSigned(t.varToBudPct)}
-          sub={fmtMoney(t.varToBud, currency)} subClass={varianceClass(t.varToBudPct)} />
+          sub={fmtMoney(t.varToBud)} subClass={varianceClass(t.varToBudPct)} />
         <KpiCard label="LFL Growth" value={fmtPctSigned(t.lflGrowthPct)}
           sub="vs last year" subClass={varianceClass(t.lflGrowthPct)} />
         <KpiCard label="POS Margin" value={fmtPct(t.gpPctFc)}
           sub={`${fmtPp(t.gpGapPp)} vs budget`} subClass={varianceClass(t.gpGapPp)} />
         <KpiCard label="Units" value={fmtNum(t.unitsFc)}
-          sub={`ASP ${fmtMoneyExact(t.aspFc, currency)}`} />
+          sub={`ASP ${fmtMoneyExact(t.aspFc)}`} />
         <KpiCard label="Options" value={fmtNum(t.optTotal)}
           sub={`${fmtPct(t.optNewPct)} new`} />
       </div>
@@ -94,7 +88,7 @@ export default function MfpPage() {
             font: { family: "Inter, system-ui, sans-serif", size: 11 },
             barmode: "group", showlegend: true,
             legend: { orientation: "h", y: -0.18 },
-            yaxis: { title: { text: currency }, gridcolor: "#f1f5f9" },
+            yaxis: { title: { text: "AUD" }, gridcolor: "#f1f5f9" },
             xaxis: { gridcolor: "#f8fafc" },
             plot_bgcolor: "white", paper_bgcolor: "white",
           }}
@@ -168,10 +162,10 @@ export default function MfpPage() {
 
                 {tab === "plan" && (
                   <>
-                    <Td align="right" mono>{fmtMoney(r.salesF26, currency)}</Td>
-                    <Td align="right" mono>{fmtMoney(r.salesBud, currency)}</Td>
-                    <Td align="right" mono className="font-semibold">{fmtMoney(r.salesFc, currency)}</Td>
-                    <Td align="right" mono className={varianceClass(r.varToBud)}>{fmtMoney(r.varToBud, currency)}</Td>
+                    <Td align="right" mono>{fmtMoney(r.salesF26)}</Td>
+                    <Td align="right" mono>{fmtMoney(r.salesBud)}</Td>
+                    <Td align="right" mono className="font-semibold">{fmtMoney(r.salesFc)}</Td>
+                    <Td align="right" mono className={varianceClass(r.varToBud)}>{fmtMoney(r.varToBud)}</Td>
                     <Td align="right" mono className={varianceClass(r.varToBudPct)}>{fmtPctSigned(r.varToBudPct)}</Td>
                     <Td align="right" mono className={varianceClass(r.lflGrowthPct)}>{fmtPctSigned(r.lflGrowthPct)}</Td>
                     <Td align="right" mono>{fmtPct(r.mixPct)}</Td>
@@ -179,13 +173,13 @@ export default function MfpPage() {
                 )}
                 {tab === "margin" && (
                   <>
-                    <Td align="right" mono>{fmtMoney(r.salesFc, currency)}</Td>
-                    <Td align="right" mono>{fmtMoney(r.gpFc, currency)}</Td>
+                    <Td align="right" mono>{fmtMoney(r.salesFc)}</Td>
+                    <Td align="right" mono>{fmtMoney(r.gpFc)}</Td>
                     <Td align="right" mono>{fmtPct(r.gpPctBud)}</Td>
                     <Td align="right" mono className="font-semibold">{fmtPct(r.gpPctFc)}</Td>
                     <Td align="right" mono className={varianceClass(r.gpGapPp)}>{fmtPp(r.gpGapPp)}</Td>
-                    <Td align="right" mono>{fmtMoneyExact(r.aspLy, currency)}</Td>
-                    <Td align="right" mono>{fmtMoneyExact(r.aspFc, currency)}</Td>
+                    <Td align="right" mono>{fmtMoneyExact(r.aspLy)}</Td>
+                    <Td align="right" mono>{fmtMoneyExact(r.aspFc)}</Td>
                   </>
                 )}
                 {tab === "range" && (
@@ -214,10 +208,10 @@ export default function MfpPage() {
               <Td />
               {tab === "plan" && (
                 <>
-                  <Td align="right" mono>{fmtMoney(t.salesF26, currency)}</Td>
-                  <Td align="right" mono>{fmtMoney(t.salesBud, currency)}</Td>
-                  <Td align="right" mono>{fmtMoney(t.salesFc, currency)}</Td>
-                  <Td align="right" mono className={varianceClass(t.varToBud)}>{fmtMoney(t.varToBud, currency)}</Td>
+                  <Td align="right" mono>{fmtMoney(t.salesF26)}</Td>
+                  <Td align="right" mono>{fmtMoney(t.salesBud)}</Td>
+                  <Td align="right" mono>{fmtMoney(t.salesFc)}</Td>
+                  <Td align="right" mono className={varianceClass(t.varToBud)}>{fmtMoney(t.varToBud)}</Td>
                   <Td align="right" mono className={varianceClass(t.varToBudPct)}>{fmtPctSigned(t.varToBudPct)}</Td>
                   <Td align="right" mono className={varianceClass(t.lflGrowthPct)}>{fmtPctSigned(t.lflGrowthPct)}</Td>
                   <Td align="right" mono>100.0%</Td>
@@ -225,13 +219,13 @@ export default function MfpPage() {
               )}
               {tab === "margin" && (
                 <>
-                  <Td align="right" mono>{fmtMoney(t.salesFc, currency)}</Td>
-                  <Td align="right" mono>{fmtMoney(t.gpFc, currency)}</Td>
+                  <Td align="right" mono>{fmtMoney(t.salesFc)}</Td>
+                  <Td align="right" mono>{fmtMoney(t.gpFc)}</Td>
                   <Td align="right" mono>{fmtPct(t.gpPctBud)}</Td>
                   <Td align="right" mono>{fmtPct(t.gpPctFc)}</Td>
                   <Td align="right" mono className={varianceClass(t.gpGapPp)}>{fmtPp(t.gpGapPp)}</Td>
-                  <Td align="right" mono>{fmtMoneyExact(t.aspLy, currency)}</Td>
-                  <Td align="right" mono>{fmtMoneyExact(t.aspFc, currency)}</Td>
+                  <Td align="right" mono>{fmtMoneyExact(t.aspLy)}</Td>
+                  <Td align="right" mono>{fmtMoneyExact(t.aspFc)}</Td>
                 </>
               )}
               {tab === "range" && (

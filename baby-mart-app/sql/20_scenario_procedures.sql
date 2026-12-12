@@ -1,5 +1,5 @@
 -- ============================================================
--- Anko Global Planning — scenario engine
+-- Baby Mart Global Planning — scenario engine
 --
 -- Implements the three steps of the SIMULATE SCENARIOS narrative:
 --
@@ -17,7 +17,7 @@
 -- into a structured intent (which class, what percentile, what target), and
 -- writing the prose that frames a result it is handed.
 --
--- It is never asked to compute. A model asked "find me another 500k of GP" will
+-- It is never asked to compute. A model asked "find me another 15k of GP" will
 -- return a confident, well-written number that does not add up, and the whole
 -- value of this page is that a planner can check the arithmetic. This is the one
 -- place in the demo where being caught out would be fatal, so the goal seek is
@@ -118,12 +118,12 @@ BEGIN
     || 'not in the list, set both to null and explain in unresolved.' || CHAR(10)
     || '- half is "H1" (Jan-Jun 2027) or "H2" (Jul-Dec 2026) or null for the full year.' || CHAR(10)
     || '- bottom_pct is the percentile to rationalise, e.g. 10 for "bottom 10%". null if absent.' || CHAR(10)
-    || '- target_gp_php is an absolute gross profit amount in PHP. Expand "500k" to '
-    || '500000 and "1.2m" to 1200000. null if the request is not a goal seek.' || CHAR(10)
+    || '- target_gp_aud is an absolute gross profit amount in AUD. Expand "15k" to '
+    || '15000 and "1.2m" to 1200000. null if the request is not a goal seek.' || CHAR(10)
     || '- levers: only the ones actually mentioned, as percentages.' || CHAR(10) || CHAR(10)
     || 'Return ONLY valid JSON, no markdown fences, matching exactly:' || CHAR(10)
     || '{"intent":"","department":null,"class":null,"half":null,"bottom_pct":null,'
-    || '"target_gp_php":null,"levers":{"demandPct":null,"pricePct":null,"costPct":null,'
+    || '"target_gp_aud":null,"levers":{"demandPct":null,"pricePct":null,"costPct":null,'
     || '"markdownPct":null},"restated":"","unresolved":null}' || CHAR(10)
     || 'restated is a one-line plain-English restatement of what you understood. '
     || 'Keep every string on one line with no control characters.';
@@ -156,7 +156,7 @@ BEGIN
   --   target_gp   > 0    : a goal seek for zero or a negative amount is a
   --                        misparse, not a plan.
   v_bottom := LEAST(50, GREATEST(1, NVL(:v_json:bottom_pct::FLOAT, 10)));
-  v_target := :v_json:target_gp_php::FLOAT;
+  v_target := :v_json:target_gp_aud::FLOAT;
   IF (:v_target IS NOT NULL AND :v_target <= 0) THEN
     v_target := NULL;
   END IF;
@@ -181,7 +181,7 @@ BEGIN
     'class',         :v_class,
     'half',          :v_half,
     'bottom_pct',    :v_bottom,
-    'target_gp_php', :v_target,
+    'target_gp_aud', :v_target,
     'levers',        :v_json:levers,
     'restated',      :v_json:restated::STRING,
     'unresolved',    :v_json:unresolved::STRING
@@ -250,7 +250,7 @@ BEGIN
   -- SUM/SUM rather than an average of per-option ratios, so the transfer is
   -- valued at the true blended margin of what remains.
   SELECT SUM(POS_GP_AMT) / NULLIF(SUM(SLS_UNITS), 0),
-         SUM(SLS_PHP)    / NULLIF(SUM(SLS_UNITS), 0)
+         SUM(SLS_AUD)    / NULLIF(SUM(SLS_UNITS), 0)
     INTO :v_surv_gp_unit, :v_surv_asp
   FROM BABY_MART_DEMO.ANALYTICS.VW_OPTION_PRODUCTIVITY
   WHERE UPPER(CLASS) = UPPER(:P_CLASS) AND HALF = :v_half
@@ -271,7 +271,7 @@ BEGIN
       'options_deleted',     :v_n_drop,
       'percentile',          :P_BOTTOM_PCT,
       'demand_transfer_pct', :v_transfer,
-      'transfer_valued_at',  'Surviving range blended margin of PHP ' || ROUND(:v_surv_gp_unit, 2) || ' GP per unit at PHP ' || ROUND(:v_surv_asp, 2) || ' ASP.',
+      'transfer_valued_at',  'Surviving range blended margin of A$' || ROUND(:v_surv_gp_unit, 2) || ' GP per unit at A$' || ROUND(:v_surv_asp, 2) || ' ASP.',
       'stock_treatment',     'Deleted options release their full stock holding at book value. Clearance markdown to exit that stock is NOT modelled.',
       'held_constant',       'Retail prices on surviving options, supplier costs, store count and the promotional calendar.',
       'horizon',             'F27 ' || :v_half,
@@ -285,7 +285,7 @@ BEGIN
   -- UI can show a per-SKU net effect.
   INSERT INTO BABY_MART_DEMO.ANALYTICS.PLANNING_SCENARIO_OPTION
     (SCENARIO_ID, OPTION_ID, OPTION_LABEL, CLASS, ACTION, TRANSFER_PCT,
-     SLS_DELTA_PHP, UNITS_DELTA, GP_DELTA_PHP, STOCK_DELTA_PHP,
+     SLS_DELTA_AUD, UNITS_DELTA, GP_DELTA_AUD, STOCK_DELTA_AUD,
      PRODUCTIVITY_RANK, GP_PER_OPTION_WEEK, COVER_WEEKS)
   WITH worst AS (
       SELECT p.*
@@ -300,12 +300,12 @@ BEGIN
       -- Sales: lose this option's sales, recover the transferred units at the
       -- surviving range's ASP (not this option's -- the customer buys what is
       -- left, at what is left's price).
-      ROUND(-w.SLS_PHP + (w.SLS_UNITS * :v_transfer / 100.0) * :v_surv_asp, 2),
+      ROUND(-w.SLS_AUD + (w.SLS_UNITS * :v_transfer / 100.0) * :v_surv_asp, 2),
       ROUND(-w.SLS_UNITS + (w.SLS_UNITS * :v_transfer / 100.0), 0),
       ROUND(-w.POS_GP_AMT + (w.SLS_UNITS * :v_transfer / 100.0) * :v_surv_gp_unit, 2),
       -- Stock is released in full. Transferred demand is served from stock the
       -- survivors already hold, so no offsetting stock build is added.
-      ROUND(-w.STOCK_PHP, 2),
+      ROUND(-w.STOCK_AUD, 2),
       w.PRODUCTIVITY_RANK, w.GP_PER_OPTION_WEEK, w.COVER_WEEKS
   FROM worst w;
 
@@ -326,7 +326,7 @@ $$;
 -- ============================================================
 -- Aggregates a scenario's option deltas per class and spreads them across the
 -- weeks in scope, in proportion to the forecast's own weekly shape. A flat
--- per-week spread would put the same peso change on a peak week and a trough
+-- per-week spread would put the same dollar change on a peak week and a trough
 -- week, which no planner would accept.
 --
 -- Uses the same cumulative-rounding allocation as 17_planning_weekly.sql, so the
@@ -362,25 +362,25 @@ BEGIN
 
   INSERT INTO BABY_MART_DEMO.ANALYTICS.PLANNING_SCENARIO_CELL
     (SCENARIO_ID, DEPARTMENT, CLASS, CLASS_CODE, FISCAL_YEAR, PERIOD_CODE,
-     WEEK_NO, WEEK_SEQ, METRIC, VALUE_PHP, BASELINE_PHP, IS_PINNED,
+     WEEK_NO, WEEK_SEQ, METRIC, METRIC_VALUE, BASELINE_VALUE, IS_PINNED,
      REASON_CODE, REASON_NOTE, EDITED_BY, EDITED_AT)
   WITH
   -- Per-class delta for each of the three additive metrics, from the option rows.
   deltas AS (
       SELECT
           CLASS,
-          SUM(SLS_DELTA_PHP) AS D_SLS,
+          SUM(SLS_DELTA_AUD) AS D_SLS,
           SUM(UNITS_DELTA)   AS D_UNITS,
-          SUM(GP_DELTA_PHP)  AS D_GP
+          SUM(GP_DELTA_AUD)  AS D_GP
       FROM BABY_MART_DEMO.ANALYTICS.PLANNING_SCENARIO_OPTION
       WHERE SCENARIO_ID = :P_SCENARIO_ID
       GROUP BY CLASS
   ),
   scope AS (
       SELECT w.DEPARTMENT, w.CLASS, w.CLASS_CODE, w.FISCAL_YEAR, w.PERIOD_CODE,
-             w.WEEK_NO, w.WEEK_SEQ, w.METRIC, w.VALUE_PHP,
+             w.WEEK_NO, w.WEEK_SEQ, w.METRIC, w.METRIC_VALUE,
              CASE w.METRIC
-                 WHEN 'SLS_PHP'    THEN d.D_SLS
+                 WHEN 'SLS_AUD'    THEN d.D_SLS
                  WHEN 'SLS_UNITS'  THEN d.D_UNITS
                  WHEN 'POS_GP_AMT' THEN d.D_GP
              END AS DELTA
@@ -389,7 +389,7 @@ BEGIN
       WHERE w.VERSION     = 'FC'
         AND w.PLAN_LEVEL  = 'CLASS'
         AND w.FISCAL_YEAR = 'F27'
-        AND w.METRIC IN ('SLS_PHP', 'SLS_UNITS', 'POS_GP_AMT')
+        AND w.METRIC IN ('SLS_AUD', 'SLS_UNITS', 'POS_GP_AMT')
         AND (:v_half = '' OR w.HALF = :v_half)
         -- Leave pinned cells alone.
         AND NOT EXISTS (
@@ -402,7 +402,7 @@ BEGIN
               AND NVL(pc.IS_PINNED, FALSE))
   ),
   totals AS (
-      SELECT CLASS, METRIC, SUM(VALUE_PHP) AS BASE_TOT, MAX(DELTA) AS DELTA
+      SELECT CLASS, METRIC, SUM(METRIC_VALUE) AS BASE_TOT, MAX(DELTA) AS DELTA
       FROM scope GROUP BY CLASS, METRIC
   ),
   cum AS (
@@ -410,7 +410,7 @@ BEGIN
           s.*,
           t.BASE_TOT,
           t.BASE_TOT + t.DELTA AS TARGET_TOT,
-          SUM(s.VALUE_PHP) OVER (
+          SUM(s.METRIC_VALUE) OVER (
               PARTITION BY s.CLASS, s.METRIC ORDER BY s.WEEK_SEQ
               ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS CUM_BASE
       FROM scope s
@@ -430,7 +430,7 @@ BEGIN
       WEEK_NO, WEEK_SEQ, METRIC,
       CUM_ALLOC - LAG(CUM_ALLOC, 1, 0) OVER (
           PARTITION BY CLASS, METRIC ORDER BY WEEK_SEQ),
-      VALUE_PHP,
+      METRIC_VALUE,
       FALSE, :P_REASON_CODE, :P_REASON_NOTE, :v_by, CURRENT_TIMESTAMP()
   FROM alloc;
 
@@ -444,7 +444,7 @@ BEGIN
       :P_SCENARIO_ID, 'GENERATED_SCENARIO', :v_by,
       (SELECT ARRAY_AGG(OBJECT_CONSTRUCT(
                 'period_code', PERIOD_CODE, 'week_no', WEEK_NO, 'metric', METRIC,
-                'old', BASELINE_PHP, 'new', VALUE_PHP, 'baseline', BASELINE_PHP,
+                'old', BASELINE_VALUE, 'new', METRIC_VALUE, 'baseline', BASELINE_VALUE,
                 'reason_code', REASON_CODE, 'reason_note', REASON_NOTE))
        FROM BABY_MART_DEMO.ANALYTICS.PLANNING_SCENARIO_CELL
        WHERE SCENARIO_ID = :P_SCENARIO_ID));
@@ -460,7 +460,7 @@ $$;
 -- ============================================================
 -- 4. GOAL_SEEK_GP  — slide step 2
 -- ============================================================
--- "We need to find another 500k of GP in H2, give me options."
+-- "We need to find another 15k of GP in H2, give me options."
 --
 -- Returns TWO costed alternatives under one parent, matching the slide:
 --   2a  targeted price and promo on the popular SKUs
@@ -542,9 +542,9 @@ BEGIN
      RBU, DEPARTMENT, CLASS, FISCAL_YEAR, HALF, ASSUMPTIONS, STATUS,
      CREATED_BY, CREATED_AT, UPDATED_AT)
   SELECT :v_parent,
-    'Goal seek: find PHP ' || TO_CHAR(ROUND(:P_TARGET_GP / 1000, 0)) || 'k of GP in ' || :v_half,
+    'Goal seek: find A$' || TO_CHAR(ROUND(:P_TARGET_GP / 1000, 0)) || 'k of GP in ' || :v_half,
     'GOAL_SEEK', '2', :P_PROMPT, :v_rbu, :P_DEPARTMENT, :P_CLASS, 'F27', :v_half,
-    OBJECT_CONSTRUCT('target_gp_php', :P_TARGET_GP,
+    OBJECT_CONSTRUCT('target_gp_aud', :P_TARGET_GP,
                      'note', 'Parent record. The costed alternatives are its children.'),
     'DRAFT', :P_CREATED_BY, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP();
 
@@ -552,8 +552,8 @@ BEGIN
   -- Scope is the TOP productivity deciles: the popular SKUs. A price rise on a
   -- slow seller earns nothing because almost nobody buys it.
   SELECT SUM(SLS_UNITS),
-         SUM(SLS_PHP) / NULLIF(SUM(SLS_UNITS), 0),
-         (SUM(SLS_PHP) - SUM(POS_GP_AMT)) / NULLIF(SUM(SLS_UNITS), 0)
+         SUM(SLS_AUD) / NULLIF(SUM(SLS_UNITS), 0),
+         (SUM(SLS_AUD) - SUM(POS_GP_AMT)) / NULLIF(SUM(SLS_UNITS), 0)
     INTO :v_u, :v_a, :v_c
   FROM BABY_MART_DEMO.ANALYTICS.VW_OPTION_PRODUCTIVITY
   WHERE HALF = :v_half
@@ -599,22 +599,22 @@ BEGIN
       'price_move_pct',   ROUND(:v_p * 100, 2),
       'price_elasticity', :v_elast,
       'units_lost',       ROUND(:v_unit_gain, 0),
-      'target_gp_php',    :P_TARGET_GP,
+      'target_gp_aud',    :P_TARGET_GP,
       'achievable',       :v_achievable,
-      'max_attainable_gp_php', ROUND(:v_max_gain, 0),
+      'max_attainable_gp_aud', ROUND(:v_max_gain, 0),
       'price_at_max_pct', ROUND(:v_p_vertex * 100, 2),
       'stock_treatment',  'No stock change. This option sells the same units-ish out of existing inventory at a higher price, so the buy is untouched.',
       'held_constant',    'Supplier cost, range width, promotional depth on the remaining deciles.',
       'caveat',           IFF(:v_achievable,
                               'Elasticity is the binding assumption. At -1.4 a ' || TO_CHAR(ROUND(:v_p * 100, 1)::NUMBER(10, 1)) || '% price rise loses ' || TO_CHAR(ROUND(-:v_elast * :v_p * 100, 1)::NUMBER(10, 1)) || '% of units. If the true elasticity is worse than -1.4, this delivers less.',
-                              'NOT ACHIEVABLE through price alone. Beyond a ' || TO_CHAR(ROUND(:v_p_vertex * 100, 1)::NUMBER(10, 1)) || '% rise, lost units cost more than the extra margin earns. The most price can contribute here is PHP ' || TO_CHAR(ROUND(:v_max_gain / 1000000, 2)::NUMBER(12, 2)) || 'M.')
+                              'NOT ACHIEVABLE through price alone. Beyond a ' || TO_CHAR(ROUND(:v_p_vertex * 100, 1)::NUMBER(10, 1)) || '% rise, lost units cost more than the extra margin earns. The most price can contribute here is A$' || TO_CHAR(ROUND(:v_max_gain / 1000000, 2)::NUMBER(12, 2)) || 'M.')
     ),
     'DRAFT', :P_CREATED_BY, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP();
 
   -- Per-option REPRICE rows, apportioned by each option's share of scope units.
   INSERT INTO BABY_MART_DEMO.ANALYTICS.PLANNING_SCENARIO_OPTION
     (SCENARIO_ID, OPTION_ID, OPTION_LABEL, CLASS, ACTION, TRANSFER_PCT,
-     SLS_DELTA_PHP, UNITS_DELTA, GP_DELTA_PHP, STOCK_DELTA_PHP,
+     SLS_DELTA_AUD, UNITS_DELTA, GP_DELTA_AUD, STOCK_DELTA_AUD,
      PRODUCTIVITY_RANK, GP_PER_OPTION_WEEK, COVER_WEEKS)
   SELECT
       :v_sid_a, p.OPTION_ID, p.OPTION_CODE || ' ' || p.OPTION_DESC, p.CLASS,
@@ -638,7 +638,7 @@ BEGIN
   -- New options valued at the MEDIAN of the top half of the existing range,
   -- ramped. Median not mean, because a mean is dragged upward by the hero lines
   -- a new option will not match in its first season.
-  SELECT MEDIAN(POS_GP_AMT), MEDIAN(SLS_PHP), MEDIAN(SLS_UNITS), MEDIAN(STOCK_PHP)
+  SELECT MEDIAN(POS_GP_AMT), MEDIAN(SLS_AUD), MEDIAN(SLS_UNITS), MEDIAN(STOCK_AUD)
     INTO :v_med_gp, :v_med_sls, :v_med_units, :v_med_stock
   FROM BABY_MART_DEMO.ANALYTICS.VW_OPTION_PRODUCTIVITY
   WHERE HALF = :v_half
@@ -664,8 +664,8 @@ BEGIN
       'valued_at',           'Median of the top half of the existing range, not the mean. A mean is dragged up by hero lines a new option will not match in season one.',
       'ramp_factor',         :v_ramp,
       'cannibalisation_pct', :v_cannib,
-      'gp_per_new_option_php', ROUND(:v_gp_per_new, 0),
-      'stock_investment_php',  ROUND(:v_n_new * :v_med_stock, 0),
+      'gp_per_new_option_aud', ROUND(:v_gp_per_new, 0),
+      'stock_investment_aud',  ROUND(:v_n_new * :v_med_stock, 0),
       'stock_treatment',     'Each new option needs stock BEFORE it sells, so this option increases the buy. That is the trade-off against 2a.',
       'held_constant',       'Retail prices, supplier terms, and the existing range.',
       'caveat',              'Ramp and cannibalisation are the binding assumptions. At a 1.0 ramp and 0% cannibalisation this would need only ' || CEIL(:P_TARGET_GP / NULLIF(:v_med_gp, 0)) || ' options; the figures here are the cautious case. Lead time to range ' || :v_n_new || ' new options is not modelled.'
@@ -676,7 +676,7 @@ BEGIN
   -- sale. OPTION_ID is null because these options do not exist yet.
   INSERT INTO BABY_MART_DEMO.ANALYTICS.PLANNING_SCENARIO_OPTION
     (SCENARIO_ID, OPTION_ID, OPTION_LABEL, CLASS, ACTION, TRANSFER_PCT,
-     SLS_DELTA_PHP, UNITS_DELTA, GP_DELTA_PHP, STOCK_DELTA_PHP,
+     SLS_DELTA_AUD, UNITS_DELTA, GP_DELTA_AUD, STOCK_DELTA_AUD,
      PRODUCTIVITY_RANK, GP_PER_OPTION_WEEK, COVER_WEEKS)
   WITH demand_rank AS (
       SELECT CLASS, AVG(RATE_OF_SALE) AS ROS,
@@ -719,7 +719,7 @@ BEGIN
     'ok', TRUE,
     'parent_scenario_id', :v_parent,
     'options', ARRAY_CONSTRUCT(:v_sid_a, :v_sid_b),
-    'target_gp_php', :P_TARGET_GP,
+    'target_gp_aud', :P_TARGET_GP,
     'price_option_achievable', :v_achievable
   )::STRING;
 END;
@@ -753,16 +753,16 @@ BEGIN
            'department',      DEPARTMENT,
            'half',            HALF,
            'assumptions',     ASSUMPTIONS,
-           'sales_delta_php', ROUND(SLS_DELTA_PHP, 0),
+           'sales_delta_aud', ROUND(SLS_DELTA_AUD, 0),
            'sales_delta_pct', SLS_DELTA_PCT,
            'units_delta',     UNITS_DELTA,
-           'gp_delta_php',    ROUND(GP_DELTA_PHP, 0),
+           'gp_delta_aud',    ROUND(GP_DELTA_AUD, 0),
            'gp_pct_before',   BASE_GP_PCT,
            'gp_pct_after',    SCEN_GP_PCT,
            'gp_pct_delta_pp', GP_PCT_DELTA_PP,
            'asp_before',      BASE_ASP,
            'asp_after',       SCEN_ASP,
-           'stock_delta_php', ROUND(STOCK_DELTA_PHP, 0),
+           'stock_delta_aud', ROUND(STOCK_DELTA_AUD, 0),
            'options_dropped', OPTIONS_DROPPED,
            'options_added',   OPTIONS_ADDED,
            'options_repriced',OPTIONS_REPRICED
@@ -773,14 +773,14 @@ BEGIN
 
   -- The ten most consequential option actions, by GP effect, so the narrative
   -- can name specific SKUs instead of speaking in aggregates.
-  SELECT LISTAGG(OPTION_LABEL || ' (GP/wk PHP ' || NVL(TO_CHAR(ROUND(GP_PER_OPTION_WEEK, 0)), 'n/a')
+  SELECT LISTAGG(OPTION_LABEL || ' (GP/wk A$' || NVL(TO_CHAR(ROUND(GP_PER_OPTION_WEEK, 0)), 'n/a')
                  || ', cover ' || NVL(TO_CHAR(COVER_WEEKS), 'n/a') || 'w)', '; ')
     INTO :v_opts
   FROM (
       SELECT OPTION_LABEL, GP_PER_OPTION_WEEK, COVER_WEEKS
       FROM BABY_MART_DEMO.ANALYTICS.PLANNING_SCENARIO_OPTION
       WHERE SCENARIO_ID = :P_SCENARIO_ID
-      ORDER BY ABS(NVL(GP_DELTA_PHP, 0)) DESC
+      ORDER BY ABS(NVL(GP_DELTA_AUD, 0)) DESC
       LIMIT 10
   );
 
@@ -793,7 +793,7 @@ BEGIN
     || 'Rules:' || CHAR(10)
     || '- Use ONLY the numbers given. Never compute, estimate or introduce a '
     || 'figure that is not above. If something is not given, do not mention it.' || CHAR(10)
-    || '- Amounts are PHP. Present as "PHP 12.4M" or "PHP 480k".' || CHAR(10)
+    || '- Amounts are AUD. Present as "A$12.4M" or "A$480k".' || CHAR(10)
     || '- Lead with the trade-off, not the headline. A rationalisation that loses '
     || 'sales but lifts margin RATE and releases stock is a trade, and the reader '
     || 'needs to see all three legs.' || CHAR(10)
@@ -854,19 +854,19 @@ BEGIN
   SELECT OBJECT_CONSTRUCT(
            'scenario_name', SCENARIO_NAME, 'type', SCENARIO_TYPE,
            'class', CLASS, 'department', DEPARTMENT, 'half', HALF,
-           'sales_delta_php', ROUND(SLS_DELTA_PHP, 0),
-           'gp_delta_php', ROUND(GP_DELTA_PHP, 0),
+           'sales_delta_aud', ROUND(SLS_DELTA_AUD, 0),
+           'gp_delta_aud', ROUND(GP_DELTA_AUD, 0),
            'gp_pct_delta_pp', GP_PCT_DELTA_PP,
-           'stock_delta_php', ROUND(STOCK_DELTA_PHP, 0),
+           'stock_delta_aud', ROUND(STOCK_DELTA_AUD, 0),
            'assumptions', ASSUMPTIONS)::STRING
     INTO :v_facts
   FROM BABY_MART_DEMO.ANALYTICS.VW_SCENARIO_IMPACT WHERE SCENARIO_ID = :P_SCENARIO_ID;
 
   -- Sibling alternatives, so the recommendation is comparative. Recommending in
   -- isolation would make every plausible scenario an ACCEPT.
-  SELECT LISTAGG(SCENARIO_NAME || ': sales ' || ROUND(SLS_DELTA_PHP / 1000000, 2)
-                 || 'M, GP ' || ROUND(GP_DELTA_PHP / 1000000, 2)
-                 || 'M, stock ' || ROUND(STOCK_DELTA_PHP / 1000000, 2) || 'M', ' | ')
+  SELECT LISTAGG(SCENARIO_NAME || ': sales ' || ROUND(SLS_DELTA_AUD / 1000000, 2)
+                 || 'M, GP ' || ROUND(GP_DELTA_AUD / 1000000, 2)
+                 || 'M, stock ' || ROUND(STOCK_DELTA_AUD / 1000000, 2) || 'M', ' | ')
     INTO :v_peers
   FROM BABY_MART_DEMO.ANALYTICS.VW_SCENARIO_IMPACT
   WHERE SCENARIO_ID <> :P_SCENARIO_ID
@@ -988,8 +988,8 @@ BEGIN
          NVL(:P_LABEL, 'Approved forecast v' || :v_vno),
          'APPROVED', :P_SCENARIO_ID, :v_rbu, :v_dept, :v_class,
          :P_APPROVED_BY, CURRENT_TIMESTAMP(), :P_NOTES,
-         -- Freeze the settings in force. Without this, changing the FX rate
-         -- later would silently re-state a historical version's AUD figures.
+         -- Freeze the settings in force. Without this, changing a buy band
+         -- later would silently re-state a historical version's buy position.
          (SELECT OBJECT_AGG(SETTING_KEY, SETTING_VALUE::VARIANT)
           FROM BABY_MART_DEMO.ANALYTICS.PLANNING_SETTING);
 
@@ -997,11 +997,11 @@ BEGIN
   -- parents remain literally SUM(children) inside the version.
   INSERT INTO BABY_MART_DEMO.ANALYTICS.PLANNING_FORECAST_VALUE
     (VERSION_ID, PLAN_LEVEL, RBU, DEPARTMENT, CLASS, FISCAL_YEAR, PERIOD_CODE,
-     WEEK_NO, WEEK_SEQ, METRIC, VALUE_PHP, ML_BASELINE_PHP, PLANNER_DELTA_PHP)
+     WEEK_NO, WEEK_SEQ, METRIC, METRIC_VALUE, ML_BASELINE, PLANNER_DELTA)
   WITH prior AS (
       -- The plan in force at class grain. Empty on the very first approval, in
       -- which case the ML baseline below is correctly the starting point.
-      SELECT CLASS, PERIOD_CODE, WEEK_NO, METRIC, VALUE_PHP
+      SELECT CLASS, PERIOD_CODE, WEEK_NO, METRIC, METRIC_VALUE
       FROM BABY_MART_DEMO.ANALYTICS.PLANNING_FORECAST_VALUE
       WHERE VERSION_ID = :v_prev
         AND PLAN_LEVEL = 'CLASS'
@@ -1012,11 +1012,11 @@ BEGIN
           w.WEEK_NO, w.WEEK_SEQ, w.METRIC,
           -- Precedence: this scenario's edit, else the plan already approved,
           -- else the untouched model forecast.
-          COALESCE(c.VALUE_PHP, p.VALUE_PHP, w.VALUE_PHP) AS VALUE_PHP,
+          COALESCE(c.METRIC_VALUE, p.METRIC_VALUE, w.METRIC_VALUE) AS METRIC_VALUE,
           -- ML_BASELINE stays the MODEL's number, never the prior version's, so
           -- PLANNER_DELTA accumulates every human change made since the model
           -- rather than only the most recent approval's increment.
-          w.VALUE_PHP                                    AS ML_BASELINE_PHP
+          w.METRIC_VALUE                                    AS ML_BASELINE
       FROM BABY_MART_DEMO.ANALYTICS.FACT_MFP_WEEKLY w
       LEFT JOIN prior p
              ON p.CLASS       = w.CLASS
@@ -1038,7 +1038,7 @@ BEGIN
            WHEN DEPARTMENT IS NOT NULL THEN 'DEPARTMENT'
            ELSE 'RBU' END,
       RBU, DEPARTMENT, CLASS, FISCAL_YEAR, PERIOD_CODE, WEEK_NO, WEEK_SEQ, METRIC,
-      SUM(VALUE_PHP), SUM(ML_BASELINE_PHP), SUM(VALUE_PHP - ML_BASELINE_PHP)
+      SUM(METRIC_VALUE), SUM(ML_BASELINE), SUM(METRIC_VALUE - ML_BASELINE)
   FROM resolved
   GROUP BY GROUPING SETS (
       (RBU, FISCAL_YEAR, PERIOD_CODE, WEEK_NO, WEEK_SEQ, METRIC),

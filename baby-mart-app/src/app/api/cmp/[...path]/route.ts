@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { CmpError } from "@/lib/campaign/db";
-import { sessionUser } from "@/lib/hop/session";
+import { QueryError as CmpError } from "@/lib/db";
+import { sessionUser } from "@/lib/session";
 import { getOverview, getSettings, postSettings, getOffers, getFindings } from "@/lib/campaign/handlers/overview";
 import { getIdeas, ideasFromRun, decideIdea } from "@/lib/campaign/handlers/ideas";
 import { getAudiences, sizeAudience, saveAudience, lockAudience, audienceFromText, draftFromProposal } from "@/lib/campaign/handlers/audiences";

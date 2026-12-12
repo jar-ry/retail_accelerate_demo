@@ -705,7 +705,7 @@ WHERE GROUP_CODE = 'TREATED' AND SUPPRESSED_AT IS NULL AND COALESCE(NEG_VOICE_12
     return { score: parts.lift + parts.pacing + parts.deliverability + parts.replies, parts };
   }
 
-  // src/lib/hop/format.ts
+  // src/lib/format.ts
   function toNum(v) {
     if (v === null || v === void 0 || v === "") return null;
     const n4 = typeof v === "number" ? v : Number(v);
@@ -2260,7 +2260,7 @@ WHERE GROUP_CODE = 'TREATED' AND SUPPRESSED_AT IS NULL AND COALESCE(NEG_VOICE_12
     return { score: parts.lift + parts.pacing + parts.deliverability + parts.replies, parts };
   }
 
-  // src/lib/hop/format.ts
+  // src/lib/format.ts
   function toNum(v) {
     if (v === null || v === void 0 || v === "") return null;
     const n4 = typeof v === "number" ? v : Number(v);
@@ -3815,7 +3815,7 @@ WHERE GROUP_CODE = 'TREATED' AND SUPPRESSED_AT IS NULL AND COALESCE(NEG_VOICE_12
     return { score: parts.lift + parts.pacing + parts.deliverability + parts.replies, parts };
   }
 
-  // src/lib/hop/format.ts
+  // src/lib/format.ts
   function toNum(v) {
     if (v === null || v === void 0 || v === "") return null;
     const n4 = typeof v === "number" ? v : Number(v);
@@ -5370,7 +5370,7 @@ WHERE GROUP_CODE = 'TREATED' AND SUPPRESSED_AT IS NULL AND COALESCE(NEG_VOICE_12
     return { score: parts.lift + parts.pacing + parts.deliverability + parts.replies, parts };
   }
 
-  // src/lib/hop/format.ts
+  // src/lib/format.ts
   function toNum(v) {
     if (v === null || v === void 0 || v === "") return null;
     const n4 = typeof v === "number" ? v : Number(v);
@@ -6925,7 +6925,7 @@ WHERE GROUP_CODE = 'TREATED' AND SUPPRESSED_AT IS NULL AND COALESCE(NEG_VOICE_12
     return { score: parts.lift + parts.pacing + parts.deliverability + parts.replies, parts };
   }
 
-  // src/lib/hop/format.ts
+  // src/lib/format.ts
   function toNum(v) {
     if (v === null || v === void 0 || v === "") return null;
     const n4 = typeof v === "number" ? v : Number(v);
@@ -8480,7 +8480,7 @@ WHERE GROUP_CODE = 'TREATED' AND SUPPRESSED_AT IS NULL AND COALESCE(NEG_VOICE_12
     return { score: parts.lift + parts.pacing + parts.deliverability + parts.replies, parts };
   }
 
-  // src/lib/hop/format.ts
+  // src/lib/format.ts
   function toNum(v) {
     if (v === null || v === void 0 || v === "") return null;
     const n4 = typeof v === "number" ? v : Number(v);

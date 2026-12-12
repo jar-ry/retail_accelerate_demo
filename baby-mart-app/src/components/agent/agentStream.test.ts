@@ -41,13 +41,13 @@ describe("agent stream", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const seen: ChatEvent[] = [];
-    const run = streamAgentChat({ agent: "brandInvestigator", message: "What drove Huggies Pull-Ups decline?" }, (e) => seen.push(e));
+    const run = streamAgentChat({ agent: "investigator", message: "Why are sales down?" }, (e) => seen.push(e));
     await vi.runAllTimersAsync();
     await run;
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(bodies[1].resume).toEqual({ runId: "7-11", after: 9 });
-    expect(bodies[1].message).toBe("What drove Huggies Pull-Ups decline?");
+    expect(bodies[1].message).toBe("Why are sales down?");
     expect(seen.map((e) => e.type)).toEqual(["thread", "step", "step_result", "status", "text", "run", "done"]);
   });
 

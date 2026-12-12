@@ -3,11 +3,9 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import {
-  Breadcrumb, PageHeader, KpiCard, Card, CurrencyToggle,
-  Loading, ErrorState, Th, Td,
-  fmtMoney, fmtNum, type Currency,
+  Breadcrumb, PageHeader, KpiCard, Card, Loading, ErrorState, Th, Td,
+  fmtMoney, fmtNum,
 } from "../_components/ui";
-import { SettingTip } from "../_components/settingTip";
 import { usePlanningData, type PurchaseOrder } from "../_components/usePlanning";
 
 const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
@@ -22,7 +20,6 @@ type SupplierRow = {
 };
 
 type Response = {
-  currency: Currency;
   purchaseOrders: PurchaseOrder[];
   suppliers: SupplierRow[];
 };
@@ -37,9 +34,8 @@ const PO_STATUS_STYLE: Record<string, string> = {
 type Filter = "ALL" | "DELAYED";
 
 export default function CommitmentsPage() {
-  const [currency, setCurrency] = useState<Currency>("PHP");
   const [filter, setFilter] = useState<Filter>("ALL");
-  const { data, error, loading } = usePlanningData<Response>("commitments", currency);
+  const { data, error, loading } = usePlanningData<Response>("commitments");
 
   if (loading) return <Loading what="supplier commitments" />;
   if (error) return <ErrorState message={error} backHref="/planning" backLabel="Planning dashboard" />;
@@ -67,19 +63,17 @@ export default function CommitmentsPage() {
       <PageHeader
         title="Supplier Commitments"
         subtitle="Forward purchase orders, ETA slippage and committed spend — future buying capacity"
-        right={<CurrencyToggle currency={currency} onChange={setCurrency}
-              fxTip={<SettingTip settingKeys={["FX_RATE_PHP_AUD"]} align="right" />} />}
       />
 
       <div className="grid grid-cols-5 gap-3 mb-6">
-        <KpiCard label="Total Committed" value={fmtMoney(totalCommitted, currency)}
+        <KpiCard label="Total Committed" value={fmtMoney(totalCommitted)}
           sub={`${data.purchaseOrders.length} purchase orders`} />
         <KpiCard label="Suppliers" value={String(data.suppliers.length)}
           sub={`${byCountry.size} sourcing countries`} />
         <KpiCard label="Delayed POs" value={String(delayed.length)}
           sub={`${((delayed.length / (data.purchaseOrders.length || 1)) * 100).toFixed(0)}% of orders`}
           subClass={delayed.length > 0 ? "text-red-600" : "text-slate-500"} />
-        <KpiCard label="Value at Risk" value={fmtMoney(atRisk, currency)}
+        <KpiCard label="Value at Risk" value={fmtMoney(atRisk)}
           sub="On delayed orders"
           subClass={atRisk > 0 ? "text-red-600" : "text-slate-500"} />
         <KpiCard label="Avg Slip"
@@ -111,7 +105,7 @@ export default function CommitmentsPage() {
               margin: { l: 8, r: 20, t: 10, b: 40 },
               font: { family: "Inter, system-ui, sans-serif", size: 10 },
               showlegend: false,
-              xaxis: { title: { text: currency }, gridcolor: "#f1f5f9" },
+              xaxis: { title: { text: "AUD" }, gridcolor: "#f1f5f9" },
               yaxis: { automargin: true, ticksuffix: "  " },
               plot_bgcolor: "white", paper_bgcolor: "white",
             }}
@@ -182,7 +176,7 @@ export default function CommitmentsPage() {
                     <Td align="right" mono className={s.avgSlipDays ? "text-red-600" : ""}>
                       {s.avgSlipDays ? `+${s.avgSlipDays.toFixed(0)}d` : "–"}
                     </Td>
-                    <Td align="right" mono>{fmtMoney(s.committed, currency)}</Td>
+                    <Td align="right" mono>{fmtMoney(s.committed)}</Td>
                   </tr>
                 );
               })}
@@ -236,7 +230,7 @@ export default function CommitmentsPage() {
                     {po.etaSlipDays > 0 ? `+${po.etaSlipDays}d` : "–"}
                   </Td>
                   <Td align="right" mono>{fmtNum(po.committedUnits)}</Td>
-                  <Td align="right" mono>{fmtMoney(po.committed, currency)}</Td>
+                  <Td align="right" mono>{fmtMoney(po.committed)}</Td>
                   <Td align="center">
                     <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                       PO_STATUS_STYLE[po.status] ?? "text-slate-600 bg-slate-100"
