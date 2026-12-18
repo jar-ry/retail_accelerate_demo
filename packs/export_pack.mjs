@@ -6,7 +6,7 @@
 // Reads packs/<id>.json and writes a fresh tree (default ../packs-out/<repo>/):
 // the persona's pages and API routes, the shared shell, and only the src files
 // those import (followed through @/ and relative imports), plus the build
-// config, the persona's recorded sample data (samples/<persona>/), and a
+// config, the persona's recorded sample data (samples/<persona>.json), and a
 // package.json whose scripts build the live app or the hosted example.
 //
 // The tree is checked before it is written out: an account identifier, a
@@ -272,17 +272,20 @@ const servedApi = (key) => {
   return pack.api.some((a) => path === `/api/${a}` || path.startsWith(`/api/${a}/`));
 };
 const excludedApi = (key) => (pack.sampleExcludeKeys ?? []).some((re) => new RegExp(re).test(key));
-const samples = join(APP, "samples", pack.persona);
+// The repo keeps one file per persona (samples/<persona>.json, written by
+// scripts/pull_samples.py); the pack gets the layout sample mode fetches:
+// samples/index.json and one samples/r/<id>.json per response.
+const samples = join(APP, "samples", `${pack.persona}.json`);
 if (existsSync(samples)) {
-  const index = JSON.parse(readFileSync(join(samples, "index.json"), "utf8"));
+  const { responses, ...index } = JSON.parse(readFileSync(samples, "utf8"));
   const kept = Object.fromEntries(Object.entries(index.entries).filter(([, e]) => servedApi(e.key) && !excludedApi(e.key)));
   const pageOk = (p) => pack.pages.some((x) => p === `/${x}` || p.startsWith(`/${x}/`)) || (pack.appExtra ?? []).some((x) => p.startsWith(`/${x}/`));
-  put("samples/index.json", JSON.stringify({ ...index, entries: kept, pages: index.pages.filter(pageOk) }, null, 1));
-  for (const id of Object.keys(kept)) put(join("samples", "r", `${id}.json`), scrubRecorded(readFileSync(join(samples, "r", `${id}.json`), "utf8")));
+  put("samples/index.json", JSON.stringify({ ...index, version: 1, entries: kept, pages: index.pages.filter(pageOk) }, null, 1));
+  for (const id of Object.keys(kept)) put(join("samples", "r", `${id}.json`), scrubRecorded(JSON.stringify(responses[id])));
   const dropped = Object.keys(index.entries).length - Object.keys(kept).length;
   if (dropped) console.log(`  samples: ${dropped} recordings from routes this pack does not serve left out`);
 } else {
-  console.warn(`! no samples/${pack.persona}/ yet: the hosted example will have no data`);
+  console.warn(`! no samples/${pack.persona}.json yet: the hosted example will have no data`);
 }
 
 // The pack's own pages and docs (README, BUILD-GUIDE, landing page, images),
