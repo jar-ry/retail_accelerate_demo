@@ -409,6 +409,11 @@ const PERSONA_PRINTS = {
   campaign: [/["'`]\/campaigns\b/, /\/api\/cmp\b/, /\bcampaignBuilder\b/, /\bcampaignInvestigator\b/, /CAMPAIGN_BUILDER_AGENT/, /CAMPAIGN_INVESTIGATOR_AGENT/, /Campaign Manager/i, /Campaign & CRM/i, /Campaign Builder/i, /Campaign Investigator/i, /lib\/campaign\b/, /\bCAMPAIGN\.(?!SUPPLY_POSITION\b)[A-Z_]{3,}\b/, /CAMPAIGN_SCHEMA/, /the campaign persona/i],
   nps: [/["'`]\/sentiment\b/, /\/api\/sentiment\b/, /\bnpsInvestigator\b/, /NPS_INVESTIGATOR_AGENT/, /NPS Analyst/i, /Customer Sentiment Health/i, /NPS Investigator/i, /SENTIMENT_SCHEMA/, /\bSENTIMENT\.[A-Z_]{3,}\b/, /lib\/sentiment\b/],
   context: [/["'`]\/agent-context\b/, /\/api\/agent-context\b/, /CM_COMPARE_/, /\bcmp(?:Sv|Ontology|Sense)\b/, /Agent Context/, /ONTOLOGY_LOOKUP/, /CORTEX_SENSE_LOOKUP/, /SV_CATEGORY_MANAGER_PLAIN/, /lib\/ontology-compare\b/],
+  // The Bunnings Warehouse cut of the Agent Context demo is Snowhouse only: no
+  // pack has this persona, so every pack is scanned for it.
+  bunnings: [/["'`]\/bunnings\b/, /\bbw(?:Sv|Ontology|Sense)\b/, /BW_COMPARE_/, /BUNNINGS/, /Bunnings/i],
+  // The UI Demo write-back persona is Snowhouse only too.
+  writeback: [/["'`]\/writeback\b/, /\/api\/writeback\b/, /WRITEBACK_SCHEMA/, /\bWRITEBACK\.[A-Z_]{3,}\b/, /lib\/writeback\b/, /SAVE_STOCK_ACTION/, /STOCK_ACTION_AUDIT/],
 };
 // A pack may share a name with another persona (Category Manager Agent is a
 // category manager's agent): allowPrints lists those patterns' sources, and the

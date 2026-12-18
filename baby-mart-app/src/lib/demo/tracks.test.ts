@@ -21,7 +21,7 @@ function hasPage(urlPath: string): boolean {
 describe("demo talk tracks", () => {
   it("has one track per persona, each opening with the wake-up line", () => {
     // pack:full
-    expect(DEMO_TRACKS.map((t) => t.id).sort()).toEqual(["campaign", "category", "context", "hop", "nps", "planning", "supply"]);
+    expect(DEMO_TRACKS.map((t) => t.id).sort()).toEqual(["bunnings", "campaign", "category", "context", "hop", "nps", "planning", "supply", "writeback"]);
     // pack:replace expect(DEMO_TRACKS).toHaveLength(1);
     // pack:end
     for (const t of DEMO_TRACKS) {

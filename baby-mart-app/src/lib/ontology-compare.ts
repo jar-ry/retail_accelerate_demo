@@ -53,7 +53,7 @@ export const PRESETS: Array<{ id: PresetId; question: string; trap: string }> = 
 /** A reference figure the right answer must contain: a number to the shown
  *  precision, or a name. */
 export type Expect = { label: string; number?: number; decimals?: number; text?: string };
-export type Reference = { id: PresetId; summary: string; rule: string; expect: Expect[] };
+export type Reference = { id: string; summary: string; rule: string; expect: Expect[] };
 
 /** The numbers written in an answer, commas and signs stripped. */
 export function numbersIn(text: string): number[] {

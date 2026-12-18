@@ -31,6 +31,10 @@ export type DemoPersona =
   // pack:only context
   | "context"
   // pack:end
+  // pack:full
+  | "bunnings"
+  | "writeback"
+  // pack:end
   ;
 
 export type DemoStep = {
@@ -584,6 +588,160 @@ export const DEMO_TRACKS: DemoTrack[] = [
       "Each preset takes one to three minutes: the three agents run side by side.",
       "Agent wording varies run to run; each column is checked on its figures against the reference.",
       "On a new install, Cortex Sense builds in the background after setup. Until it's ready the third column answers without its documents; the explorer's Cortex Sense tab shows when they arrive.",
+    ],
+  },
+  // pack:end
+  // pack:full
+  // Bunnings Warehouse: the same compare page for a data team (lib/context-demos.ts,
+  // sql/60-63). Snowhouse only. The audience knows the data better than the
+  // business, so every step says what the business word means.
+  {
+    id: "bunnings",
+    role: "Bunnings Data Team",
+    minutes: 8,
+    hook:
+      "Imagine you wake up tomorrow and the new store agent your team built, over a clean semantic view, tells the State Manager that Geelong is the best store in the country, and tells the supply team there are 1,504 Ryobi drill kits on the shelves when there are 752.",
+    stakes:
+      "Both answers come from correct SQL over correct tables. One misses a business definition nobody wrote down; the other misses a quirk of how a table is built. Neither is a model problem. Both are context problems, and those are the data team's to fix.",
+    today: [
+      "Business definitions (what 'best store' means) live in people's heads and slide decks, not where an agent can read them",
+      "Table quirks (subtotal rows, snapshots) live in a wiki page or one engineer's memory",
+      "When an agent gets it wrong, nobody can see what it was given",
+    ],
+    withIt: [
+      "The same question asked three ways side by side, each checked against the answer worked out from the base tables",
+      "A Business Ontology: the business's words, their formulas and its rules, written once and governed",
+      "Cortex Sense: what each table really holds, its grain and caveats, read from the tables and views your team already documents",
+    ],
+    steps: [
+      {
+        title: "Three layers, one question",
+        route: "/bunnings",
+        show: "The compare page: the same agent three times over the same plain semantic view of Bunnings' sales and stock tables. Only the context changes: nothing, the Business Ontology, the ontology plus Cortex Sense. The presets run left to right the same way: the first needs one layer, the second two, the third all three.",
+        say: "Same model, same tables, same joins. The only variable is what the agent knows: about the business, and about the tables.",
+        click: "Ask the preset \"What share of FY2026 sales came from trade customers?\"",
+      },
+      {
+        title: "When the tables are enough",
+        route: `/bunnings?q=${q("What share of FY2026 sales came from trade customers?")}`,
+        show: "All three get 36.0%. Trade customers are builders and tradies buying on a PowerPass account; the share is a plain ratio of their sales to all sales, so the semantic view already carries the answer.",
+        say: "Start with the easy one. Where the data already carries the answer, the semantic view is enough and all three agree. Context matters exactly where a definition or a caveat isn't in the data.",
+        click: "Ask \"Which stores performed best in FY2026?\"",
+        proof: ["Trade (PowerPass) customers: 36.0% of FY2026 sales, AUD 12.99M of AUD 36.05M"],
+      },
+      {
+        title: "A business definition the data can't tell you",
+        route: `/bunnings?q=${q("Which stores performed best in FY2026?")}`,
+        show: "The semantic-view column ranks stores by total sales, so the biggest warehouse wins: Geelong. Bunnings ranks stores on sales per square metre of trading floor, because a bigger store always sells more. The ontology's Store Performance rule carries that, so the second and third columns find Hawthorn, a small city store, at AUD 223 per square metre.",
+        say: "FY2026 is Bunnings' financial year, July 2025 to June 2026. Nothing in the tables says 'best' means per square metre. That's a business definition, and it's what the ontology is for: two layers get it right.",
+        click: "Ask \"How many Ryobi 18V ONE+ drill kits do we have in stock right now?\"",
+        proof: ["Semantic view alone: Geelong, AUD 1.31M of sales (the biggest store)", "With the ontology: Hawthorn, AUD 223 per m² (Geelong is 17th on that measure)"],
+      },
+      {
+        title: "A table quirk only Cortex Sense knows",
+        route: `/bunnings?q=${q("How many Ryobi 18V ONE+ drill kits do we have in stock right now?")}`,
+        show: "The ontology says stock is a snapshot, so the agent uses the latest Sunday count, but it still adds up every row. The stock table has a row per store and a subtotal row per state, so that counts every drill kit twice. Cortex Sense's page for the table describes its grain, so the third agent keeps the store rows only.",
+        say: "The ontology knows what 'in stock' means. Cortex Sense knows how this table is built. It takes all three layers. Your team writes both down already: in a semantic view, table comments, past queries. Cortex Sense puts them in front of the agent.",
+        click: "Open the Context explorer.",
+        proof: ["Semantic view: 1,504", "+ ontology: 1,504 (latest count, still double counted)", "+ Cortex Sense: 752, the reference"],
+      },
+      {
+        title: "See what the agent was given",
+        route: "/bunnings/explorer",
+        show: "The Context explorer: the plain semantic view (no definitions, no join from stock to stores), the ontology's 23 nodes with their formulas and rules, and the documents Cortex Sense returns for each question.",
+        say: "When an answer is wrong you can see why: here is exactly what each agent had to work with, and which layer would have fixed it.",
+        proof: ["23 ontology nodes: 3 entities, 5 dimensions, 9 metrics, 4 policies, 2 terms"],
+      },
+    ],
+    close:
+      "You leave with a job for the data team: govern the context, not just the data. The same agent goes from confidently wrong to right when it is given the business's definitions and the tables' caveats, and both are things a data team already knows.",
+    snowflake: [
+      "Cortex Agents",
+      "Semantic views and Cortex Analyst",
+      "Business Ontology",
+      "Cortex Sense",
+    ],
+    prep: [
+      "Synthetic data under real Bunnings branding: no figure describes the real Bunnings. Say so up front.",
+      "Each preset takes one to three minutes: the three agents run side by side.",
+      "Agent wording varies run to run; each column is checked on its figures against the reference.",
+      "Snowhouse only (TEMP.JARCHEN_BUNNINGS). The Cortex Sense context builds in the background; until it's ready the third column answers without its documents, and the explorer's Cortex Sense tab shows when they arrive.",
+    ],
+  },
+  // Unhealthy stock management: category and supply chain review stock near or
+  // past expiry and write status and commentary back to Snowflake (sql/70-71).
+  // Snowhouse only.
+  {
+    id: "writeback",
+    role: "Unhealthy Stock Review",
+    minutes: 8,
+    hook:
+      "Imagine you wake up tomorrow and the unhealthy stock spreadsheet has three versions in three inboxes, someone has typed a status that isn't on the list, and nobody can say who changed the Huggies write-off last week.",
+    stakes:
+      "Stock inside its minimum shelf life can't go to stores, so every day it sits unreviewed it moves closer to a write-off instead of a clearance or a vendor return. Today the review happens in an Excel extract beside the data: statuses drift, two teams overwrite each other, and nobody can see who edited what.",
+    today: [
+      "A MicroStrategy extract lands in Excel, and each team works it row by row",
+      "Statuses and commentary are typed by hand; the dropdown is a hidden tab anyone can edit",
+      "When category and supply chain work the same rows, the last one to save wins, silently",
+      "There is no record of who edited the report, or what a row said before",
+    ],
+    withIt: [
+      "The unhealthy stock worklist and its review in one place, written straight to Snowflake",
+      "Status dropdowns fed from a governed list in Snowflake, checked again by the database on every save",
+      "A save that would overwrite someone else's change is stopped, and the user is told who and when",
+      "Every edit logged with the signed-in user, the old value and the new value",
+    ],
+    steps: [
+      {
+        title: "The worklist",
+        route: "/writeback",
+        show: "Unhealthy Stock: about 900 Nappies & Wipes load units in three DCs, with expiry, days to MLOD (minimum life on dispatch: the shelf life stock needs left to be sent to stores), OSR units and cover. The tiles filter by health; the chips filter by site, class and whether a status is set.",
+        say: "This is the Excel extract's job, but the rows come from Snowflake and so will the answers. Nothing here is a copy.",
+        click: "Filter Health to Expired, then open a load unit with no status.",
+      },
+      {
+        title: "Set a status and commentary, and save",
+        route: "/writeback",
+        show: "Pick a Level 2 status from the dropdown: the statuses sit under their Level 1 heading, and Level 1 fills itself in. Set the owner, add commentary, tick Write-off requested, and press Save to Snowflake. The row shows version 2, saved by you, and the change history updates.",
+        say: "Two clicks and it's in Snowflake. Level 1 can't be wrong, because nobody types it: it's looked up from the status you chose. The write-off itself is still entered in SAP; this records the decision.",
+        click: "Run SELECT * FROM TEMP.JARCHEN_WRITEBACK.STOCK_ACTION WHERE LOAD_UNIT_ID = '<that load unit>' in a Snowsight worksheet.",
+        proof: ["The row in Snowflake has the new status, owner, commentary, ROW_VERSION 2 and your user name"],
+      },
+      {
+        title: "Category and supply chain, one row",
+        route: "/writeback",
+        show: "Open the same load unit in a second browser tab. Change the owner there and save. Back in the first tab, change the status and save: it is stopped with 'someone else saved this load unit first', naming who and when, and offers Reload.",
+        say: "No silent overwrites. Each row carries a version, and a save has to name the version it read. The database checks it, so this holds even if two apps write.",
+        click: "Open Edit history.",
+      },
+      {
+        title: "Who edited the report",
+        route: "/writeback/audit",
+        show: "One row per changed field: when, who (the signed-in Snowflake user), the load unit, the old value, the new value and the version. Filter by field or person.",
+        say: "This is the question nobody can answer from the spreadsheet today. The history is append-only: even resetting the demo is recorded here, not erased.",
+        click: "Open Lists & governance.",
+      },
+      {
+        title: "The lists, and the rules",
+        route: "/writeback/lists",
+        show: "The 20 active Level 2 statuses under their 5 Level 1 groups, one retired status, and the owners: all rows in Snowflake tables. Beside them, the five rules that keep write-back safe.",
+        say: "The dropdown is data, not code: adding a status is one row. And the rules live in the database, so a value that isn't on the list can't be saved by this page, a script or anything else.",
+        proof: ["A status that isn't on the list, a retired status, an unknown owner and a past due date are all rejected by the database itself"],
+      },
+    ],
+    close:
+      "You leave knowing write-back is feasible and governable: users edit in a screen with dropdowns, the data lands in Snowflake, the database enforces the lists, stops overwrites and records every change. The open questions are yours: who may edit which columns, and who owns the lists.",
+    snowflake: [
+      "Snowflake App Runtime (the app and its sign-in)",
+      "SQL stored procedures (validation and transactions)",
+      "Tables as governed reference lists",
+      "Role-based access control",
+    ],
+    prep: [
+      "Press Reset demo on Unhealthy Stock before the session: it puts the statuses back to the start (and is itself recorded in the edit history).",
+      "For the conflict step, have the same load unit open in two browser tabs before you start.",
+      "Have a Snowsight worksheet open on TEMP.JARCHEN_WRITEBACK to show the write landing in Snowflake.",
+      "Be ready for the governance question: here the app's role writes and the signed-in user is recorded; per-team edit rights would come from Snowflake roles or a row access policy.",
     ],
   },
   // pack:end

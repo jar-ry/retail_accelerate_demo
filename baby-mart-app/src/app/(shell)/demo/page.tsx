@@ -43,6 +43,10 @@ const TONE: Record<DemoPersona, { chip: string; ring: string; dot: string; soft:
   // pack:only context
   context: { chip: "bg-indigo-100 text-indigo-800", ring: "ring-indigo-500 border-indigo-300", dot: "bg-indigo-600", soft: "bg-indigo-50" },
   // pack:end
+  // pack:full
+  bunnings: { chip: "bg-[#E6F0F0] text-[#0D5257]", ring: "ring-[#0D5257] border-[#A7C7C8]", dot: "bg-[#DA291C]", soft: "bg-[#E6F0F0]" },
+  writeback: { chip: "bg-sky-100 text-sky-800", ring: "ring-sky-500 border-sky-300", dot: "bg-sky-600", soft: "bg-sky-50" },
+  // pack:end
 };
 
 export default function DemoPage() {

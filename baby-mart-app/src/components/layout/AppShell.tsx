@@ -133,6 +133,33 @@ const PERSONAS = {
     monogram: "BM",
   },
   // pack:end
+  // pack:full
+  // The Bunnings Warehouse cut of the Agent Context demo, for a data team
+  // (lib/context-demos.ts). Snowhouse only: never part of a pack.
+  bunnings: {
+    title: "Agent Context",
+    role: "Bunnings Data Team",
+    subtitle: "Agent Context",
+    color: "bunnings",
+    home: "/bunnings",
+    brand: "Bunnings Warehouse",
+    monogram: "BW",
+  },
+  // pack:end
+  // pack:full
+  // Unhealthy stock management: category and supply chain review stock near or
+  // past expiry, set its status and commentary, and every edit is written back
+  // to Snowflake (sql/70-71). Snowhouse only: never part of a pack.
+  writeback: {
+    title: "Unhealthy Stock Management",
+    role: "Unhealthy Stock Review",
+    subtitle: "Category & Supply Chain",
+    color: "sky",
+    home: "/writeback",
+    brand: "Baby Mart",
+    monogram: "BM",
+  },
+  // pack:end
 } satisfies Record<string, PersonaMeta>;
 
 type Persona = keyof typeof PERSONAS;
@@ -163,6 +190,10 @@ const PERSONA_ROUTES: [string, Persona][] = [
   // pack:only context
   ["/agent-context", "context"],
   ["/ontology", "context"],
+  // pack:end
+  // pack:full
+  ["/bunnings", "bunnings"],
+  ["/writeback", "writeback"],
   // pack:end
 ];
 
@@ -250,6 +281,25 @@ const PERSONA_STYLES: Record<
     chevron: "text-indigo-400",
     menuActive: "bg-indigo-50",
   },
+  // pack:full
+  // Bunnings green (#0D5257), for the Bunnings Warehouse persona.
+  bunnings: {
+    navActive: "bg-[#E6F0F0] text-[#0D5257] border-[#0D5257] font-medium",
+    chip: "bg-[#E6F0F0] border-[#A7C7C8]",
+    chipText: "text-[#0D5257]",
+    chipSub: "text-[#3D7A7D]",
+    chevron: "text-[#3D7A7D]",
+    menuActive: "bg-[#E6F0F0]",
+  },
+  sky: {
+    navActive: "bg-sky-50 text-sky-800 border-sky-600 font-medium",
+    chip: "bg-sky-50 border-sky-200",
+    chipText: "text-sky-800",
+    chipSub: "text-sky-600",
+    chevron: "text-sky-500",
+    menuActive: "bg-sky-50",
+  },
+  // pack:end
 };
 
 // The sidebar monogram tile, per persona. Literal classes for the same reason as
@@ -266,6 +316,10 @@ const MONOGRAM_TILE: Partial<Record<Persona, string>> = {
   // pack:end
   // pack:only context
   context: "bg-indigo-700",
+  // pack:end
+  // pack:full
+  bunnings: "bg-[#DA291C]",
+  writeback: "bg-slate-900",
   // pack:end
 };
 
@@ -422,6 +476,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                       actually hands the agent. */}
                   <NavItem href="/agent-context" icon={Columns3} label="Compare" color="indigo" />
                   <NavItem href="/agent-context/explorer" icon={ScanSearch} label="Context explorer" color="indigo" />
+                </>
+              )}
+              {/* pack:end */}
+              {/* pack:full */}
+              {persona === "bunnings" && (
+                <>
+                  <NavItem href="/bunnings" icon={Columns3} label="Compare" color="bunnings" />
+                  <NavItem href="/bunnings/explorer" icon={ScanSearch} label="Context explorer" color="bunnings" />
+                </>
+              )}
+              {persona === "writeback" && (
+                <>
+                  {/* Enter an action, save it to Snowflake, see who changed what. */}
+                  <NavItem href="/writeback" icon={PackageCheck} label="Unhealthy Stock" color="sky" />
+                  <NavItem href="/writeback/audit" icon={History} label="Edit history" color="sky" />
+                  <NavItem href="/writeback/lists" icon={ShieldCheck} label="Lists & governance" color="sky" />
                 </>
               )}
               {/* pack:end */}

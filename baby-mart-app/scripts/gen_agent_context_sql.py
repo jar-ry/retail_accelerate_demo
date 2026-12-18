@@ -1,4 +1,4 @@
-"""Generate sql/56_build_agent_context.sql from the ontology definitions.
+"""Generate an Agent Context build procedure from its ontology definitions.
 
 The Agent Context persona's ontology and Cortex Sense context are defined once,
 in scripts/build_category_ontology.py (NODES, RELS, REPS). This writes them into
@@ -6,15 +6,62 @@ AI.BUILD_AGENT_CONTEXT, a caller's-rights procedure that builds both on any
 account in plain SQL: the Snow Pack's setup.sql calls it, so a new account gets
 the same ontology and context the demo has.
 
-    python scripts/gen_agent_context_sql.py
+--demo bunnings does the same for the Bunnings Warehouse cut of the demo, from
+scripts/bunnings_ontology.py into BUNNINGS.BUILD_BUNNINGS_CONTEXT (sql/63).
+
+    python scripts/gen_agent_context_sql.py [--demo babymart|bunnings]
 """
+import argparse
 import json
 import os
 
 import build_category_ontology as onto
+import bunnings_ontology
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "sql", "56_build_agent_context.sql")
+
+# What differs between the demos: the definitions, where the procedures, tables
+# and context live, the views Cortex Sense indexes, and the words in the header.
+DEMOS = {
+    "babymart": {
+        "spec": onto,
+        "out": "56_build_agent_context.sql",
+        "ai": "BABY_MART_DEMO.AI",
+        "analytics": "BABY_MART_DEMO.ANALYTICS",
+        "build": "BUILD_AGENT_CONTEXT",
+        "drop": "DROP_AGENT_CONTEXT",
+        "context": "BABY_MART_CATEGORY_MANAGER",
+        "views": ["SV_CATEGORY_MANAGER", "SV_CM_SALES", "SV_CM_CUSTOMER", "SV_CM_COMMERCIAL", "SV_CM_SUPPLY", "SV_CM_BRAND_BASE"],
+        "prompt": "Composed view + ontology",
+        "title": "Agent Context: build the Business Ontology and the Cortex Sense context",
+        "source": "scripts/build_category_ontology.py",
+        "bound": "the views of sql/53 and\n--      the curated tables",
+        "after": "sql/53 and sql/55 (the views the ontology binds to)",
+        "description": ("Baby Mart baby-products retail category management: brand sales, margin %, ASP and rate of sale, "
+                        "like-for-like growth, customer lifetime value, customer segments and brand switching, promotion "
+                        "effectiveness by mechanic, competitor price gaps, and supplier DIFOT, joined by brand and supplier. "
+                        "Covers FY2025 to May 2026 (FY2026 partial); invented demo data."),
+    },
+    "bunnings": {
+        "spec": bunnings_ontology,
+        "out": "63_build_bunnings_context.sql",
+        "ai": "BABY_MART_DEMO.BUNNINGS",
+        "analytics": "BABY_MART_DEMO.BUNNINGS",
+        "build": "BUILD_BUNNINGS_CONTEXT",
+        "drop": "DROP_BUNNINGS_CONTEXT",
+        "context": "BUNNINGS_WAREHOUSE",
+        "views": ["SV_BUNNINGS"],
+        "prompt": "Documented view + ontology",
+        "title": "Bunnings Warehouse Agent Context: build the ontology and the Cortex Sense context",
+        "source": "scripts/bunnings_ontology.py",
+        "bound": "SV_BUNNINGS (sql/61) and\n--      the tables of sql/60",
+        "after": "sql/60 and sql/61 (the tables and views the ontology binds to). Snowhouse\n-- only: run it with PARENT_DOMAIN 'SE Workflow'",
+        "description": ("Bunnings Warehouse home improvement retail: weekly sales by store, product and customer type "
+                        "(DIY or PowerPass trade), comparable store growth, and the weekly stock count by store and state. "
+                        "Covers FY2025 to November 2026; invented demo data."),
+    },
+}
+DEMO = DEMOS["babymart"]
 
 
 def canon(s):
@@ -23,27 +70,24 @@ def canon(s):
 
 
 def spec():
+    o = DEMO["spec"]
     nodes = [{"name": n, "kind": k, "description": d, "synonyms": syn, "formula": f}
-             for n, k, d, syn, f in onto.NODES]
-    rels = [{"source": s, "target": t, "type": typ} for s, t, typ in onto.RELS]
+             for n, k, d, syn, f in o.NODES]
+    rels = [{"source": s, "target": t, "type": typ} for s, t, typ in o.RELS]
     reps = []
-    for name, refs in onto.REPS.items():
+    for name, refs in o.REPS.items():
         for ref, role in refs:
             r = {k: canon(v) if isinstance(v, str) else v for k, v in ref.items()}
             reps.append({"node": name, "ref": r, "role": role,
                          "source": "SV_DEFINITION" if ref["refType"] == "SEMANTIC_VIEW" else "MANUAL"})
-    return {"domain": onto.DOMAIN, "description": onto.DOMAIN_DESC, "nodes": nodes, "rels": rels, "reps": reps}
+    return {"domain": o.DOMAIN, "description": o.DOMAIN_DESC, "nodes": nodes, "rels": rels, "reps": reps}
 
 
-# The Cortex Sense scope: the composed semantic views, the ontology domain and
-# query history (the same scope as the demo's context). The warehouse is filled
-# in at run time with the caller's.
-VIEWS = ["SV_CATEGORY_MANAGER", "SV_CM_SALES", "SV_CM_CUSTOMER", "SV_CM_COMMERCIAL", "SV_CM_SUPPLY", "SV_CM_BRAND_BASE"]
-
-
+# The Cortex Sense scope: the demo's views, the ontology domain and query history.
+# The warehouse is filled in at run time with the caller's.
 def scope_yaml():
-    rules = "\n".join(f"  - type: pattern\n    pattern: BABY_MART_DEMO.ANALYTICS.{v}\n    user_prompt: Composed view + ontology"
-                      for v in VIEWS)
+    rules = "\n".join(f"  - type: pattern\n    pattern: {DEMO['analytics']}.{v}\n    user_prompt: {DEMO['prompt']}"
+                      for v in DEMO["views"])
     return f"""business_domain: __CONTEXT__
 warehouse: __WAREHOUSE__
 sources:
@@ -58,7 +102,7 @@ sources:
   rules:
   - type: ontology_domain
     domain: __DOMAIN__
-    user_prompt: Composed view + ontology
+    user_prompt: __PROMPT__
 - name: catalog_objects
   type: snowflake_metadata
   enabled: false
@@ -77,20 +121,14 @@ status: active
 """
 
 
-CONTEXT_DESC = ("Baby Mart baby-products retail category management: brand sales, margin %, ASP and rate of sale, "
-                "like-for-like growth, customer lifetime value, customer segments and brand switching, promotion "
-                "effectiveness by mechanic, competitor price gaps, and supplier DIFOT, joined by brand and supplier. "
-                "Covers FY2025 to May 2026 (FY2026 partial); invented demo data.")
-
-
 BODY = r"""
-// Built from scripts/build_category_ontology.py by scripts/gen_agent_context_sql.py:
+// Built from __SOURCE__ by scripts/gen_agent_context_sql.py:
 // edit the definitions there and regenerate, not here.
 const SPEC = __SPEC__;
 const SCOPE = __SCOPE__;
 const CONTEXT_DESC = __CONTEXT_DESC__;
-const ANALYTICS = "BABY_MART_DEMO.ANALYTICS";
-const AI = "BABY_MART_DEMO.AI";
+const ANALYTICS = "__ANALYTICS__";
+const AI = "__AI__";
 
 // SYSTEM functions, spelt without a dollar sign: this body is dollar-quoted.
 const SYS = "SYSTEM" + String.fromCharCode(36);
@@ -180,7 +218,7 @@ for (const p of SPEC.reps) {
 const terms = listTerms().filter((t) => t.status === "ACTIVE");
 const names = {};
 for (const t of terms) names[t.termId] = t.name;
-snowflake.execute({ sqlText: "CREATE OR REPLACE TABLE " + AI + ".ONTOLOGY_SNAPSHOT (TERM_ID VARCHAR, NAME VARCHAR, ITEM_KIND VARCHAR, DEFINITION VARCHAR, FORMULA VARCHAR, SYNONYMS ARRAY, RELATIONSHIPS ARRAY, REPRESENTED_BY ARRAY, DOMAIN VARCHAR, DOMAIN_ID VARCHAR, SNAPSHOT_AT TIMESTAMP_LTZ DEFAULT CURRENT_TIMESTAMP()) COMMENT = 'ACTIVE nodes of the " + domainName.replace(/'/g, "''") + " ontology, copied by AI.BUILD_AGENT_CONTEXT'" });
+snowflake.execute({ sqlText: "CREATE OR REPLACE TABLE " + AI + ".ONTOLOGY_SNAPSHOT (TERM_ID VARCHAR, NAME VARCHAR, ITEM_KIND VARCHAR, DEFINITION VARCHAR, FORMULA VARCHAR, SYNONYMS ARRAY, RELATIONSHIPS ARRAY, REPRESENTED_BY ARRAY, DOMAIN VARCHAR, DOMAIN_ID VARCHAR, SNAPSHOT_AT TIMESTAMP_LTZ DEFAULT CURRENT_TIMESTAMP()) COMMENT = 'ACTIVE nodes of the " + domainName.replace(/'/g, "''") + " ontology, copied by __AI_SHORT__.__BUILD__'" });
 let rels = 0, reps = 0;
 for (const t of terms) {
   const full = call("GET_ONTOLOGY_TERM", t.termId);
@@ -202,7 +240,7 @@ report.ontology.read_back = { nodes: terms.length + "/" + SPEC.nodes.length, rel
 // Created once; a context that exists is left as it is (a rebuild re-indexes
 // everything). The build runs in the background for several minutes.
 const [ctxDb, ctxSchema] = ANALYTICS.split(".");
-const ctxName = CONTEXT_NAME || "BABY_MART_CATEGORY_MANAGER";
+const ctxName = CONTEXT_NAME || "__CTX_DEFAULT__";
 const B = "CORTEX_AGENT_CORTEX_CONTEXT_BUILDER";
 const build = (action, params) => call(B, JSON.stringify({ action, parameters: Object.assign({ name: ctxName, database_name: ctxDb, schema_name: ctxSchema }, params || {}) }));
 const listed = ((call(B, JSON.stringify({ action: "list-contexts" })).response_structured || {}).cortex_contexts || [])
@@ -225,7 +263,7 @@ else {
   report.cortex_sense.context = "created; building in the background";
 }
 if (!ctx || !ctx.id) throw new Error("Cortex Sense: the context " + ctxName + " was not found after creating it.");
-snowflake.execute({ sqlText: "CREATE OR REPLACE TABLE " + AI + ".CORTEX_SENSE_CONTEXT (CONTEXT_NAME VARCHAR, CONTEXT_ID NUMBER, LAST_PROCESSED_AT VARCHAR) COMMENT = 'The Cortex Sense context CORTEX_SENSE_LOOKUP reads, recorded by AI.BUILD_AGENT_CONTEXT'" });
+snowflake.execute({ sqlText: "CREATE OR REPLACE TABLE " + AI + ".CORTEX_SENSE_CONTEXT (CONTEXT_NAME VARCHAR, CONTEXT_ID NUMBER, LAST_PROCESSED_AT VARCHAR) COMMENT = 'The Cortex Sense context CORTEX_SENSE_LOOKUP reads, recorded by __AI_SHORT__.__BUILD__'" });
 snowflake.execute({ sqlText: "INSERT INTO " + AI + ".CORTEX_SENSE_CONTEXT VALUES (?, ?, ?)",
   binds: [ctxDb + "." + ctxSchema + "." + ctxName, Number(ctx.id), String(ctx.last_processed_at || "")] });
 report.cortex_sense.name = ctxDb + "." + ctxSchema + "." + ctxName;
@@ -237,7 +275,7 @@ return JSON.stringify(report);
 # ontology domain or the Cortex Sense context, which live at the account level.
 DROP_BODY = r"""
 const SPEC_DOMAIN = __DOMAIN__;
-const ANALYTICS = "BABY_MART_DEMO.ANALYTICS";
+const ANALYTICS = "__ANALYTICS__";
 const SYS = "SYSTEM" + String.fromCharCode(36);
 const lit = (s) => "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "''") + "'";
 const call = (fn, ...args) => {
@@ -273,47 +311,56 @@ if (domainId) {
 
 const [db, schema] = ANALYTICS.split(".");
 safe("cortex_sense", () => call("CORTEX_AGENT_CORTEX_CONTEXT_BUILDER", JSON.stringify({ action: "delete-context",
-  parameters: { name: CONTEXT_NAME || "BABY_MART_CATEGORY_MANAGER", database_name: db, schema_name: schema } })));
+  parameters: { name: CONTEXT_NAME || "__CTX_DEFAULT__", database_name: db, schema_name: schema } })));
 return JSON.stringify(report);
 """
 
 
 def main():
-    body = (BODY.replace("__SPEC__", json.dumps(spec(), indent=1))
-                .replace("__SCOPE__", json.dumps(scope_yaml()))
-                .replace("__CONTEXT_DESC__", json.dumps(CONTEXT_DESC)))
+    global DEMO
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--demo", choices=sorted(DEMOS), default="babymart")
+    DEMO = DEMOS[ap.parse_args().demo]
+    o = DEMO["spec"]
+    ai, ai_short = DEMO["ai"], DEMO["ai"].split(".")[-1]
+    build, drop_name = f"{ai}.{DEMO['build']}", f"{ai}.{DEMO['drop']}"
+    fill = lambda s: (s.replace("__ANALYTICS__", DEMO["analytics"]).replace("__AI__", ai)
+                       .replace("__AI_SHORT__", ai_short).replace("__BUILD__", DEMO["build"])
+                       .replace("__CTX_DEFAULT__", DEMO["context"]).replace("__SOURCE__", DEMO["source"]))
+    body = (fill(BODY).replace("__SPEC__", json.dumps(spec(), indent=1))
+                .replace("__SCOPE__", json.dumps(scope_yaml().replace("__PROMPT__", DEMO["prompt"])))
+                .replace("__CONTEXT_DESC__", json.dumps(DEMO["description"])))
     assert "$" not in body, "a dollar sign would end the procedure body"
-    drop = DROP_BODY.replace("__DOMAIN__", json.dumps(onto.DOMAIN))
+    drop = fill(DROP_BODY).replace("__DOMAIN__", json.dumps(o.DOMAIN))
     assert "$" not in drop
     sql = f"""-- ============================================================
--- Agent Context: build the Business Ontology and the Cortex Sense context
+-- {DEMO['title']}
 -- ============================================================
 -- GENERATED by scripts/gen_agent_context_sql.py from the definitions in
--- scripts/build_category_ontology.py. Edit those and regenerate.
+-- {DEMO['source']}. Edit those and regenerate.
 --
--- AI.BUILD_AGENT_CONTEXT(PARENT_DOMAIN, DOMAIN_NAME, CONTEXT_NAME) builds, in
+-- {ai_short}.{DEMO['build']}(PARENT_DOMAIN, DOMAIN_NAME, CONTEXT_NAME) builds, in
 -- plain SQL, what the Agent Context compare page's second and third agents read:
 --
---   1. the Business Ontology domain "{onto.DOMAIN}" ({len(onto.NODES)} nodes,
---      {len(onto.RELS)} relationships, {sum(len(v) for v in onto.REPS.values())} representations bound to the views of sql/53 and
---      the curated tables), then a copy of it in AI.ONTOLOGY_SNAPSHOT for
+--   1. the Business Ontology domain "{o.DOMAIN}" ({len(o.NODES)} nodes,
+--      {len(o.RELS)} relationships, {sum(len(v) for v in o.REPS.values())} representations bound to {DEMO['bound']}), then a copy of it in {ai_short}.ONTOLOGY_SNAPSHOT for
 --      ONTOLOGY_LOOKUP;
---   2. the Cortex Sense context BABY_MART_CATEGORY_MANAGER over those views, the
---      ontology domain and query history, recorded in AI.CORTEX_SENSE_CONTEXT for
+--   2. the Cortex Sense context {DEMO['context']} over those views, the
+--      ontology domain and query history, recorded in {ai_short}.CORTEX_SENSE_CONTEXT for
 --      CORTEX_SENSE_LOOKUP. Its build runs in the background for several minutes.
 --
 -- Idempotent: what exists is kept, what is missing is added. Caller's rights,
 -- because the Cortex Sense context builder refuses an owner's-rights caller.
--- AI.DROP_AGENT_CONTEXT, with the same arguments, removes both again (DROP
+-- {ai_short}.{DEMO['drop']}, with the same arguments, removes both again (DROP
 -- DATABASE does not reach them: they live at the account level).
 -- Needs Business Ontology and Cortex Sense on the account; the role needs
 -- CREATE ONTOLOGY DOMAIN (or pass PARENT_DOMAIN, a domain it owns) and the
 -- SNOWFLAKE.CORTEX_SENSE_USER database role.
 --
--- Run after sql/53 and sql/55 (the views the ontology binds to).
+-- Run after {DEMO['after']}.
 -- ============================================================
 
-CREATE OR REPLACE PROCEDURE BABY_MART_DEMO.AI.BUILD_AGENT_CONTEXT(
+CREATE OR REPLACE PROCEDURE {build}(
   PARENT_DOMAIN VARCHAR DEFAULT NULL,
   DOMAIN_NAME VARCHAR DEFAULT NULL,
   CONTEXT_NAME VARCHAR DEFAULT NULL
@@ -329,20 +376,21 @@ $${body}$$;
 -- representations and nodes (by id, nothing else), the domain, and the context.
 -- Ontology deletes are not available on every account; what it could not remove
 -- is reported, not raised.
-CREATE OR REPLACE PROCEDURE BABY_MART_DEMO.AI.DROP_AGENT_CONTEXT(
+CREATE OR REPLACE PROCEDURE {drop_name}(
   PARENT_DOMAIN VARCHAR DEFAULT NULL,
   DOMAIN_NAME VARCHAR DEFAULT NULL,
   CONTEXT_NAME VARCHAR DEFAULT NULL
 )
 RETURNS VARCHAR
 LANGUAGE JAVASCRIPT
-COMMENT = 'Removes what AI.BUILD_AGENT_CONTEXT built; returns what it removed'
+COMMENT = 'Removes what {ai_short}.{DEMO['build']} built; returns what it removed'
 EXECUTE AS CALLER
 AS
 $${drop}$$;
 """
-    open(OUT, "w").write(sql)
-    print("wrote", os.path.relpath(OUT), f"({len(sql)} chars)")
+    out = os.path.join(HERE, "..", "sql", DEMO["out"])
+    open(out, "w").write(sql)
+    print("wrote", os.path.relpath(out), f"({len(sql)} chars)")
 
 
 if __name__ == "__main__":

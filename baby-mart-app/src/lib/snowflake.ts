@@ -236,6 +236,25 @@ export const AGENTS = {
     fqn: `${DB}.${SCHEMA_AI}.CM_COMPARE_SENSE_AGENT`,
   },
   // pack:end
+  // pack:full
+  // The Bunnings Warehouse cut of the compare page (agent/deploy_bunnings_compare_agents.sql),
+  // in its own schema. Snowhouse only: never part of a pack.
+  bwSv: {
+    id: "bwSv",
+    label: "Semantic view",
+    fqn: `${process.env.BUNNINGS_SCHEMA?.trim() || `${DB}.BUNNINGS`}.BW_COMPARE_SV_AGENT`,
+  },
+  bwOntology: {
+    id: "bwOntology",
+    label: "Semantic view + ontology",
+    fqn: `${process.env.BUNNINGS_SCHEMA?.trim() || `${DB}.BUNNINGS`}.BW_COMPARE_ONTOLOGY_AGENT`,
+  },
+  bwSense: {
+    id: "bwSense",
+    label: "Semantic view + ontology + Cortex Sense",
+    fqn: `${process.env.BUNNINGS_SCHEMA?.trim() || `${DB}.BUNNINGS`}.BW_COMPARE_SENSE_AGENT`,
+  },
+  // pack:end
 } as const;
 
 export type AgentId = keyof typeof AGENTS;

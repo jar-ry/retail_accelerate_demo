@@ -35,5 +35,9 @@ profile:
 #     value: TEMP.JARCHEN_CAMPAIGN
 #   - name: SENTIMENT_SCHEMA
 #     value: TEMP.JARCHEN_SENTIMENT
+#   - name: BUNNINGS_SCHEMA
+#     value: TEMP.JARCHEN_BUNNINGS
+#   - name: WRITEBACK_SCHEMA
+#     value: TEMP.JARCHEN_WRITEBACK
 #   - name: SNOWFLAKE_WAREHOUSE
 #     value: MNEGLAY_XS
