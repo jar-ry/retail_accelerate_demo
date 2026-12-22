@@ -1,0 +1,44 @@
+manifest_version: 2
+type: DCM_PROJECT
+default_target: RETAIL_APJ_AWS
+
+# The core Baby Mart estate, before dbt: the three layer databases and their
+# schemas, database roles and inherited grants, the source-shaped bronze tables
+# with their landing stage and data-quality expectations, and the pipeline
+# procedures (generator and drip, data-quality gate, finalizer, AI layer).
+# Owned by CORE_DEPLOYER, the only role that can change the core.
+targets:
+  RETAIL_APJ_AWS:
+    account_identifier: SFSEAPAC-RETAIL_APJ_AWS
+    project_name: PLATFORM.DCM.RETAIL_CORE
+    project_owner: CORE_DEPLOYER
+    templating_config: RETAIL_APJ_AWS
+
+templating:
+  defaults:
+    load_wh: LOAD_WH
+    transform_wh: TRANSFORM_WH
+    serve_wh: SERVE_WH
+    owner_email: jarry.chen@snowflake.com
+    bronze_schemas:
+      - {name: POS, comment: 'Point of sale: till lines as the POS exports them each night.'}
+      - {name: ERP, comment: 'ERP: store, supplier and promotion masters, purchase orders.'}
+      - {name: PIM, comment: 'Product information management: brands and the product feed (JSON).'}
+      - {name: CRM, comment: 'Loyalty CRM: members (personal data) and segments.'}
+      - {name: WMS, comment: 'Warehouse management: nightly stock-on-hand snapshots by store.'}
+      - {name: MARKET, comment: 'Competitor shelf-price scrapes (JSON).'}
+      - {name: FEEDBACK, comment: 'Customer voice: surveys, reviews, care emails and social posts.'}
+    silver_schemas:
+      - {name: STAGING, comment: 'One model per source table: typed, renamed, deduplicated. Built by dbt.'}
+      - {name: CONFORMED, comment: 'Conformed dimensions and facts with surrogate keys. Built by dbt.'}
+      - {name: SNAPSHOTS, comment: 'SCD type 2 history of products, suppliers and stores (dbt snapshots).'}
+    gold_domains:
+      - {name: SHARED, domain: enterprise, comment: 'Conformed dimensions every domain joins to, and the shared base semantic view.'}
+      - {name: SALES, domain: sales, comment: 'Sales data product: sell-through, promotions, competitor prices; semantic view and agent.'}
+      - {name: CUSTOMER, domain: customer, comment: 'Customer data product: segments, lifetime value, brand switching; semantic view and agent.'}
+      - {name: MERCH, domain: merch, comment: 'Merchandise data product: stock position, cover, product catalogue; semantic view, search and agent.'}
+      - {name: SUPPLY, domain: supply, comment: 'Supply data product: purchase orders and supplier DIFOT; semantic view and agent.'}
+      - {name: VOICE, domain: voice, comment: 'Customer voice data product: enriched feedback and NPS; semantic view, search and agent.'}
+      - {name: ENTERPRISE, domain: enterprise, comment: 'Cross-domain semantic view composed from every domain view, and the enterprise agent.'}
+  configurations:
+    RETAIL_APJ_AWS: {}

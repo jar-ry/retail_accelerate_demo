@@ -1,0 +1,25 @@
+manifest_version: 2
+type: DCM_PROJECT
+default_target: RETAIL_APJ_AWS
+
+# The embedded sign-up app, alone in its own project and schema, owned by
+# SIGNUP_APP_ROLE. A Streamlit app runs with its owner's rights and its
+# ownership can't be transferred, so the role that creates it is the one that
+# can only submit an access request (PLATFORM.ADMIN.REQUEST_ACCESS).
+targets:
+  RETAIL_APJ_AWS:
+    account_identifier: SFSEAPAC-RETAIL_APJ_AWS
+    project_name: PLATFORM.DCM.SIGNUP_APP
+    project_owner: SIGNUP_APP_ROLE
+    templating_config: RETAIL_APJ_AWS
+
+templating:
+  defaults:
+    admin_wh: ADMIN_WH
+    compute_pool: SYSTEM_COMPUTE_POOL_CPU
+  configurations:
+    RETAIL_APJ_AWS: {}
+
+assets:
+  signup_app:
+    path: 'app/**/*'

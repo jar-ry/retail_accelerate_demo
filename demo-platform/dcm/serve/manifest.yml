@@ -1,0 +1,28 @@
+manifest_version: 2
+type: DCM_PROJECT
+default_target: RETAIL_APJ_AWS
+
+# The consumption layer and the pipeline that keeps it fresh:
+#   - a semantic view per gold domain (composable: each imports the shared
+#     base, ENTERPRISE imports them all);
+#   - the procedure that builds the Cortex Search services and agents (DCM
+#     does not manage those object types yet);
+#   - the core task graph (pipeline.yml): drip -> bronze gate -> dbt silver ->
+#     silver gate -> dbt gold -> govern -> gold gate -> AI layer -> finalizer.
+# Deployed after the dbt project exists, since the graph runs it.
+targets:
+  RETAIL_APJ_AWS:
+    account_identifier: SFSEAPAC-RETAIL_APJ_AWS
+    project_name: PLATFORM.DCM.RETAIL_SERVE
+    project_owner: CORE_DEPLOYER
+    templating_config: RETAIL_APJ_AWS
+
+templating:
+  defaults:
+    gold: RETAIL_GOLD
+    serve_wh: SERVE_WH
+    load_wh: LOAD_WH
+    transform_wh: TRANSFORM_WH
+    admin_wh: ADMIN_WH
+  configurations:
+    RETAIL_APJ_AWS: {}

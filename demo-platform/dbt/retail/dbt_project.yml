@@ -1,0 +1,64 @@
+name: retail
+version: '1.0.0'
+config-version: 2
+profile: retail
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+snapshot-paths: ["snapshots"]
+target-path: "target"
+clean-targets: ["target"]
+
+# Baby Mart, rebuilt as a medallion estate.
+#   silver: one staging model per bronze table (typed, deduplicated), then
+#           conformed dimensions and facts with the Baby Mart surrogate keys.
+#   gold:   one schema per business domain; table names and columns match the
+#           tables the Baby Mart app reads (the "gold contract", tests/contract).
+#
+# Silver and the gold facts are incremental (MERGE), so the tables persist and
+# keep their masking policies, tags and data-quality checks between runs. The
+# gold aggregates (DT_*) are rebuilt as tables each run; the pipeline's GOVERN
+# step re-applies their attachments with a DCM deploy right after.
+models:
+  retail:
+    +post-hook: "{{ set_dmf_schedule() }}"
+    silver:
+      +database: RETAIL_SILVER
+      +materialized: incremental
+      +incremental_strategy: merge
+      +on_schema_change: append_new_columns
+      staging:
+        +schema: STAGING
+      conformed:
+        +schema: CONFORMED
+    gold:
+      +database: RETAIL_GOLD
+      +materialized: table
+      # Permanent tables: gold keeps RETAIL_GOLD's 7-day Time Travel and Fail-safe
+      # (dbt's default transient tables cap Time Travel at 1 day). Silver stays
+      # transient: it is rebuilt from bronze.
+      +transient: false
+      shared:
+        +schema: SHARED
+        +materialized: incremental
+        +incremental_strategy: merge
+      sales:
+        +schema: SALES
+      customer:
+        +schema: CUSTOMER
+      merch:
+        +schema: MERCH
+      supply:
+        +schema: SUPPLY
+      voice:
+        +schema: VOICE
+
+snapshots:
+  retail:
+    +target_database: "{{ target.database if target.name == 'sandbox' else 'RETAIL_SILVER' }}"
+    +target_schema: "{{ 'SILVER__SNAPSHOTS' if target.name == 'sandbox' else 'SNAPSHOTS' }}"
+
+tests:
+  retail:
+    +severity: error

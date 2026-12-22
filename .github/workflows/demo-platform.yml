@@ -1,0 +1,87 @@
+# Demo platform (SFSEAPAC-RETAIL_APJ_AWS). OIDC: no stored secret.
+#
+#   pull request -> plan:    every DCM project (a dry run: nothing changes)
+#   merge to main -> deploy: core, dbt, govern, serve, onboarding, sign-up app,
+#                            gated by the GitHub environment "retail-apj-aws"
+#                            (main only, required reviewer)
+#
+# Both run as SVC_GITHUB_ACTIONS (role CI_DEPLOYER). The repository's OIDC
+# subject is set to the repository alone, so pull-request and deploy jobs
+# present the same identity. PLATFORM (governance, tools, ops) is owned by
+# PLATFORM_ADMIN and deployed by hand; CI plans it and warns when a merge
+# changed it.
+#
+# One-time setup: demo-platform/bootstrap/20_ci_service_user.sql (header).
+name: Demo platform
+
+on:
+  pull_request:
+    paths: ['demo-platform/**', '.github/workflows/demo-platform.yml']
+  push:
+    branches: [main]
+    paths: ['demo-platform/**', '.github/workflows/demo-platform.yml']
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # GitHub issues the OIDC token Snowflake trusts
+  contents: read
+
+concurrency:
+  group: demo-platform-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: false
+
+env:
+  SNOWFLAKE_ACCOUNT: SFSEAPAC-RETAIL_APJ_AWS
+  SNOWFLAKE_USER: SVC_GITHUB_ACTIONS
+  SNOWFLAKE_ROLE: CI_DEPLOYER
+  SNOWFLAKE_WAREHOUSE: ADMIN_WH
+
+jobs:
+  plan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: snowflakedb/snowflake-actions@39282d1b227a23e62b8bf4884d424eee3f64b123  # v3.5.3
+        with:
+          use-oidc: true
+      - run: snow connection test -x
+      - name: Plan every DCM project
+        working-directory: demo-platform
+        run: |
+          ci/dcm.sh plan dcm/platform   PLATFORM.DCM.PLATFORM
+          ci/dcm.sh plan dcm/core       PLATFORM.DCM.RETAIL_CORE
+          ci/dcm.sh plan dcm/govern     PLATFORM.DCM.RETAIL_GOVERN
+          ci/dcm.sh plan dcm/serve      PLATFORM.DCM.RETAIL_SERVE
+          ci/dcm.sh plan dcm/onboarding PLATFORM.DCM.ONBOARDING
+          ci/dcm.sh plan dcm/signup_app PLATFORM.DCM.SIGNUP_APP
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: retail-apj-aws   # main only, required reviewer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: snowflakedb/snowflake-actions@39282d1b227a23e62b8bf4884d424eee3f64b123  # v3.5.3
+        with:
+          use-oidc: true
+      - run: snow connection test -x
+      - name: Deploy core, dbt, governance, serve, onboarding, sign-up app
+        working-directory: demo-platform
+        run: |
+          ci/dcm.sh deploy dcm/core       PLATFORM.DCM.RETAIL_CORE   CORE_DEPLOYER
+          ci/dcm.sh dbt    dbt/retail
+          ci/dcm.sh deploy dcm/govern     PLATFORM.DCM.RETAIL_GOVERN CORE_DEPLOYER
+          ci/dcm.sh deploy dcm/serve      PLATFORM.DCM.RETAIL_SERVE  CORE_DEPLOYER
+          ci/dcm.sh deploy dcm/onboarding PLATFORM.DCM.ONBOARDING    PROVISIONER
+          ci/dcm.sh deploy dcm/signup_app PLATFORM.DCM.SIGNUP_APP    SIGNUP_APP_ROLE dcm/signup_app/post_deploy.sql
+      - name: Flag a PLATFORM change (deployed by hand as PLATFORM_ADMIN)
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if git diff --name-only "$BEFORE" "$GITHUB_SHA" -- demo-platform/dcm/platform | grep -q .; then
+            echo "::warning::demo-platform/dcm/platform changed: deploy PLATFORM.DCM.PLATFORM as PLATFORM_ADMIN (see docs/runbook.md)"
+          fi

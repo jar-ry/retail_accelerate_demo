@@ -1,0 +1,24 @@
+manifest_version: 2
+type: DCM_PROJECT
+default_target: RETAIL_APJ_AWS
+
+# Self-service onboarding for account teams: the access-request and provisioning procedures, the serverless provisioning task,
+# and the lifecycle (reminders, expiry, digest). Owned by PROVISIONER, which
+# can create users, roles and databases and nothing else.
+targets:
+  RETAIL_APJ_AWS:
+    account_identifier: SFSEAPAC-RETAIL_APJ_AWS
+    project_name: PLATFORM.DCM.ONBOARDING
+    project_owner: PROVISIONER
+    templating_config: RETAIL_APJ_AWS
+
+templating:
+  defaults:
+    admin_wh: ADMIN_WH
+    sandbox_wh: SANDBOX_WH
+    owner_email: jarry.chen@snowflake.com
+    timezone: Australia/Melbourne
+    compute_pool: SYSTEM_COMPUTE_POOL_CPU
+  configurations:
+    RETAIL_APJ_AWS: {}
+

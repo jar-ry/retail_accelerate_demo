@@ -1,0 +1,9 @@
+[project]
+name = "retail-apj-signup"
+version = "1.0.0"
+requires-python = ">=3.11"
+# Embedding in an external page needs Streamlit 1.53 or later. Installed from
+# Snowflake's PyPI mirror (snowflake.snowpark.pypi_shared_repository).
+dependencies = [
+    "streamlit[snowflake]>=1.53.0",
+]

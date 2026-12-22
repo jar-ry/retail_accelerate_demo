@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: shared_dim_date
+    columns:
+      - {name: DATE_KEY, data_tests: [unique, not_null]}
+  - name: shared_dim_store
+    columns:
+      - {name: STORE_KEY, data_tests: [unique, not_null]}
+  - name: shared_dim_product
+    columns:
+      - {name: PRODUCT_KEY, data_tests: [unique, not_null]}
+  - name: shared_dim_brand
+    columns:
+      - {name: BRAND_KEY, data_tests: [unique, not_null]}
+  - name: shared_dim_supplier
+    columns:
+      - {name: SUPPLIER_KEY, data_tests: [unique, not_null]}
+  - name: shared_dim_promotion
+    columns:
+      - {name: PROMOTION_KEY, data_tests: [unique, not_null]}
+  - name: shared_dim_customer_segment
+    columns:
+      - {name: SEGMENT_KEY, data_tests: [unique, not_null]}
+
+  - name: sales_fact_transaction_lines
+    description: Till lines (Baby Mart FACT_TRANSACTION_LINES).
+    columns:
+      - {name: TRANSACTION_LINE_KEY, data_tests: [unique, not_null]}
+      - name: STORE_KEY
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('shared_dim_store'), field: STORE_KEY}
+      - name: PRODUCT_KEY
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('shared_dim_product'), field: PRODUCT_KEY}
+      - name: DATE_KEY
+        data_tests:
+          - relationships:
+              arguments: {to: ref('shared_dim_date'), field: DATE_KEY}
+  - name: sales_dt_sellthrough_weekly
+    description: Weekly sell-through (Baby Mart DT_SELLTHROUGH_WEEKLY). A week that spans two fiscal months has a row in each.
+    data_tests:
+      - dbt_utils_free_unique_combination:
+          arguments: {columns: ['BRAND_KEY', 'CLASS', 'STORE_KEY', 'FISCAL_YEAR', 'FISCAL_WEEK', 'FISCAL_MONTH']}
+  - name: customer_dim_customer
+    columns:
+      - {name: CUSTOMER_KEY, data_tests: [unique, not_null]}
+  - name: merch_fact_inventory
+    columns:
+      - {name: INVENTORY_KEY, data_tests: [unique, not_null]}
+  - name: merch_product_catalog
+    columns:
+      - {name: PRODUCT_KEY, data_tests: [unique, not_null]}
+      - {name: PRODUCT_DESCRIPTION, data_tests: [not_null]}
+  - name: supply_fact_purchase_orders
+    columns:
+      - {name: PO_KEY, data_tests: [unique, not_null]}
+  - name: supply_dt_supplier_difot
+    description: Weekly supplier DIFOT (Baby Mart DT_SUPPLIER_DIFOT).
+    columns:
+      - name: DIFOT_PCT
+        description: 0-100; checked against the range in the gold data-quality gate.
+        data_tests: [not_null]
+  - name: voice_customer_feedback
+    columns:
+      - {name: FEEDBACK_ID, data_tests: [unique, not_null]}

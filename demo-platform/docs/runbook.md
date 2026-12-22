@@ -1,0 +1,145 @@
+# Baby Mart demo platform: admin runbook
+
+Account **SFSEAPAC-RETAIL_APJ_AWS** (AWS ap-southeast-2). Owner: Jarry Chen. Daily work runs as
+`PLATFORM_ADMIN` (your default role); `ACCOUNTADMIN` is for the few things only it can do.
+
+## Layout
+
+| Thing | Where | Owner |
+|---|---|---|
+| Account bootstrap (roles, warehouses + resource monitors, email integration, parameters) | `bootstrap/00_accountadmin.sql` | ACCOUNTADMIN, run once, idempotent |
+| Control plane: governance, quality, ops, TMP, fork tools, ops dashboard | `dcm/platform` → `PLATFORM.DCM.PLATFORM` | PLATFORM_ADMIN |
+| Layer databases, bronze, pipeline procedures | `dcm/core` → `PLATFORM.DCM.RETAIL_CORE` | CORE_DEPLOYER |
+| Silver + gold transforms | `dbt/retail` → `PLATFORM.PIPELINE.RETAIL_DBT` (dbt 1.12.3) | CORE_DEPLOYER |
+| Policies, tags, expectations on dbt tables | `dcm/govern` → `PLATFORM.DCM.RETAIL_GOVERN` | CORE_DEPLOYER |
+| Semantic views, AI layer procedure, task graph | `dcm/serve` → `PLATFORM.DCM.RETAIL_SERVE` | CORE_DEPLOYER |
+| Sign-up requests, provisioning, lifecycle | `dcm/onboarding` → `PLATFORM.DCM.ONBOARDING` | PROVISIONER |
+| Sign-up app (Streamlit) | `dcm/signup_app` → `PLATFORM.DCM.SIGNUP_APP` | SIGNUP_APP_ROLE |
+| Embed host for the sign-up page | `apps/embed-host/server.mjs` | you host it |
+
+Roles: `PLATFORM_ADMIN` (yours) ⊃ `SYSADMIN`, `SECURITYADMIN`, `CORE_DEPLOYER`, `PROVISIONER` ⊃
+`SBX_<USER>` roles ⊃ `DEMO_USER`; `PROVISIONER` ⊃ `SIGNUP_APP_ROLE`. Only `CORE_DEPLOYER` owns core
+objects. `DEMO_USER` reads the three layers through database roles `RETAIL_*.READER` (inherited
+grants, so new tables are covered automatically).
+
+Warehouses (Gen2, auto-suspend 60 s): `LOAD_WH`, `TRANSFORM_WH` (S), `ADMIN_WH` on monitor `CORE_RM`
+(300 credits/month); `SERVE_WH` (multi-cluster ≤3) on `SERVE_RM` (200); `SANDBOX_WH` (≤4, 30-min
+statement timeout) on `SANDBOX_RM` (300). Monitors notify at 50/75/90% and suspend at 100/110%.
+
+## Deploying a change
+
+**Through GitHub (the normal route).** Open a pull request that touches `demo-platform/`: the
+*Demo platform* workflow plans every DCM project (a dry run, nothing changes) and prints each
+changeset, with a warning for any DROP. Merge to `main`: the deploy job waits for your approval on the
+`retail-apj-aws` environment, then deploys core → dbt → govern → serve → onboarding → sign-up app.
+Both jobs run as `SVC_GITHUB_ACTIONS` (role `CI_DEPLOYER`); the repository's OIDC subject is the
+repository alone, so they present one identity. PLATFORM is never deployed by CI; the job warns when
+a merge changed it. CI deployments are aliased `ci <commit> run <run id>-<attempt>` in
+`SHOW DEPLOYMENTS IN DCM PROJECT …`, so a rollback can name one (`DEPLOY FROM DEPLOYMENT "<alias>"`).
+
+**By hand.** The same script, from `demo-platform/`, with `SNOW_CONNECTION=sfseapac-retail_apj_aws`
+and `SNOWFLAKE_ROLE=PLATFORM_ADMIN` exported (the CLI's sign-in needs you at the browser once; it is
+cached after that):
+
+```bash
+ci/dcm.sh plan   dcm/core     PLATFORM.DCM.RETAIL_CORE
+ci/dcm.sh deploy dcm/core     PLATFORM.DCM.RETAIL_CORE CORE_DEPLOYER
+ci/dcm.sh deploy dcm/platform PLATFORM.DCM.PLATFORM    PLATFORM_ADMIN
+ci/dcm.sh dbt    dbt/retail
+```
+
+Equivalent SQL: `PUT file://... @PLATFORM.DCM.SOURCES/<project>/...` then
+`EXECUTE DCM PROJECT <project> PLAN|DEPLOY USING CONFIGURATION RETAIL_APJ_AWS FROM '@PLATFORM.DCM.SOURCES/<project>'`.
+Deploy order when several change: PLATFORM → RETAIL_CORE → dbt → RETAIL_GOVERN → RETAIL_SERVE →
+ONBOARDING → SIGNUP_APP (then `dcm/signup_app/post_deploy.sql`). Nothing scheduled reads the stage:
+the pipeline's GOVERN step redeploys RETAIL_GOVERN's last deployment.
+
+**After any `--full-refresh` of gold:** redeploy RETAIL_GOVERN (attachments are dropped with the
+tables), drop both search services and `CALL PLATFORM.PIPELINE.REFRESH_AI_LAYER()` (they track the
+replaced tables).
+
+## The pipeline
+
+`PLATFORM.PIPELINE.DRIP_GRAPH`, daily 05:00 Melbourne time: `DRIP → GATE_BRONZE → DBT_SILVER → GATE_SILVER →
+DBT_GOLD → GOVERN → GATE_GOLD → REFRESH_AI`, finalizer `FINALIZE` (records `PLATFORM.OPS.PIPELINE_RUN`
+and emails you on failure). Suspends itself after 5 failed runs in a row. Alert
+`PLATFORM.OPS.PIPELINE_STALE` emails you if nothing succeeded for 26 hours.
+
+```sql
+EXECUTE TASK GRAPH PLATFORM.PIPELINE.DRIP_GRAPH;              -- run now
+EXECUTE TASK GRAPH PLATFORM.PIPELINE.DRIP_GRAPH RETRY LAST;   -- retry failed steps (graph unchanged since)
+SELECT * FROM PLATFORM.OPS.PIPELINE_HEALTH;                   -- last 30 runs with gate results
+SELECT * FROM PLATFORM.OPS.DQ_RESULT WHERE VIOLATED ORDER BY CHECKED_AT DESC;
+```
+
+Each run adds one business day (the history ends 2026-05-07; the drip moves the clock forward a day
+per run). `GENERATE('BASELINE')` rebuilds all bronze history from the original Baby Mart seeds:
+suspend the graph, run it, then `dbt build --full-refresh` (and the full-refresh steps above).
+
+## Data-quality demo: plant an issue
+
+```sql
+CALL PLATFORM.PIPELINE.SET_PLANTED_ISSUE('UNKNOWN_STORE', TRUE);  -- also DUPLICATE_LINES, NULL_SKU, NEGATIVE_STOCK, LATE_STOCK_FILE
+EXECUTE TASK GRAPH PLATFORM.PIPELINE.DRIP_GRAPH;
+-- bronze warns, the silver gate fails, gold is not touched, FINALIZE emails you.
+CALL PLATFORM.PIPELINE.CLEAR_PLANTED_DATA();                       -- turns issues off, removes the planted rows
+EXECUTE TASK GRAPH PLATFORM.PIPELINE.DRIP_GRAPH RETRY LAST;        -- finishes the failed run
+```
+
+`DUPLICATE_LINES` never fails: silver deduplicates (that's the point of the demo). `LATE_STOCK_FILE`
+only warns (freshness).
+
+## Users
+
+```sql
+CALL PLATFORM.ADMIN.ONBOARD_USER('first.last@snowflake.com', 'First Last', 'Solution Engineer');
+CALL PLATFORM.ADMIN.OFFBOARD_USER('FIRST_LAST', 'left the team');
+UPDATE PLATFORM.ADMIN.SIGNUP_SETTING SET VALUE = 'FALSE' WHERE SETTING = 'SIGNUPS_OPEN';  -- kill switch
+UPDATE PLATFORM.ADMIN.SIGNUP_SETTING SET VALUE = 'FALSE' WHERE SETTING = 'AUTO_APPROVE';  -- approve each one:
+CALL PLATFORM.ADMIN.APPROVE_REQUEST('first.last@snowflake.com');
+SELECT * FROM PLATFORM.ADMIN.ACCESS_REQUEST ORDER BY REQUESTED_AT DESC;
+SELECT * FROM PLATFORM.ADMIN.PROVISION_LOG ORDER BY LOGGED_AT DESC;
+```
+
+A request moves `PENDING → VERIFICATION_SENT` (user created, no password, Snowflake emails a
+verification link) `→ ACTIVE` (once `IS_EMAIL_VERIFIED`: role + database created, one-time password
+link emailed). With `AUTO_APPROVE = FALSE`, a sign-up stays `PENDING` until you call
+`APPROVE_REQUEST` (or `ONBOARD_USER`) for it. Unverified requests expire after 7 days. Settings live in
+`PLATFORM.ADMIN.SIGNUP_SETTING`.
+A lost password: `ALTER USER <name> RESET PASSWORD` (as PROVISIONER) and send them the link.
+Offboarding also deletes every ontology domain the user's `SBX_<USER>` role owns (empty it, then
+`DROP ONTOLOGY DOMAIN`; there is no UNDROP). A domain it couldn't delete is logged as `PARTIAL` and
+passes to PROVISIONER with the role.
+
+## Not finished: needs your decision
+
+1. **Verify your own email** (link sent from Snowflake to jarry.chen@snowflake.com). Until then
+   failure emails, the digest and the stale-pipeline alert can't reach you (they're recorded, not lost).
+2. **Embed the sign-up page**: choose a host for `apps/embed-host/server.mjs` and its HTTPS origin,
+   then run `bootstrap/10_signup_embedding.sql` (creates `SIGNUP_SVC` with your public key and
+   registers the origin). Until then the app works inside Snowsight only (`PLATFORM.SIGNUP.SIGNUP_APP`).
+
+## Gotchas found while building
+
+- A schema clone keeps the source owner on every object; cloned semantic views still point at the
+  source; agents and search services aren't cloned. Hence the per-table fork tool.
+- `GET_DDL` on a semantic view ignores an *inherited* REFERENCES grant: RETAIL_SERVE adds direct ones.
+- A transient table only clones to transient: gold is permanent (`+transient: false`).
+- `CREATE OR REPLACE` (dbt `table`) drops DMF, tag and policy attachments; `MERGE` keeps them.
+- DCM: a two-table DMF attachment with same-named columns fails ("ambiguous column") → reference
+  views with renamed columns; `DEFINE STREAMLIT` has no `ARTIFACT_REPOSITORIES`; Streamlit ownership
+  can't be transferred at all; DMFs can't call `CURRENT_DATE()`.
+- `SYSTEM$EVALUATE_DATA_QUALITY_EXPECTATIONS_PERSIST_RESULT` can't run inside an owner's-rights
+  procedure; the gate uses the table function. `DCM TEST ALL` is slated for deprecation, so the
+  gate replaces it.
+- `AI_SENTIMENT` isn't served in Sydney and cross-region inference is AWS_AU only: silver uses
+  `AI_CLASSIFY` for sentiment and theme, once per distinct text.
+- `POLICY_CONTEXT` simulation shows clear text with `IS_ROLE_IN_SESSION` policies (it sees your real
+  session); test masking with a real role session and `USE SECONDARY ROLES NONE`.
+- Resource monitors only see usage once metering catches up: in a test, a 2% suspend trigger fired
+  after a 7-minute query had finished, at 19%. Keep the notify buffers below the suspend thresholds.
+- Business Ontology: the first domain created in an account makes its creator the owner of the root
+  `"Business Ontology"` container, which can't be addressed by name, even by its owner; dropping the
+  creator's role passed it to PLATFORM_ADMIN. `DROP ONTOLOGY DOMAIN` refuses a domain that still has
+  nodes. A role that inherits a domain's owner can read, empty and drop it, but creating a domain
+  counts only the primary role.

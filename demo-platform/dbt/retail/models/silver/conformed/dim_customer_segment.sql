@@ -1,0 +1,4 @@
+{{ config(unique_key='SEGMENT_KEY') }}
+
+SELECT SEGMENT_CODE AS SEGMENT_KEY, SEGMENT_NAME, SEGMENT_DESCRIPTION, _LOADED_AT
+FROM {{ ref('stg_crm__segments') }}

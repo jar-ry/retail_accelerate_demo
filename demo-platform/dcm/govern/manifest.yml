@@ -1,0 +1,22 @@
+manifest_version: 2
+type: DCM_PROJECT
+default_target: RETAIL_APJ_AWS
+
+# Governance of the dbt-built layers: masking and row access policies, tags,
+# and data-quality expectations on RETAIL_SILVER and RETAIL_GOLD tables. dbt
+# rebuilds the gold aggregates each run, which drops their attachments, so the
+# pipeline's GOVERN step redeploys this project after dbt: DCM compares these
+# definitions with the account and re-attaches whatever is missing.
+targets:
+  RETAIL_APJ_AWS:
+    account_identifier: SFSEAPAC-RETAIL_APJ_AWS
+    project_name: PLATFORM.DCM.RETAIL_GOVERN
+    project_owner: CORE_DEPLOYER
+    templating_config: RETAIL_APJ_AWS
+
+templating:
+  defaults:
+    silver: RETAIL_SILVER
+    gold: RETAIL_GOLD
+  configurations:
+    RETAIL_APJ_AWS: {}

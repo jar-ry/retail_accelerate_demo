@@ -1,0 +1,31 @@
+# The dbt_projects_profiles.yml works the same way as profiles.yml, but is specifically for dbt Projects on Snowflake.
+# This allows your team to work seamlessly between local setups (~/.dbt/profiles.yml) and dbt Projects.
+# You can rename this file to profiles.yml if you only work in Snowflake.
+
+retail:
+  target: core
+  outputs:
+    # The core estate: models build into RETAIL_SILVER and RETAIL_GOLD (see the
+    # +database configs in dbt_project.yml). Run by the pipeline as CORE_DEPLOYER.
+    core:
+      type: snowflake
+      account: 'not needed'
+      user: 'not needed'
+      role: CORE_DEPLOYER
+      warehouse: TRANSFORM_WH
+      database: RETAIL_SILVER
+      schema: STAGING
+      threads: 8
+    # An account team's own copy after PLATFORM.TOOLS.FORK_ALL: everything reads
+    # and builds inside their sandbox database (BRONZE__*, SILVER__* and the gold
+    # domain schemas). Deploy your own dbt project object and run it with
+    # --target sandbox and DBT_SANDBOX_DB set in env.yml.
+    sandbox:
+      type: snowflake
+      account: 'not needed'
+      user: 'not needed'
+      role: "{{ env_var('DBT_SANDBOX_ROLE', 'PUBLIC') }}"
+      warehouse: SANDBOX_WH
+      database: "{{ env_var('DBT_SANDBOX_DB', 'TMP') }}"
+      schema: SILVER__STAGING
+      threads: 4

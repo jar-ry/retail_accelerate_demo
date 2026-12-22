@@ -1,0 +1,124 @@
+definitions:
+  # ---------------------------------------------------------------------------
+  # The core pipeline: one task graph, run daily at 05:00 Melbourne time.
+  #
+  #   PLATFORM.PIPELINE.DRIP_GRAPH (cron 0 5 * * * Australia/Melbourne)
+  #   └── DRIP          land the next business day in bronze (planted issues on/off)
+  #       └── GATE_BRONZE   bronze expectations (WARN_* report, others block)
+  #           └── DBT_SILVER    dbt build: silver + snapshots
+  #               └── GATE_SILVER   silver expectations: planted issues stop here
+  #                   └── DBT_GOLD      dbt build: gold domains + contract + parity tests
+  #                       └── GOVERN        re-apply policies, tags, expectations (DCM deploy)
+  #                           └── GATE_GOLD     gold business-rule expectations
+  #                               └── REFRESH_AI    search services + domain agents
+  #   finalizer: FINALIZE  record the run; email the owner if any step failed
+  #
+  # A failed gate skips everything below it, so gold keeps the last good data.
+  # ---------------------------------------------------------------------------
+  - resource: task
+    name: PLATFORM.PIPELINE.DRIP
+    warehouse: '{{ load_wh }}'
+    comment: Lands the next business day of Baby Mart activity in bronze.
+    definition:
+      type: sql
+      value: CALL PLATFORM.PIPELINE.GENERATE('NEXT_DAY')
+
+  - resource: task
+    name: PLATFORM.PIPELINE.GATE_BRONZE
+    predecessors:
+      - PLATFORM.PIPELINE.DRIP
+    comment: Bronze data-quality gate.
+    definition:
+      type: sql
+      value: CALL PLATFORM.PIPELINE.DQ_GATE('BRONZE', 'RETAIL_BRONZE')
+
+  - resource: task
+    name: PLATFORM.PIPELINE.DBT_SILVER
+    warehouse: '{{ transform_wh }}'
+    predecessors:
+      - PLATFORM.PIPELINE.GATE_BRONZE
+    comment: dbt build of silver (staging, conformed) and the SCD2 snapshots.
+    definition:
+      type: dbt
+      operation: build
+      project: PLATFORM.PIPELINE.RETAIL_DBT
+      target: core
+      # cautious: a test runs only when all its parents are selected, so the
+      # silver-to-gold parity test waits for the gold step.
+      additional_flags: --select path:models/silver path:snapshots --indirect-selection cautious
+
+  - resource: task
+    name: PLATFORM.PIPELINE.GATE_SILVER
+    predecessors:
+      - PLATFORM.PIPELINE.DBT_SILVER
+    comment: Silver data-quality gate. Unknown stores, missing SKUs and negative stock stop the pipeline here.
+    definition:
+      type: sql
+      value: CALL PLATFORM.PIPELINE.DQ_GATE('SILVER', 'RETAIL_SILVER')
+
+  - resource: task
+    name: PLATFORM.PIPELINE.DBT_GOLD
+    warehouse: '{{ transform_wh }}'
+    predecessors:
+      - PLATFORM.PIPELINE.GATE_SILVER
+    comment: dbt build of the gold domains, the gold contract test and silver-to-gold parity.
+    definition:
+      type: dbt
+      operation: build
+      project: PLATFORM.PIPELINE.RETAIL_DBT
+      target: core
+      additional_flags: --select path:models/gold path:tests
+
+  - resource: task
+    name: PLATFORM.PIPELINE.GOVERN
+    predecessors:
+      - PLATFORM.PIPELINE.DBT_GOLD
+    comment: Re-applies masking, row access, tags and expectations to the rebuilt tables (redeploys RETAIL_GOVERN's last deployment).
+    definition:
+      type: sql
+      # From the last deployment, not the source stage: CI rewrites the stage
+      # while it deploys, and only a reviewed deploy may change governance.
+      value: EXECUTE DCM PROJECT PLATFORM.DCM.RETAIL_GOVERN DEPLOY FROM DEPLOYMENT LAST
+
+  - resource: task
+    name: PLATFORM.PIPELINE.GATE_GOLD
+    predecessors:
+      - PLATFORM.PIPELINE.GOVERN
+    comment: Gold data-quality gate (business rules).
+    definition:
+      type: sql
+      value: CALL PLATFORM.PIPELINE.DQ_GATE('GOLD', 'RETAIL_GOLD')
+
+  - resource: task
+    name: PLATFORM.PIPELINE.REFRESH_AI
+    warehouse: '{{ serve_wh }}'
+    predecessors:
+      - PLATFORM.PIPELINE.GATE_GOLD
+    comment: Creates missing search services and keeps the domain agents in sync.
+    definition:
+      type: sql
+      value: CALL PLATFORM.PIPELINE.REFRESH_AI_LAYER()
+
+  - resource: task
+    name: PLATFORM.PIPELINE.FINALIZE
+    comment: Records the run in PLATFORM.OPS.PIPELINE_RUN and emails the owner when a step failed.
+    definition:
+      type: sql
+      value: CALL PLATFORM.PIPELINE.FINALIZE_RUN()
+
+  - resource: task_graph_object
+    name: PLATFORM.PIPELINE.DRIP_GRAPH
+    roots:
+      - PLATFORM.PIPELINE.DRIP
+    schedule:
+      type: cron
+      value: 0 5 * * * Australia/Melbourne
+    finalizer: PLATFORM.PIPELINE.FINALIZE
+    overlap_policy: NO_OVERLAP
+    suspend_task_after_num_failures: 5
+    comment: Baby Mart core pipeline, daily at 05:00 Melbourne time.
+    task_defaults:
+      warehouse: '{{ admin_wh }}'
+      user_task_timeout_ms: 3600000
+      log_level: INFO
+    state: started

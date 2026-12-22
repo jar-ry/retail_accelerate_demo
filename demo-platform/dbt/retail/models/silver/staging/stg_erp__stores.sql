@@ -1,0 +1,16 @@
+{{ config(unique_key='STORE_CODE') }}
+
+SELECT
+    UPPER(TRIM(STORE_CODE)) AS STORE_CODE,
+    STORE_NAME,
+    UPPER(STATE)            AS STATE,
+    REGION,
+    CITY,
+    LATITUDE,
+    LONGITUDE,
+    STORE_FORMAT,
+    OPEN_DATE,
+    STATUS,
+    _LOADED_AT
+FROM {{ source('erp', 'store_master') }}
+QUALIFY ROW_NUMBER() OVER (PARTITION BY UPPER(TRIM(STORE_CODE)) ORDER BY _LOADED_AT DESC) = 1

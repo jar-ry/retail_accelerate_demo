@@ -1,0 +1,65 @@
+version: 2
+
+# Bronze, as each source system lands it. In a sandbox (target sandbox) the same
+# tables are read from the BRONZE__<SCHEMA> copies FORK_ALL makes.
+sources:
+  - name: pos
+    database: "{{ target.database if target.name == 'sandbox' else 'RETAIL_BRONZE' }}"
+    schema: "{{ 'BRONZE__POS' if target.name == 'sandbox' else 'POS' }}"
+    config:
+      loaded_at_field: _LOADED_AT
+      freshness:
+        warn_after: {count: 2, period: day}
+    tables:
+      - name: sales_line
+        identifier: SALES_LINE
+        description: POS till lines, as exported nightly by each store. May contain re-sent lines.
+
+  - name: erp
+    database: "{{ target.database if target.name == 'sandbox' else 'RETAIL_BRONZE' }}"
+    schema: "{{ 'BRONZE__ERP' if target.name == 'sandbox' else 'ERP' }}"
+    tables:
+      - {name: store_master, identifier: STORE_MASTER}
+      - {name: supplier_master, identifier: SUPPLIER_MASTER}
+      - {name: promotion, identifier: PROMOTION}
+      - name: purchase_order_line
+        identifier: PURCHASE_ORDER_LINE
+        description: PO lines as change records; the latest record per line wins.
+
+  - name: pim
+    database: "{{ target.database if target.name == 'sandbox' else 'RETAIL_BRONZE' }}"
+    schema: "{{ 'BRONZE__PIM' if target.name == 'sandbox' else 'PIM' }}"
+    tables:
+      - {name: brand, identifier: BRAND}
+      - name: product_feed
+        identifier: PRODUCT_FEED
+        description: One JSON document per SKU per publish.
+
+  - name: crm
+    database: "{{ target.database if target.name == 'sandbox' else 'RETAIL_BRONZE' }}"
+    schema: "{{ 'BRONZE__CRM' if target.name == 'sandbox' else 'CRM' }}"
+    tables:
+      - {name: segment, identifier: SEGMENT}
+      - {name: loyalty_member, identifier: LOYALTY_MEMBER}
+
+  - name: wms
+    database: "{{ target.database if target.name == 'sandbox' else 'RETAIL_BRONZE' }}"
+    schema: "{{ 'BRONZE__WMS' if target.name == 'sandbox' else 'WMS' }}"
+    config:
+      loaded_at_field: _LOADED_AT
+      freshness:
+        warn_after: {count: 2, period: day}
+    tables:
+      - {name: stock_snapshot, identifier: STOCK_SNAPSHOT}
+
+  - name: market
+    database: "{{ target.database if target.name == 'sandbox' else 'RETAIL_BRONZE' }}"
+    schema: "{{ 'BRONZE__MARKET' if target.name == 'sandbox' else 'MARKET' }}"
+    tables:
+      - {name: price_scrape, identifier: PRICE_SCRAPE}
+
+  - name: feedback
+    database: "{{ target.database if target.name == 'sandbox' else 'RETAIL_BRONZE' }}"
+    schema: "{{ 'BRONZE__FEEDBACK' if target.name == 'sandbox' else 'FEEDBACK' }}"
+    tables:
+      - {name: customer_feedback, identifier: CUSTOMER_FEEDBACK}

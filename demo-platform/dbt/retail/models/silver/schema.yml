@@ -1,0 +1,132 @@
+version: 2
+
+models:
+  - name: stg_pos__sales_lines
+    description: POS till lines, deduplicated on (TXN_ID, LINE_NO).
+    data_tests:
+      - dbt_utils_free_unique_combination:
+          arguments: {columns: ['TXN_ID', 'LINE_NO']}
+    columns:
+      - name: TXN_ID
+        data_tests: [not_null]
+      - name: BUSINESS_DATE
+        data_tests: [not_null]
+      - name: SKU
+        description: Missing SKUs are blocked by the silver data-quality gate, so this test only warns.
+        data_tests:
+          - not_null: {config: {severity: warn}}
+      - name: STORE_CODE
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_erp__stores'), field: STORE_CODE}
+              config: {severity: warn}
+
+  - name: stg_erp__stores
+    columns:
+      - name: STORE_CODE
+        data_tests: [unique, not_null]
+  - name: stg_erp__suppliers
+    columns:
+      - name: SUPPLIER_CODE
+        data_tests: [unique, not_null]
+  - name: stg_erp__promotions
+    columns:
+      - name: PROMO_CODE
+        data_tests: [unique, not_null]
+      - name: MECHANIC
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['% Off', 'Multi-buy', 'Bundle', 'GWP', 'BOGO']}
+  - name: stg_erp__purchase_order_lines
+    data_tests:
+      - dbt_utils_free_unique_combination:
+          arguments: {columns: ['PO_NUMBER', 'PO_LINE']}
+    columns:
+      - name: STATUS
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['OPEN', 'DELIVERED']}
+  - name: stg_pim__products
+    columns:
+      - name: SKU
+        data_tests: [unique, not_null]
+      - name: UNIT_RETAIL
+        data_tests: [not_null]
+  - name: stg_pim__brands
+    columns:
+      - name: BRAND_CODE
+        data_tests: [unique, not_null]
+  - name: stg_crm__members
+    columns:
+      - name: MEMBER_ID
+        data_tests: [unique, not_null]
+      - name: LOYALTY_TIER
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['Bronze', 'Silver', 'Gold', 'Platinum']}
+  - name: stg_wms__stock_snapshots
+    data_tests:
+      - dbt_utils_free_unique_combination:
+          arguments: {columns: ['SNAPSHOT_DATE', 'STORE_CODE', 'SKU']}
+  - name: stg_market__competitor_prices
+    data_tests:
+      - dbt_utils_free_unique_combination:
+          arguments: {columns: ['OBSERVED_DATE', 'SKU', 'COMPETITOR_NAME']}
+  - name: stg_feedback__customer_feedback
+    columns:
+      - name: FEEDBACK_ID
+        data_tests: [unique, not_null]
+      - name: CHANNEL
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['SURVEY', 'REVIEW', 'CARE', 'SOCIAL']}
+
+  - name: dim_date
+    columns:
+      - name: DATE_KEY
+        data_tests: [unique, not_null]
+  - name: dim_store
+    columns:
+      - name: STORE_KEY
+        data_tests: [unique, not_null]
+  - name: dim_product
+    columns:
+      - name: PRODUCT_KEY
+        data_tests: [unique, not_null]
+      - name: BRAND_KEY
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_brand'), field: BRAND_KEY}
+  - name: dim_brand
+    columns:
+      - name: BRAND_KEY
+        data_tests: [unique, not_null]
+  - name: dim_supplier
+    columns:
+      - name: SUPPLIER_KEY
+        data_tests: [unique, not_null]
+  - name: dim_customer
+    columns:
+      - name: CUSTOMER_KEY
+        data_tests: [unique, not_null]
+  - name: dim_promotion
+    columns:
+      - name: PROMOTION_KEY
+        data_tests: [unique, not_null]
+  - name: fct_sales_lines
+    columns:
+      - name: TRANSACTION_LINE_KEY
+        data_tests: [unique, not_null]
+  - name: fct_purchase_order_lines
+    columns:
+      - name: PO_KEY
+        data_tests: [unique, not_null]
+  - name: feedback_text_enriched
+    columns:
+      - name: TEXT_HASH
+        data_tests: [unique, not_null]
+      - name: SENTIMENT
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['positive', 'negative', 'neutral', 'mixed', 'unknown']}
+              config: {severity: warn}
