@@ -38,8 +38,10 @@ a merge changed it. CI deployments are aliased `ci <commit> run <run id>-<attemp
 `SHOW DEPLOYMENTS IN DCM PROJECT …`, so a rollback can name one (`DEPLOY FROM DEPLOYMENT "<alias>"`).
 
 **By hand.** The same script, from `demo-platform/`, with `SNOW_CONNECTION=sfseapac-retail_apj_aws`
-and `SNOWFLAKE_ROLE=PLATFORM_ADMIN` exported (the CLI's sign-in needs you at the browser once; it is
-cached after that):
+and `SNOWFLAKE_ROLE=PLATFORM_ADMIN` exported. The connection signs in through the browser
+(`authenticator = "OAUTH_AUTHORIZATION_CODE"`); give it `oauth_scope = "refresh_token"` and
+`oauth_enable_refresh_tokens = true` in `~/.snowflake/connections.toml`, or every call after the first
+10 minutes opens a new browser prompt:
 
 ```bash
 ci/dcm.sh plan   dcm/core     PLATFORM.DCM.RETAIL_CORE
