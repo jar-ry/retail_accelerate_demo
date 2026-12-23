@@ -5,8 +5,8 @@
 #   ci/dcm.sh deploy <folder> <dcm_project> <owner_role> [post_deploy.sql]
 #   ci/dcm.sh dbt    <folder>                             # redeploy PLATFORM.PIPELINE.RETAIL_DBT
 #
-# Plans upload to @PLATFORM.DCM.SOURCES/_ci/plan-<run>/<name> and only plan.
-# Deploys upload to @PLATFORM.DCM.SOURCES/_ci/<sha>/<name>, deploy from
+# Plans upload to @PLATFORM.DCM.CI_PLANS/<run>/<name>, a stage nothing deploys
+# from, and only plan. Deploys upload to @PLATFORM.DCM.SOURCES/_ci/<sha>/<name>, deploy from
 # there, and only then replace the copy at @PLATFORM.DCM.SOURCES/<name> that
 # the runbook's manual deploys use. Nothing scheduled reads the stage: the
 # pipeline's GOVERN step redeploys RETAIL_GOVERN's last deployment.
@@ -63,7 +63,7 @@ PY
 
 case "$mode" in
   plan)
-    stage="@PLATFORM.DCM.SOURCES/_ci/plan-${run}/${name}"
+    stage="@PLATFORM.DCM.CI_PLANS/${run}/${name}"
     trap 'snow sql "${conn[@]}" -q "REMOVE ${stage}/" >/dev/null 2>&1 || true' EXIT
     upload "$stage"
     snow sql "${conn[@]}" --format json -q "USE WAREHOUSE ADMIN_WH;
