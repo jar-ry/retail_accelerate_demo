@@ -32,9 +32,13 @@ statement timeout) on `SANDBOX_RM` (300). Monitors notify at 50/75/90% and suspe
 *Demo platform* workflow plans every DCM project (a dry run, nothing changes) and prints each
 changeset, with a warning for any DROP. Merge to `main`: the deploy job waits for your approval on the
 `retail-apj-aws` environment, then deploys core → dbt → govern → serve → onboarding → sign-up app.
-Both jobs run as `SVC_GITHUB_ACTIONS` (role `CI_DEPLOYER`); the repository's OIDC subject is the
-repository alone, so they present one identity. PLATFORM is never deployed by CI; the job warns when
-a merge changed it. CI deployments are aliased `ci <commit> run <run id>-<attempt>` in
+Pull requests plan as `SVC_GITHUB_PLAN` (role `CI_PLANNER`: PLAN on each project and the scratch stage
+`PLATFORM.DCM.CI_PLANS`, nothing else); the deploy job deploys as `SVC_GITHUB_DEPLOY` (role
+`CI_DEPLOYER`, which holds the project owner roles). The repository's OIDC subject is the repository
+plus the job's context, so only a job the `retail-apj-aws` environment admitted (main, your approval)
+can sign in as the deployer; a pull request, or a workflow pushed on a branch, can at most plan.
+PLATFORM is never deployed by CI; the job warns when a merge changed it. CI deployments are
+aliased `ci <commit> run <run id>-<attempt>` in
 `SHOW DEPLOYMENTS IN DCM PROJECT …`, so a rollback can name one (`DEPLOY FROM DEPLOYMENT "<alias>"`).
 
 **By hand.** The same script, from `demo-platform/`, with `SNOW_CONNECTION=sfseapac-retail_apj_aws`
