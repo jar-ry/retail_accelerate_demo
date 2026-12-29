@@ -5,11 +5,16 @@
 // account" model). The SIGNUP_SVC service user signs a key-pair JWT; nothing
 // else is exposed. No dependencies: Node 20+.
 //
-//   SNOWFLAKE_ACCOUNT=SFSEAPAC-RETAIL_APJ_AWS \
-//   SNOWFLAKE_ACCOUNT_URL=https://sfseapac-retail_apj_aws.snowflakecomputing.com \
-//   SNOWFLAKE_PRIVATE_KEY_PATH=/secure/signup_svc_rsa_key.p8 \
-//   PARENT_ORIGIN=https://<your-host> PORT=3000 node server.mjs
+// It runs on Snowhouse as a Snowflake App Runtime app (app.yml), so only
+// signed-in Snowflake employees reach it. To run it locally:
 //
+//   SIGNUP_ACCOUNT=SFSEAPAC-RETAIL_APJ_AWS \
+//   SIGNUP_ACCOUNT_URL=https://sfseapac-retail_apj_aws.snowflakecomputing.com \
+//   SIGNUP_PRIVATE_KEY_PATH=/secure/signup_svc_rsa_key.p8 \
+//   PARENT_ORIGIN=http://localhost:3000 PORT=3000 node server.mjs
+//
+// SIGNUP_* rather than SNOWFLAKE_*: App Runtime sets SNOWFLAKE_ACCOUNT and
+// SNOWFLAKE_HOST to the account the app runs in, not the one it embeds from.
 // PARENT_ORIGIN must be registered in STREAMLIT_EMBEDDING_CONTROLS (see
 // demo-platform/bootstrap/10_signup_embedding.sql) and be the exact origin
 // browsers load this page from.
@@ -23,23 +28,30 @@ const env = (name, fallback) => {
   return v;
 };
 
-const ACCOUNT = env("SNOWFLAKE_ACCOUNT").toUpperCase().replace(/\./g, "-");
-const ACCOUNT_URL = env("SNOWFLAKE_ACCOUNT_URL");
-const USER = env("SNOWFLAKE_USER", "SIGNUP_SVC").toUpperCase();
-const ROLE = env("SNOWFLAKE_ROLE", "SIGNUP_APP_ROLE");
+const ACCOUNT = env("SIGNUP_ACCOUNT").toUpperCase().replace(/\./g, "-");
+const ACCOUNT_URL = env("SIGNUP_ACCOUNT_URL");
+const USER = env("SIGNUP_USER", "SIGNUP_SVC").toUpperCase();
+const ROLE = env("SIGNUP_ROLE", "SIGNUP_APP_ROLE");
 const APP = env("STREAMLIT_APP", "PLATFORM.SIGNUP.SIGNUP_APP");
 const PARENT_ORIGIN = env("PARENT_ORIGIN");
 const PORT = Number(env("PORT", "3000"));
-const KEY = crypto.createPrivateKey({
-  key: fs.readFileSync(env("SNOWFLAKE_PRIVATE_KEY_PATH")),
-  ...(process.env.SNOWFLAKE_PRIVATE_KEY_PASSPHRASE && { passphrase: process.env.SNOWFLAKE_PRIVATE_KEY_PASSPHRASE }),
-});
+const HOSTNAME = env("HOSTNAME", "0.0.0.0");
+// App Runtime mounts the SIGNUP_SVC_KEY secret here (app.yml).
+const KEY_PATH = env("SIGNUP_PRIVATE_KEY_PATH", "/secrets/SIGNUP_SVC_KEY/secret_string");
+
+// Read on every mint, so a rotated secret takes effect without a redeploy.
+const privateKey = () =>
+  crypto.createPrivateKey({
+    key: fs.readFileSync(KEY_PATH),
+    ...(process.env.SIGNUP_PRIVATE_KEY_PASSPHRASE && { passphrase: process.env.SIGNUP_PRIVATE_KEY_PASSPHRASE }),
+  });
 
 // RS256 JWT: iss = ACCOUNT.USER.SHA256:<public key fingerprint>, sub = ACCOUNT.USER.
 function keypairJwt() {
+  const key = privateKey();
   const fingerprint = crypto
     .createHash("sha256")
-    .update(crypto.createPublicKey(KEY).export({ type: "spki", format: "der" }))
+    .update(crypto.createPublicKey(key).export({ type: "spki", format: "der" }))
     .digest("base64");
   const qualifiedUser = `${ACCOUNT}.${USER}`;
   const now = Math.floor(Date.now() / 1000);
@@ -50,7 +62,7 @@ function keypairJwt() {
     iat: now,
     exp: now + 300,
   })}`;
-  return `${body}.${crypto.sign("RSA-SHA256", Buffer.from(body), KEY).toString("base64url")}`;
+  return `${body}.${crypto.sign("RSA-SHA256", Buffer.from(body), key).toString("base64url")}`;
 }
 
 async function mintEmbedUrl() {
@@ -69,13 +81,15 @@ async function mintEmbedUrl() {
   return (await res.json()).embed_url;
 }
 
-// A cheap per-IP limit: each embed URL starts a viewer session in Snowflake.
+// A cheap per-visitor limit: each embed URL starts a viewer session in Snowflake.
+// Behind App Runtime's sign-in proxy every request arrives from the proxy, so key
+// on the signed-in user, a header the ingress sets and overwrites.
 const recent = new Map();
-const allowed = (ip) => {
+const allowed = (who) => {
   const now = Date.now();
-  const hits = (recent.get(ip) || []).filter((t) => now - t < 60_000);
+  const hits = (recent.get(who) || []).filter((t) => now - t < 60_000);
   hits.push(now);
-  recent.set(ip, hits);
+  recent.set(who, hits);
   return hits.length <= 10;
 };
 
@@ -121,7 +135,7 @@ http
       return res.end(PAGE);
     }
     if (req.method === "GET" && req.url === "/api/embed-url") {
-      if (!allowed(req.socket.remoteAddress || "?")) {
+      if (!allowed(req.headers["sf-context-current-user"] || req.socket.remoteAddress || "?")) {
         res.writeHead(429, { ...security, "Content-Type": "application/json" });
         return res.end(JSON.stringify({ error: "Too many requests" }));
       }
@@ -138,4 +152,4 @@ http
     res.writeHead(404, security);
     res.end();
   })
-  .listen(PORT, () => console.log(`sign-up host on :${PORT}, embedding ${APP} for ${PARENT_ORIGIN}`));
+  .listen(PORT, HOSTNAME, () => console.log(`sign-up host on ${HOSTNAME}:${PORT}, embedding ${APP} for ${PARENT_ORIGIN}`));

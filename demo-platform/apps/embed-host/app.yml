@@ -1,0 +1,46 @@
+version: 2
+
+# The public sign-up page, hosted on Snowhouse (SFCOGSOPS-SNOWHOUSE_AWS_US_WEST_2)
+# as a Snowflake App Runtime app, so only signed-in Snowflake employees reach it.
+# It embeds PLATFORM.SIGNUP.SIGNUP_APP from SFSEAPAC-RETAIL_APJ_AWS. Set-up order:
+# demo-platform/docs/runbook.md, "The sign-up page on Snowhouse".
+#
+#   snow app deploy -c snowhouse_mfp      (from this folder)
+name: SIGNUP_EMBED_HOST
+database: TEMP
+schema: JARCHEN_APP
+query_warehouse: MNEGLAY_XS
+
+label: Baby Mart demo platform sign-up
+description: Request a sandbox on the Baby Mart demo platform (SFSEAPAC-RETAIL_APJ_AWS).
+
+ignore:
+  - node_modules
+  - .env*
+  - "*.p8"
+  - "*.pub"
+  - snowhouse_setup.sql
+
+install:
+  commands:
+    - [npm, ci]
+run:
+  command: [node, server.mjs]
+
+environment_variables:
+  - name: SIGNUP_ACCOUNT
+    value: SFSEAPAC-RETAIL_APJ_AWS
+  - name: SIGNUP_ACCOUNT_URL
+    value: https://sfseapac-retail_apj_aws.snowflakecomputing.com
+  # The app's own URL (DESCRIBE APPLICATION SERVICE TEMP.JARCHEN_APP.SIGNUP_EMBED_HOST
+  # after the first deploy), also registered in RETAIL_APJ_AWS's
+  # STREAMLIT_EMBEDDING_CONTROLS.
+  - name: PARENT_ORIGIN
+    value: https://set-after-first-deploy.snowflakecomputing.app
+
+secrets:
+  - name: SIGNUP_SVC_KEY
+    secret: TEMP.JARCHEN_APP.SIGNUP_SVC_KEY
+
+external_access_integrations:
+  - SIGNUP_RETAIL_APJ_AWS_EAI
