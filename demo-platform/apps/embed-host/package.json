@@ -1,0 +1,12 @@
+{
+  "name": "signup-embed-host",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sign-up page for the Baby Mart demo platform: embeds PLATFORM.SIGNUP.SIGNUP_APP. No dependencies.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

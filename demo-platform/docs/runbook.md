@@ -15,7 +15,7 @@ Account **SFSEAPAC-RETAIL_APJ_AWS** (AWS ap-southeast-2). Owner: Jarry Chen. Dai
 | Semantic views, AI layer procedure, task graph | `dcm/serve` → `PLATFORM.DCM.RETAIL_SERVE` | CORE_DEPLOYER |
 | Sign-up requests, provisioning, lifecycle | `dcm/onboarding` → `PLATFORM.DCM.ONBOARDING` | PROVISIONER |
 | Sign-up app (Streamlit) | `dcm/signup_app` → `PLATFORM.DCM.SIGNUP_APP` | SIGNUP_APP_ROLE |
-| Embed host for the sign-up page | `apps/embed-host/server.mjs` | you host it |
+| Embed host for the sign-up page | `apps/embed-host` → Snowhouse App Runtime app `TEMP.JARCHEN_APP.SIGNUP_EMBED_HOST` | you (on Snowhouse) |
 | Git integration for Snowsight workspaces | `bootstrap/30_git_workspace.sql` → `GITHUB_RETAIL_ACCELERATE_DEMO` | ACCOUNTADMIN; usage to PLATFORM_ADMIN |
 
 Roles: `PLATFORM_ADMIN` (yours) ⊃ `SYSADMIN`, `SECURITYADMIN`, `CORE_DEPLOYER`, `PROVISIONER` ⊃
@@ -136,15 +136,39 @@ reads it through PUBLIC (`READ` on the domain, `USAGE` on the workspace and `PLA
 sources or re-run it, use `/context-builder` in CoCo as CORE_DEPLOYER; each run uses warehouse
 credits.
 
+The first build's drafts were all approved on 29 Dec 2026: 95 terms, 155 relationships and 141
+semantic-view, table and column links. Seven metrics (Average Retail Price, Fill Rate Pct, Negative
+Share Pct, Supplier Count, Survey Count, Total Stock On Order, Total Stock Units) were admitted under
+a steward override as published KPIs: their definitions only restate the aggregate, so they are the
+first to enrich. The seven fiscal-year policies overlap, and "Latest Fiscal Year Incompleteness" also
+applies to the promotion metrics, which have no time dimension; both are worth tidying.
+
+## The sign-up page on Snowhouse
+
+The page employees open lives on Snowhouse as the App Runtime app
+`TEMP.JARCHEN_APP.SIGNUP_EMBED_HOST` (`apps/embed-host`): Snowhouse sign-in admits only Snowflake
+employees, and the page embeds `PLATFORM.SIGNUP.SIGNUP_APP` from this account through a single-use
+embed URL minted as `SIGNUP_SVC`. Set it up in this order:
+
+1. Here, as ACCOUNTADMIN: generate the key pair and run step 1 of `bootstrap/10_signup_embedding.sql`
+   (`SIGNUP_SVC` and its public key).
+2. On Snowhouse: `apps/embed-host/snowhouse_setup.sql`. The network rule and the secret (the `.p8`;
+   delete it locally after) are yours to create; the external access integration needs a Snowhouse
+   admin.
+3. `snow app deploy -c snowhouse_mfp` from `apps/embed-host`, then read its URL with `DESCRIBE
+   APPLICATION SERVICE`, set it as `PARENT_ORIGIN` in `app.yml` and deploy again.
+4. Here: step 3 of `bootstrap/10_signup_embedding.sql` with the same origin, then grant usage on the
+   app on Snowhouse to a role every SE holds.
+
 ## Not finished: needs your decision
 
 1. **Verify your own email**: the link was re-sent to jarry.chen@snowflake.com on 29 Dec 2026 and is
    valid for 24 hours; `SELECT SYSTEM$START_USER_EMAIL_VERIFICATION('JARCHEN')` sends another. Until
    then failure emails, the digest and the stale-pipeline alert can't reach you (they're recorded, not
    lost).
-2. **Host the sign-up page on Snowhouse** (decided 29 Dec 2026; the design is still open). Until it
-   is live the app works inside Snowsight only (`PLATFORM.SIGNUP.SIGNUP_APP`), and
-   `bootstrap/10_signup_embedding.sql` stays unrun.
+2. **Put the sign-up page live on Snowhouse** (above). The code is ready; it needs your Snowhouse
+   sign-in and a Snowhouse admin for the external access integration. Until then the app works inside
+   Snowsight only (`PLATFORM.SIGNUP.SIGNUP_APP`).
 
 ## Gotchas found while building
 
