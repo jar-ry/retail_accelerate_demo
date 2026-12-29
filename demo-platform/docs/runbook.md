@@ -47,8 +47,11 @@ aliased `ci <commit> run <run id>-<attempt>` in
 
 **From Snowsight.** Projects » Workspaces » `retail_accelerate_demo` is your Git workspace on this
 repository (signed in through the Snowflake GitHub App; it belongs to you, not a role) and holds all
-six DCM projects and the dbt project. Make a branch in the Changes tab, push, and open a pull request;
-a plan or deploy started from the workspace runs as the project's owner role, not as CI.
+six DCM projects and the dbt project. The `snowflakedb` app is installed on jar-ry for this repository
+only (GitHub » Settings » Applications), so pushing works here and nowhere else. Make a branch in the
+Changes tab, push, and open a pull request; a plan or deploy started from the workspace runs as the
+project's owner role, not as CI. In CoCo's built-in browser the GitHub sign-in opens in the same tab
+and the dialog loses it: reopen the dialog and it shows Signed in.
 
 **By hand.** The same script, from `demo-platform/`, with `SNOW_CONNECTION=sfseapac-retail_apj_aws`
 and `SNOWFLAKE_ROLE=PLATFORM_ADMIN` exported. The connection signs in through the browser
@@ -162,11 +165,7 @@ embed URL minted as `SIGNUP_SVC`. Set it up in this order:
 
 ## Not finished: needs your decision
 
-1. **Verify your own email**: the link was re-sent to jarry.chen@snowflake.com on 29 Dec 2026 and is
-   valid for 24 hours; `SELECT SYSTEM$START_USER_EMAIL_VERIFICATION('JARCHEN')` sends another. Until
-   then failure emails, the digest and the stale-pipeline alert can't reach you (they're recorded, not
-   lost).
-2. **Put the sign-up page live on Snowhouse** (above). The code is ready; it needs your Snowhouse
+1. **Put the sign-up page live on Snowhouse** (above). The code is ready; it needs your Snowhouse
    sign-in and a Snowhouse admin for the external access integration. Until then the app works inside
    Snowsight only (`PLATFORM.SIGNUP.SIGNUP_APP`).
 
