@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Baby Mart demo platform: sign up</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <h1>Baby Mart demo platform</h1>
+  <p class="caption">SFSEAPAC-RETAIL_APJ_AWS: a shared Snowflake demo estate for APJ account teams.</p>
+  <p>
+    Get your own sandbox on the Baby Mart retail estate: a medallion pipeline built with DCM, dbt and
+    Tasks, governed gold data products with semantic views, search and agents, and <strong>your own
+    database</strong> to fork any of it into and change freely.
+  </p>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <ol>
+      <li>Fill this in with your <strong>@snowflake.com</strong> address, then send the email it prepares
+        from that address.</li>
+      <li>The platform owner sets you up, and Snowflake emails you a link to <strong>verify the
+        address</strong>.</li>
+      <li>Once verified, a second email brings a <strong>one-time link to set your password</strong>
+        (valid 12 hours), and your sandbox database <code>SBX_&lt;YOUR_NAME&gt;</code> is ready.</li>
+    </ol>
+  </section>
+
+  <noscript>
+    <p class="card">This page needs JavaScript. Or email
+      <strong>jarry.chen@snowflake.com</strong> from your Snowflake address with your name and team.</p>
+  </noscript>
+
+  <form id="signup" class="card" novalidate>
+    <label for="email">Snowflake email address</label>
+    <input id="email" name="email" type="email" autocomplete="email" maxlength="120"
+           placeholder="first.last@snowflake.com" required>
+
+    <label for="name">Full name</label>
+    <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required>
+
+    <label for="team">Team</label>
+    <select id="team" name="team" required>
+      <option value="" selected disabled>Choose your team</option>
+      <option>Account Executive</option>
+      <option>Solution Engineer</option>
+      <option>Partner team</option>
+      <option>Specialist</option>
+      <option>Other</option>
+    </select>
+
+    <label class="check">
+      <input id="agreed" name="agreed" type="checkbox">
+      I'll use this account for Snowflake demos only. Idle sandboxes are reminded after 30 days and
+      removed after 45.
+    </label>
+
+    <p id="error" class="error" role="alert" aria-live="polite"></p>
+    <button type="submit">Prepare my request</button>
+  </form>
+
+  <section id="done" class="card" hidden>
+    <h2>Your request is ready</h2>
+    <p>Send it from <strong id="from"></strong>: requests from any other address aren't set up.</p>
+    <p><a id="mailto" class="button" href="#">Open the email</a></p>
+    <p>If no email opens, send this to <strong>jarry.chen@snowflake.com</strong>:</p>
+    <pre id="summary"></pre>
+    <p class="actions">
+      <button id="copy" type="button" class="secondary">Copy the text</button>
+      <button id="edit" type="button" class="secondary">Change my details</button>
+    </p>
+  </section>
+</main>
+</body>
+</html>
