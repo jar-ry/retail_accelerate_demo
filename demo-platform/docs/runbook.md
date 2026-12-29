@@ -14,8 +14,8 @@ Account **SFSEAPAC-RETAIL_APJ_AWS** (AWS ap-southeast-2). Owner: Jarry Chen. Dai
 | Policies, tags, expectations on dbt tables | `dcm/govern` → `PLATFORM.DCM.RETAIL_GOVERN` | CORE_DEPLOYER |
 | Semantic views, AI layer procedure, task graph | `dcm/serve` → `PLATFORM.DCM.RETAIL_SERVE` | CORE_DEPLOYER |
 | Sign-up requests, provisioning, lifecycle | `dcm/onboarding` → `PLATFORM.DCM.ONBOARDING` | PROVISIONER |
-| Sign-up app (Streamlit) | `dcm/signup_app` → `PLATFORM.DCM.SIGNUP_APP` | SIGNUP_APP_ROLE |
-| Embed host for the sign-up page | `apps/embed-host` → Snowhouse App Runtime app `TEMP.JARCHEN_APP.SIGNUP_EMBED_HOST` | you (on Snowhouse) |
+| Sign-up app (Streamlit; not exposed outside Snowsight) | `dcm/signup_app` → `PLATFORM.DCM.SIGNUP_APP` | SIGNUP_APP_ROLE |
+| Public sign-up page (static) | `apps/signup-page` → GitHub Pages, https://jar-ry.github.io/retail_accelerate_demo/ | you (workflow *Sign-up page*) |
 | Git integration for Snowsight workspaces | `bootstrap/30_git_workspace.sql` → `GITHUB_RETAIL_ACCELERATE_DEMO` | ACCOUNTADMIN; usage to PLATFORM_ADMIN |
 
 Roles: `PLATFORM_ADMIN` (yours) ⊃ `SYSADMIN`, `SECURITYADMIN`, `CORE_DEPLOYER`, `PROVISIONER` ⊃
@@ -146,28 +146,23 @@ a steward override as published KPIs: their definitions only restate the aggrega
 first to enrich. The seven fiscal-year policies overlap, and "Latest Fiscal Year Incompleteness" also
 applies to the promotion metrics, which have no time dimension; both are worth tidying.
 
-## The sign-up page on Snowhouse
+## The sign-up page
 
-The page employees open lives on Snowhouse as the App Runtime app
-`TEMP.JARCHEN_APP.SIGNUP_EMBED_HOST` (`apps/embed-host`): Snowhouse sign-in admits only Snowflake
-employees, and the page embeds `PLATFORM.SIGNUP.SIGNUP_APP` from this account through a single-use
-embed URL minted as `SIGNUP_SVC`. Set it up in this order:
+https://jar-ry.github.io/retail_accelerate_demo/ is a static page (`apps/signup-page`) on GitHub
+Pages. It sends nothing anywhere: it checks the address is `@snowflake.com` and the name and team with
+the same rules as `REQUEST_ACCESS`, then prepares an email to you that the person sends from that
+address. When one arrives, check it came from the address it names, then onboard them with the
+details from the email:
 
-1. Here, as ACCOUNTADMIN: generate the key pair and run step 1 of `bootstrap/10_signup_embedding.sql`
-   (`SIGNUP_SVC` and its public key).
-2. On Snowhouse: `apps/embed-host/snowhouse_setup.sql`. The network rule and the secret (the `.p8`;
-   delete it locally after) are yours to create; the external access integration needs a Snowhouse
-   admin.
-3. `snow app deploy -c snowhouse_mfp` from `apps/embed-host`, then read its URL with `DESCRIBE
-   APPLICATION SERVICE`, set it as `PARENT_ORIGIN` in `app.yml` and deploy again.
-4. Here: step 3 of `bootstrap/10_signup_embedding.sql` with the same origin, then grant usage on the
-   app on Snowhouse to a role every SE holds.
+```sql
+CALL PLATFORM.ADMIN.ONBOARD_USER('first.last@snowflake.com', 'First Last', 'Solution Engineer');
+```
 
-## Not finished: needs your decision
-
-1. **Put the sign-up page live on Snowhouse** (above). The code is ready; it needs your Snowhouse
-   sign-in and a Snowhouse admin for the external access integration. Until then the app works inside
-   Snowsight only (`PLATFORM.SIGNUP.SIGNUP_APP`).
+Snowflake's verification email then proves they own the mailbox; nothing is created for anyone who
+doesn't verify. A merge to `main` that changes `apps/signup-page` republishes it (workflow *Sign-up
+page*, or run it by hand); the *Demo platform* workflow ignores `apps/`. The Streamlit sign-up app and
+`REQUEST_ACCESS` stay for testing in Snowsight: an external page can only embed the app through a
+server that mints a one-time embed URL per visit, which GitHub Pages can't run.
 
 ## Gotchas found while building
 

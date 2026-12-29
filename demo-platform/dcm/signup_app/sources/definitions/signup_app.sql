@@ -1,8 +1,10 @@
 -- =============================================================================
--- The sign-up app. Embedded in an external page for people without a Snowflake
--- login yet (the "viewers without a Snowflake account" model): a small backend
--- holding the SIGNUP_SVC credential mints a one-time embed URL per visit under
--- SIGNUP_APP_ROLE (see apps/embed-host). The app can only call REQUEST_ACCESS.
+-- The sign-up app. Built to be embedded in an external page for people without a
+-- Snowflake login yet (the "viewers without a Snowflake account" model), where a
+-- backend mints a one-time embed URL per visit under SIGNUP_APP_ROLE. No page
+-- embeds it today: the public sign-up page (apps/signup-page, on GitHub Pages)
+-- is static and emails the owner, who runs ONBOARD_USER. Kept for testing in
+-- Snowsight and for an embed host later. The app can only call REQUEST_ACCESS.
 -- DEFINE STREAMLIT can't set ARTIFACT_REPOSITORIES yet: post_deploy.sql attaches
 -- Snowflake's PyPI mirror, which installs Streamlit 1.53+ (needed to embed).
 -- =============================================================================

@@ -1,5 +1,0 @@
-# SIGNUP_SVC key pair: the private key belongs in the Snowhouse secret only.
-*.p8
-*.pub
-node_modules/
-.env*

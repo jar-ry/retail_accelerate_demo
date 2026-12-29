@@ -16,12 +16,14 @@
 # One-time setup: demo-platform/bootstrap/20_ci_service_user.sql (header).
 name: Demo platform
 
+# demo-platform/apps holds no DCM project: the static sign-up page there
+# publishes through signup-page.yml.
 on:
   pull_request:
-    paths: ['demo-platform/**', '.github/workflows/demo-platform.yml']
+    paths: ['demo-platform/**', '!demo-platform/apps/**', '.github/workflows/demo-platform.yml']
   push:
     branches: [main]
-    paths: ['demo-platform/**', '.github/workflows/demo-platform.yml']
+    paths: ['demo-platform/**', '!demo-platform/apps/**', '.github/workflows/demo-platform.yml']
   workflow_dispatch:
 
 permissions:
