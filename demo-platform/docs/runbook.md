@@ -16,6 +16,7 @@ Account **SFSEAPAC-RETAIL_APJ_AWS** (AWS ap-southeast-2). Owner: Jarry Chen. Dai
 | Sign-up requests, provisioning, lifecycle | `dcm/onboarding` → `PLATFORM.DCM.ONBOARDING` | PROVISIONER |
 | Sign-up app (Streamlit) | `dcm/signup_app` → `PLATFORM.DCM.SIGNUP_APP` | SIGNUP_APP_ROLE |
 | Embed host for the sign-up page | `apps/embed-host/server.mjs` | you host it |
+| Git integration for Snowsight workspaces | `bootstrap/30_git_workspace.sql` → `GITHUB_RETAIL_ACCELERATE_DEMO` | ACCOUNTADMIN; usage to PLATFORM_ADMIN |
 
 Roles: `PLATFORM_ADMIN` (yours) ⊃ `SYSADMIN`, `SECURITYADMIN`, `CORE_DEPLOYER`, `PROVISIONER` ⊃
 `SBX_<USER>` roles ⊃ `DEMO_USER`; `PROVISIONER` ⊃ `SIGNUP_APP_ROLE`. Only `CORE_DEPLOYER` owns core
@@ -27,6 +28,9 @@ Warehouses (Gen2, auto-suspend 60 s): `LOAD_WH`, `TRANSFORM_WH` (S), `ADMIN_WH` 
 statement timeout) on `SANDBOX_RM` (300). Monitors notify at 50/75/90% and suspend at 100/110%.
 
 ## Deploying a change
+
+`main` is protected: every change lands through a pull request with one approving review (as repository
+admin you can merge your own with `gh pr merge --admin`); no force pushes or branch deletion.
 
 **Through GitHub (the normal route).** Open a pull request that touches `demo-platform/`: the
 *Demo platform* workflow plans every DCM project (a dry run, nothing changes) and prints each
@@ -40,6 +44,11 @@ can sign in as the deployer; a pull request, or a workflow pushed on a branch, c
 PLATFORM is never deployed by CI; the job warns when a merge changed it. CI deployments are
 aliased `ci <commit> run <run id>-<attempt>` in
 `SHOW DEPLOYMENTS IN DCM PROJECT …`, so a rollback can name one (`DEPLOY FROM DEPLOYMENT "<alias>"`).
+
+**From Snowsight.** Projects » Workspaces » `retail_accelerate_demo` is your Git workspace on this
+repository (signed in through the Snowflake GitHub App; it belongs to you, not a role) and holds all
+six DCM projects and the dbt project. Make a branch in the Changes tab, push, and open a pull request;
+a plan or deploy started from the workspace runs as the project's owner role, not as CI.
 
 **By hand.** The same script, from `demo-platform/`, with `SNOW_CONNECTION=sfseapac-retail_apj_aws`
 and `SNOWFLAKE_ROLE=PLATFORM_ADMIN` exported. The connection signs in through the browser
@@ -129,11 +138,13 @@ credits.
 
 ## Not finished: needs your decision
 
-1. **Verify your own email** (link sent from Snowflake to jarry.chen@snowflake.com). Until then
-   failure emails, the digest and the stale-pipeline alert can't reach you (they're recorded, not lost).
-2. **Embed the sign-up page**: choose a host for `apps/embed-host/server.mjs` and its HTTPS origin,
-   then run `bootstrap/10_signup_embedding.sql` (creates `SIGNUP_SVC` with your public key and
-   registers the origin). Until then the app works inside Snowsight only (`PLATFORM.SIGNUP.SIGNUP_APP`).
+1. **Verify your own email**: the link was re-sent to jarry.chen@snowflake.com on 29 Dec 2026 and is
+   valid for 24 hours; `SELECT SYSTEM$START_USER_EMAIL_VERIFICATION('JARCHEN')` sends another. Until
+   then failure emails, the digest and the stale-pipeline alert can't reach you (they're recorded, not
+   lost).
+2. **Host the sign-up page on Snowhouse** (decided 29 Dec 2026; the design is still open). Until it
+   is live the app works inside Snowsight only (`PLATFORM.SIGNUP.SIGNUP_APP`), and
+   `bootstrap/10_signup_embedding.sql` stays unrun.
 
 ## Gotchas found while building
 
