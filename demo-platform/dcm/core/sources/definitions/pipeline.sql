@@ -1067,7 +1067,6 @@ def run(session):
         params=[info["GID"], info["RUN_ID"]]).collect()
     failed = [t for t in tasks if t["STATE"] in ("FAILED", "FAILED_AND_AUTO_SUSPENDED", "CANCELLED")]
     status = "FAILED" if failed else "SUCCEEDED"
-    starts = [t["QUERY_START_TIME"] for t in tasks if t["QUERY_START_TIME"]]
     day = session.sql("""SELECT MAX(TRY_PARSE_JSON(MESSAGE):business_date::DATE) FROM PLATFORM.OPS.PIPELINE_STEP_LOG
                          WHERE RUN_GROUP_ID = ? AND STEP LIKE 'GENERATE%'""", params=[info["RUN_ID"]]).collect()[0][0]
     details = {"tasks": {t["NAME"]: t["STATE"] for t in tasks},
@@ -1090,15 +1089,21 @@ def run(session):
         except Exception as e:  # an unverified address must not fail the finalizer
             details["email_error"] = str(e)[:300]
     details["emailed"] = emailed
+    # STARTED_AT comes from TASK_HISTORY inside SQL: a timestamp bound from Python
+    # loses its time zone and is read back in the session's.
     session.sql("""MERGE INTO PLATFORM.OPS.PIPELINE_RUN t
-                   USING (SELECT ? AS RUN_GROUP_ID) s ON t.RUN_GROUP_ID = s.RUN_GROUP_ID
+                   USING (SELECT ? AS RUN_GROUP_ID,
+                                 (SELECT MIN(QUERY_START_TIME)
+                                  FROM TABLE(PLATFORM.INFORMATION_SCHEMA.TASK_HISTORY(GRAPH_ID => ?, RESULT_LIMIT => 10000))
+                                  WHERE GRAPH_RUN_GROUP_ID = ? AND NAME <> 'FINALIZE') AS STARTED_AT) s
+                   ON t.RUN_GROUP_ID = s.RUN_GROUP_ID
                    WHEN MATCHED THEN UPDATE SET FINISHED_AT = CURRENT_TIMESTAMP(), STATUS = ?, FAILED_TASKS = PARSE_JSON(?),
                         BUSINESS_DATE = ?, DETAILS = PARSE_JSON(?)
                    WHEN NOT MATCHED THEN INSERT (RUN_GROUP_ID, GRAPH_NAME, STARTED_AT, FINISHED_AT, STATUS, FAILED_TASKS, BUSINESS_DATE, DETAILS)
-                        VALUES (s.RUN_GROUP_ID, ?, ?, CURRENT_TIMESTAMP(), ?, PARSE_JSON(?), ?, PARSE_JSON(?))""",
-                params=[info["RUN_ID"], status, json.dumps([t["NAME"] for t in failed]), day, json.dumps(details),
-                        info["GRAPH"], min(starts) if starts else None, status,
-                        json.dumps([t["NAME"] for t in failed]), day, json.dumps(details)]).collect()
+                        VALUES (s.RUN_GROUP_ID, ?, s.STARTED_AT, CURRENT_TIMESTAMP(), ?, PARSE_JSON(?), ?, PARSE_JSON(?))""",
+                params=[info["RUN_ID"], info["GID"], info["RUN_ID"],
+                        status, json.dumps([t["NAME"] for t in failed]), day, json.dumps(details),
+                        info["GRAPH"], status, json.dumps([t["NAME"] for t in failed]), day, json.dumps(details)]).collect()
     return {"run_group_id": info["RUN_ID"], "status": status, "failed": [t["NAME"] for t in failed], "emailed": emailed}
 $$;
 
