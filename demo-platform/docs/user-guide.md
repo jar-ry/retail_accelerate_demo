@@ -6,10 +6,10 @@ any of it into and change freely.
 
 ## Getting access
 
-1. Open the sign-up page, https://jar-ry.github.io/retail_accelerate_demo/, fill it in with your
-   **@snowflake.com** address and send the email it prepares from that address.
-2. Once the platform owner has set you up, Snowflake emails you a link to **verify your address**.
-   Click it.
+1. Open the sign-up page, https://jar-ry.github.io/retail_accelerate_demo/, and request access with
+   your **@snowflake.com** address. (If the page prepares an email instead, send it from that
+   address; the platform owner then sets you up.)
+2. Snowflake emails you a link to **verify your address**. Click it.
 3. Within about 10 minutes a second email arrives with a **one-time password link** (valid 12
    hours) and your user name. Set your password and sign in at
    `https://sfseapac-retail_apj_aws.snowflakecomputing.com`. You'll be asked to set up MFA.

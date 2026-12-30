@@ -1,8 +1,9 @@
 -- =============================================================================
 -- Self-service onboarding.
 --
---   PLATFORM.SIGNUP.SIGNUP_APP (embedded) -> REQUEST_ACCESS: validate the @snowflake.com address,
---       rate-limit, deduplicate, record PENDING.
+--   Sign-up form (GitHub Pages) -> sign-up API (Vercel, apps/signup-api) -> REQUEST_ACCESS:
+--       validate the @snowflake.com address, rate-limit, deduplicate, record PENDING.
+--       (PLATFORM.SIGNUP.SIGNUP_APP calls the same procedure, for testing in Snowsight.)
 --   PROVISION task (every 10 min, serverless) -> PROVISION_PENDING:
 --       PENDING            create the user (no password) and start email
 --                          verification: Snowflake emails the person a link.
@@ -562,3 +563,8 @@ AS
 -- SIGNUP_APP_ROLE. That role can only submit a request.
 GRANT USAGE ON SCHEMA PLATFORM.ADMIN TO ROLE SIGNUP_APP_ROLE;
 GRANT USAGE ON PROCEDURE PLATFORM.ADMIN.REQUEST_ACCESS(VARCHAR, VARCHAR, VARCHAR) TO ROLE SIGNUP_APP_ROLE;
+
+-- The sign-up API behind the GitHub Pages form (apps/signup-api; role and
+-- user in bootstrap/10_signup_api.sql) can do the same and nothing else.
+GRANT USAGE ON SCHEMA PLATFORM.ADMIN TO ROLE SIGNUP_API_ROLE;
+GRANT USAGE ON PROCEDURE PLATFORM.ADMIN.REQUEST_ACCESS(VARCHAR, VARCHAR, VARCHAR) TO ROLE SIGNUP_API_ROLE;

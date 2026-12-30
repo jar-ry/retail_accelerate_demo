@@ -23,9 +23,9 @@
   <section class="card">
     <h2>How it works</h2>
     <ol>
-      <li>Fill this in with your <strong>@snowflake.com</strong> address, then send the email it prepares
-        from that address.</li>
-      <li>The platform owner sets you up, and Snowflake emails you a link to <strong>verify the
+      <li id="step1">Fill this in with your <strong>@snowflake.com</strong> address, then send the email it
+        prepares from that address.</li>
+      <li id="step2">The platform owner sets you up, and Snowflake emails you a link to <strong>verify the
         address</strong>.</li>
       <li>Once verified, a second email brings a <strong>one-time link to set your password</strong>
         (valid 12 hours), and your sandbox database <code>SBX_&lt;YOUR_NAME&gt;</code> is ready.</li>
@@ -65,8 +65,14 @@
     <button type="submit">Prepare my request</button>
   </form>
 
+  <section id="sent" class="card" hidden>
+    <h2 id="sent-title" tabindex="-1">Request received</h2>
+    <p id="message" role="status"></p>
+  </section>
+
   <section id="done" class="card" hidden>
     <h2>Your request is ready</h2>
+    <p id="fallback" hidden>The sign-up service didn't answer, so send your request by email instead.</p>
     <p>Send it from <strong id="from"></strong>: requests from any other address aren't set up.</p>
     <p><a id="mailto" class="button" href="#">Open the email</a></p>
     <p>If no email opens, send this to <strong>jarry.chen@snowflake.com</strong>:</p>

@@ -16,6 +16,7 @@ Account **SFSEAPAC-RETAIL_APJ_AWS** (AWS ap-southeast-2). Owner: Jarry Chen. Dai
 | Sign-up requests, provisioning, lifecycle | `dcm/onboarding` → `PLATFORM.DCM.ONBOARDING` | PROVISIONER |
 | Sign-up app (Streamlit; not exposed outside Snowsight) | `dcm/signup_app` → `PLATFORM.DCM.SIGNUP_APP` | SIGNUP_APP_ROLE |
 | Public sign-up page (static) | `apps/signup-page` → GitHub Pages, https://jar-ry.github.io/retail_accelerate_demo/ | you (workflow *Sign-up page*) |
+| Sign-up API (calls `REQUEST_ACCESS`) | `apps/signup-api` → Vercel function; identity in `bootstrap/10_signup_api.sql` | you (Vercel project) |
 | Git integration for Snowsight workspaces | `bootstrap/30_git_workspace.sql` → `GITHUB_RETAIL_ACCELERATE_DEMO` | ACCOUNTADMIN; usage to PLATFORM_ADMIN |
 
 Roles: `PLATFORM_ADMIN` (yours) ⊃ `SYSADMIN`, `SECURITYADMIN`, `CORE_DEPLOYER`, `PROVISIONER` ⊃
@@ -149,20 +150,35 @@ applies to the promotion metrics, which have no time dimension; both are worth t
 ## The sign-up page
 
 https://jar-ry.github.io/retail_accelerate_demo/ is a static page (`apps/signup-page`) on GitHub
-Pages. It sends nothing anywhere: it checks the address is `@snowflake.com` and the name and team with
-the same rules as `REQUEST_ACCESS`, then prepares an email to you that the person sends from that
-address. When one arrives, check it came from the address it names, then onboard them with the
-details from the email:
+Pages. It checks the address is `@snowflake.com` and the name and team with the same rules as
+`REQUEST_ACCESS`, then posts them to the sign-up API (`apps/signup-api`), a Vercel function that
+calls `REQUEST_ACCESS` through the SQL API as `SVC_SIGNUP_API`. The provisioning task does the rest,
+and Snowflake's verification email proves the person owns the mailbox. There is no secret anywhere:
+the function signs in with the OIDC token Vercel gives that one project's production deployment, and
+`SIGNUP_API_ROLE` can only call `REQUEST_ACCESS`, on `SIGNUP_WH` (60-second statements, 5 credits a
+month on `SIGNUP_RM`). The function only answers the Pages origin, rate-limits each address, and
+checks the input before Snowflake sees it; `REQUEST_ACCESS` caps sign-ups per hour across everyone.
+
+While the page's `API_URL` is empty, or if the API doesn't answer, the page prepares an email to you
+instead. Onboard those by hand, once you've checked the email came from the address it names:
 
 ```sql
 CALL PLATFORM.ADMIN.ONBOARD_USER('first.last@snowflake.com', 'First Last', 'Solution Engineer');
 ```
 
-Snowflake's verification email then proves they own the mailbox; nothing is created for anyone who
-doesn't verify. A merge to `main` that changes `apps/signup-page` republishes it (workflow *Sign-up
-page*, or run it by hand); the *Demo platform* workflow ignores `apps/`. The Streamlit sign-up app and
-`REQUEST_ACCESS` stay for testing in Snowsight: an external page can only embed the app through a
-server that mints a one-time embed URL per visit, which GitHub Pages can't run.
+Setting up the API (once):
+
+1. Vercel: Add New » Project » import `jar-ry/retail_accelerate_demo`, Root Directory
+   `demo-platform/apps/signup-api`, no framework, deploy. Then Settings » Security » Secure backend
+   access with OIDC federation: enable it, issuer mode **Team**, and redeploy.
+2. Here, as ACCOUNTADMIN: part 2 of `bootstrap/10_signup_api.sql` with your team slug and project
+   name (part 1, the role and warehouse, is already applied).
+3. `apps/signup-page`: set `API_URL` in `app.js` to `https://<project>.vercel.app/api/request-access`
+   and add `connect-src https://<project>.vercel.app;` to the CSP in `index.html`; merge.
+
+A merge to `main` that changes `apps/signup-page` republishes it (workflow *Sign-up page*), and Vercel
+redeploys the API when `apps/signup-api` changes; the *Demo platform* workflow ignores `apps/`. The
+Streamlit sign-up app stays for testing in Snowsight.
 
 ## Gotchas found while building
 

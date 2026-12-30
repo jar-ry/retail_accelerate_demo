@@ -1,0 +1,10 @@
+{
+  "name": "baby-mart-signup-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sign-up API for the Baby Mart demo platform: calls PLATFORM.ADMIN.REQUEST_ACCESS. No dependencies.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}
